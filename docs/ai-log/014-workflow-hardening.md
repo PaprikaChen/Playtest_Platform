@@ -5,7 +5,7 @@ issue: null
 agent: claude-code
 model: claude-opus-5-5
 type: infra
-commits: []
+commits: [0dbb745, 1365bdb]
 outcome: accepted
 human_corrections: 0
 caught_by: [unit-test, browser-test]
