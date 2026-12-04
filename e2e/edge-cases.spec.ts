@@ -99,9 +99,47 @@ test("turning a link off mid-session stops the tester with a clear message, not 
   await expect(page.getByRole("button", { name: "Turn on" })).toBeVisible();
 
   await tester.getByRole("button", { name: "Finish and answer questions" }).click();
+  // The waiting screen turns into the error, with Retry and a way back (issue #44).
+  const wait = tester.getByTestId("waiting-screen");
+  await expect(wait.getByRole("alert")).toContainText(/turned off by the developer/, { timeout: 30_000 });
+  await expect(wait.getByRole("button", { name: "Retry" })).toBeVisible();
+  await wait.getByRole("button", { name: "Back to the game" }).click();
+  await expect(wait).toBeHidden();
   // (Next adds its own empty role="alert" route announcer, so match the text.)
-  await expect(tester.getByRole("alert").filter({ hasText: /turned off by the developer/ })).toBeVisible({ timeout: 30_000 });
+  await expect(tester.getByRole("alert").filter({ hasText: /turned off by the developer/ })).toBeVisible();
   await expect(tester.getByRole("button", { name: "Finish and answer questions" })).toBeEnabled();
+});
+
+test("finish: waiting screen until the questionnaire, questions shown before reminders arrive", async ({ page, context }) => {
+  await newGame(page, `Finish Transition ${Date.now()}`);
+  const invite = await setUpInvite(page);
+  const tester = await context.newPage();
+  await tester.goto(invite);
+  await tester.getByRole("checkbox", { name: "Screen" }).uncheck();
+  await tester.getByRole("checkbox", { name: "Microphone" }).uncheck();
+  await tester.getByLabel(/I agree to the recording/).check();
+  await tester.getByRole("button", { name: "Start playtest" }).click();
+  await expect(tester.getByText("Comments only", { exact: true })).toBeVisible({ timeout: 60_000 });
+
+  // Hold the questionnaire's reminders request so the "before reminders" state can be checked.
+  let release = () => {};
+  const held = new Promise<void>((r) => { release = r; });
+  await tester.route("**/recall-prompts", async (route) => { await held; await route.continue(); });
+
+  await tester.getByRole("button", { name: "Finish and answer questions" }).click();
+  const wait = tester.getByRole("dialog", { name: "Wrapping up your playtest" });
+  await expect(wait).toBeVisible();
+  // Comments-only: no recording step.
+  await expect(wait.getByRole("listitem")).toHaveText(["Saving your notes", "Preparing your questionnaire"].map((t) => new RegExp(t)));
+  await tester.waitForURL(/\/survey\//, { timeout: 60_000 });
+
+  // Questions are part of the page: never an empty "0 of 0 answered" shell.
+  await expect(tester.locator("#question-1")).toBeVisible();
+  await expect(tester.getByText(/^0 of [1-9]\d* answered$/)).toBeVisible();
+  await expect(tester.getByText(/Finding the moments you commented on/)).toBeVisible();
+  await expect(tester.getByRole("button", { name: "Submit feedback" })).toBeEnabled();
+  release();
+  await expect(tester.getByText(/Reminders are based only|Reminders couldn't be generated/)).toBeVisible({ timeout: 60_000 });
 });
 
 test("recall cards: AI wording only on request, one card per comment, unmatched comments offered at the end", async ({ page, context }) => {
