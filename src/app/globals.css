@@ -62,6 +62,18 @@ body {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+/* Waiting-screen animation (components/waiting-screen.tsx). Only runs when motion is welcome: the global
+   reduced-motion rule above shortens durations, which would make an infinite loop flicker. */
+@keyframes wait-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-18px); } }
+@keyframes wait-scroll { from { transform: translateX(0); } to { transform: translateX(-48px); } }
+@keyframes wait-dash { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 16; } }
+@media (prefers-reduced-motion: no-preference) {
+  .wait-hop { animation: wait-hop 0.9s ease-in-out infinite; }
+  .wait-coins { animation: wait-scroll 1.8s linear infinite; }
+  .wait-ground { animation: wait-dash 0.6s linear infinite; }
+  .wait-paused .wait-hop, .wait-paused .wait-coins, .wait-paused .wait-ground { animation-play-state: paused; }
+}
+
 @layer components {
   .card { @apply bg-surface border border-line rounded-2xl p-5; }
   .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer; }

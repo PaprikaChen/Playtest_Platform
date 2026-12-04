@@ -83,6 +83,7 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   log.sidePanel = await tester.locator("aside").innerText();
 
   await tester.getByRole("button", { name: "Finish and answer questions" }).click();
+  await expect(tester.getByRole("dialog", { name: "Wrapping up your playtest" })).toBeVisible();
   await tester.waitForURL(/\/survey\//, { timeout: 60_000 });
   const sessionId = tester.url().split("/").pop()!;
 
