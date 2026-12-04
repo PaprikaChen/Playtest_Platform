@@ -100,7 +100,8 @@ export function sanitizeMatches(raw: unknown, questions: Question[], utterances:
 
 /**
  * Keep only real, uncarded utterance ids from `other_comment_groups`; each id once (first group wins), groups in
- * spoken order and capped at MAX_OTHER_GROUP. A missing or malformed field means the model kept nothing.
+ * spoken order, at most MAX_OTHER_GROUP lines per row. Comments the model matched but no card kept are added.
+ * A missing or malformed field means the model kept nothing.
  */
 export function sanitizeOthers(raw: unknown, utterances: RecallInputUtterance[], matches: RecallMatch[]): string[][] {
   const order = new Map(utterances.map((u, i) => [u.id, i]));
@@ -112,14 +113,22 @@ export function sanitizeOthers(raw: unknown, utterances: RecallInputUtterance[],
     const ids = [...new Set((Array.isArray(g) ? g : [g]).map(String).filter((id) => order.has(id) && !used.has(id)))]
       .sort((a, b) => order.get(a)! - order.get(b)!);
     // A joined row must read as one sentence: only neighbouring comments are joined; a gap starts a new row.
+    // A run longer than MAX_OTHER_GROUP becomes consecutive rows, so no part of the sentence is hidden.
     let run: string[] = [];
-    const flush = () => { if (run.length) groups.push(run.slice(0, MAX_OTHER_GROUP)); run = []; };
+    const flush = () => { for (let i = 0; i < run.length; i += MAX_OTHER_GROUP) groups.push(run.slice(i, i + MAX_OTHER_GROUP)); run = []; };
     for (const id of ids) {
       if (run.length && order.get(id)! !== order.get(run[run.length - 1])! + 1) flush();
       run.push(id);
       used.add(id);
     }
     flush();
+  }
+  // Comments the model matched to a question but sanitizeMatches dropped (card cap, unknown question) were feedback
+  // in the model's eyes, and the model leaves matched comments out of the groups: keep them, or they would be hidden.
+  const matched = (raw as { matches?: unknown })?.matches;
+  for (const m of Array.isArray(matched) ? matched : []) {
+    const id = String(m?.utterance_id ?? "");
+    if (order.has(id) && !used.has(id)) { groups.push([id]); used.add(id); }
   }
   return groups.sort((a, b) => order.get(a[0])! - order.get(b[0])!);
 }
