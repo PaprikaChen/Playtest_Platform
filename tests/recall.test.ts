@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRecallPrompt, FIXTURE_SUMMARY_TAG, fixtureRecall, mockRecall, sanitizeMatches } from "@/lib/ai/recall";
+import { buildRecallPrompt, FIXTURE_SUMMARY_TAG, fixtureRecall, mockRecall, sanitizeMatches, sanitizeOthers } from "@/lib/ai/recall";
 import type { Question } from "@/lib/types";
 
 const questions: Question[] = [
@@ -137,5 +137,45 @@ describe("fixtureRecall (E2E only)", () => {
     expect(byU.get("u4")).toBe("In my words: this jump is impossible.");
     expect(byU.get("u1")).toBe("");
     expect(r.placeholder).toBe(true);
+  });
+});
+
+describe("sanitizeOthers (issue #48)", () => {
+  const us = [
+    { id: "u1", text: "this jump is impossible, I keep dying", start_ms: 63_000 },
+    { id: "u2", text: "I wish the double jump went", start_ms: 70_000 },
+    { id: "u3", text: "a bit higher.", start_ms: 72_000 },
+    { id: "u4", text: "Thank you.", start_ms: 95_000 },
+    { id: "u5", text: "the lanterns look lovely", start_ms: 99_000 },
+  ];
+  const carded = [{ question_id: "q_a", utterance_id: "u1", hint: "", summary: "", also: [] }];
+
+  it("keeps real, uncarded ids once, groups in spoken order", () => {
+    const raw = { other_comment_groups: [["u5"], ["u3", "u2"], ["u1"], ["u9"], ["u5", "u4"], "u4"] };
+    // u3+u2 reordered to spoken order; carded u1 and unknown u9 dropped; u5 only in its first group.
+    expect(sanitizeOthers(raw, us, carded)).toEqual([["u2", "u3"], ["u4"], ["u5"]]);
+  });
+
+  it("treats a missing or malformed field as 'model kept nothing'", () => {
+    expect(sanitizeOthers({ matches: [] }, us, carded)).toEqual([]);
+    expect(sanitizeOthers({ other_comment_groups: "u2" }, us, carded)).toEqual([]);
+  });
+
+  it("only joins neighbouring comments; a gap splits the group", () => {
+    expect(sanitizeOthers({ other_comment_groups: [["u2", "u5", "u3"]] }, us, carded)).toEqual([["u2", "u3"], ["u5"]]);
+  });
+
+  it("caps a group at four lines", () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ id: `v${i}`, text: `part ${i}`, start_ms: i * 1000 }));
+    expect(sanitizeOthers({ other_comment_groups: [many.map((u) => u.id)] }, many, [])[0]).toHaveLength(4);
+  });
+
+  it("leaves the decision to the length rule when no model ran", () => {
+    expect(mockRecall(questions, utterances).others).toBeNull();
+    expect(fixtureRecall(questions, utterances).others).toBeNull();
+  });
+
+  it("asks for other_comment_groups in the prompt", () => {
+    expect(buildRecallPrompt(questions, utterances, "en")).toContain('"other_comment_groups"');
   });
 });

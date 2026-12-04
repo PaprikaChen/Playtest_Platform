@@ -122,6 +122,7 @@ export async function processSession(sessionId: string) {
       });
       updateSession(sessionId, {
         prompts_status: "done",
+        other_groups_json: result.others ? JSON.stringify(result.others) : null,
         ai_provider: result.placeholder ? `${result.provider} (placeholder)` : `${result.provider}:${result.model}`,
         prompts_ready_at: Date.now(),
         status: settledStatus(sessionId),

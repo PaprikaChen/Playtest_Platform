@@ -6,9 +6,16 @@ const normalizePrimary = (lang?: string | null) => lang?.toLowerCase().split(/[-
 export interface RecallInputUtterance { id: string; text: string; start_ms: number }
 /** One card per comment: `question_id` is its best-fit question, `also` the other questions it relates to. */
 export interface RecallMatch { question_id: string; utterance_id: string; hint: string; summary: string; also: string[] }
-export interface RecallResult { provider: string; model: string | null; placeholder: boolean; matches: RecallMatch[] }
+/**
+ * `others`: comments no card picked up that still carry feedback, as groups of utterance ids (a sentence the
+ * transcriber split is one group, in spoken order). `null` means no model decided (mock / fixture): callers then
+ * fall back to the length rule so nothing silently disappears (issue #48).
+ */
+export interface RecallResult { provider: string; model: string | null; placeholder: boolean; matches: RecallMatch[]; others: string[][] | null }
 
 export const MAX_PROMPTS_PER_QUESTION = 3;
+/** A split sentence rarely spans more than a few transcript lines; longer groups are cut. */
+export const MAX_OTHER_GROUP = 4;
 
 const fmt = (ms: number) => {
   const s = Math.floor(ms / 1000);
@@ -42,6 +49,13 @@ Rules:
   Good: "I found the second level very hard and didn't understand why failing sent me back to level one."
 - ${name ? `Write every hint and summary in ${name}: the tester chose that language.` : "Write every hint and summary in the same language as the comments."}
 - Refer to comments only by their id. Do not quote or rewrite them.
+- Finally, list in "other_comment_groups" the comments you did NOT match that still carry feedback about the game:
+  an opinion, a problem, an expectation, a suggestion, or a feeling. Leave out narration of what they are doing or
+  what the game is ("I'm at level two", "this is a simple jumping game"), filler and greetings ("okay", "thank you"),
+  repeats, fragments that say nothing on their own, and fragments that continue a comment you matched above.
+  The transcript sometimes cuts one sentence into consecutive comments: put the ids of such a sentence together in
+  one group, in order. A group only ever joins comments that are next to each other in the list; otherwise each
+  group has one id.
 
 QUESTIONS
 ${qs}
@@ -49,7 +63,7 @@ ${qs}
 COMMENTS
 ${us}
 
-Respond with JSON only: {"matches":[{"question_id":"...","utterance_id":"...","also_question_ids":[],"hint":"...","summary":"..."}]}`;
+Respond with JSON only: {"matches":[{"question_id":"...","utterance_id":"...","also_question_ids":[],"hint":"...","summary":"..."}],"other_comment_groups":[["..."],["...","..."]]}`;
 }
 
 /**
@@ -82,6 +96,32 @@ export function sanitizeMatches(raw: unknown, questions: Question[], utterances:
     out.push(match);
   }
   return out;
+}
+
+/**
+ * Keep only real, uncarded utterance ids from `other_comment_groups`; each id once (first group wins), groups in
+ * spoken order and capped at MAX_OTHER_GROUP. A missing or malformed field means the model kept nothing.
+ */
+export function sanitizeOthers(raw: unknown, utterances: RecallInputUtterance[], matches: RecallMatch[]): string[][] {
+  const order = new Map(utterances.map((u, i) => [u.id, i]));
+  const used = new Set(matches.map((m) => m.utterance_id));
+  const list = (raw as { other_comment_groups?: unknown })?.other_comment_groups;
+  if (!Array.isArray(list)) return [];
+  const groups: string[][] = [];
+  for (const g of list) {
+    const ids = [...new Set((Array.isArray(g) ? g : [g]).map(String).filter((id) => order.has(id) && !used.has(id)))]
+      .sort((a, b) => order.get(a)! - order.get(b)!);
+    // A joined row must read as one sentence: only neighbouring comments are joined; a gap starts a new row.
+    let run: string[] = [];
+    const flush = () => { if (run.length) groups.push(run.slice(0, MAX_OTHER_GROUP)); run = []; };
+    for (const id of ids) {
+      if (run.length && order.get(id)! !== order.get(run[run.length - 1])! + 1) flush();
+      run.push(id);
+      used.add(id);
+    }
+    flush();
+  }
+  return groups.sort((a, b) => order.get(a[0])! - order.get(b[0])!);
 }
 
 // ---------- mock provider: keyword overlap, no network, no tokens ----------
@@ -127,7 +167,7 @@ export function mockRecall(questions: Question[], utterances: RecallInputUtteran
       matches.push({ question_id: q.id, utterance_id: c.u.id, hint: `You commented on this around ${fmt(c.u.start_ms)}. Want to say more about it?`, summary: "", also: c.also });
     }
   }
-  return { provider: "mock", model: null, placeholder: true, matches };
+  return { provider: "mock", model: null, placeholder: true, matches, others: null };
 }
 
 // ---------- real providers (selected by RECALL_PROVIDER) ----------
@@ -213,5 +253,7 @@ export async function generateRecall(questions: Question[], utterances: RecallIn
     return fixtureRecall(questions, utterances);
   }
   const { model, text } = await callProvider(provider, buildRecallPrompt(questions, utterances, language));
-  return { provider, model, placeholder: false, matches: sanitizeMatches(extractJson(text), questions, utterances) };
+  const raw = extractJson(text);
+  const matches = sanitizeMatches(raw, questions, utterances);
+  return { provider, model, placeholder: false, matches, others: sanitizeOthers(raw, utterances, matches) };
 }
