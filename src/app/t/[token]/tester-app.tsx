@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fmtTime } from "@/lib/format";
 import { SPOKEN_LANGUAGES } from "@/lib/types";
+import { WaitingScreen } from "@/components/waiting-screen";
 import { MicMeter, useMicLevel } from "./mic-meter";
 import { ChunkUploader, pickMime, requestCapture, speechRecognitionSupported, startLiveCaptions, type CaptionStatus, type CaptureMode, type UploadStats } from "./recorder";
 
@@ -32,7 +33,9 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
   const [recording, setRecording] = useState(false);
   const [comments, setComments] = useState<Comment[]>([]);
   const [draft, setDraft] = useState("");
-  const [finishMsg, setFinishMsg] = useState("");
+  // Finish runs in three visible steps (issue #44): notes, recording, questionnaire.
+  const [finishStep, setFinishStep] = useState(0);
+  const [finishError, setFinishError] = useState("");
   const [panelOpen, setPanelOpen] = useState(true);
   const [canCaption, setCanCaption] = useState(false);
   useEffect(() => setCanCaption(speechRecognitionSupported()), []);
@@ -152,36 +155,36 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
   }
 
   async function finish() {
-    setFinishMsg("");
+    setFinishError("");
+    setFinishStep(0);
     setStage("finishing");
     const durationMs = now();
     // Wait for the recogniser's last phrase so nothing said right before Finish is lost.
-    setFinishMsg("Saving your last comments…");
     await stopCaptions.current();
-    const rec = recorder.current;
-    if (rec && rec.state !== "inactive") {
-      setFinishMsg("Saving the last part of the recording…");
-      await new Promise<void>((r) => { rec.addEventListener("stop", () => r(), { once: true }); rec.stop(); });
-    }
-    stream.current?.getTracks().forEach((t) => t.stop());
-    if (uploader.current) { setFinishMsg("Uploading recording…"); await uploader.current.flush(); }
     // Let in-flight saves settle, then retry only the ones that actually failed (no duplicates).
     await Promise.allSettled([...inflight.current]);
     const failed = commentsRef.current.filter((c) => c.state === "failed");
     if (failed.length && (await postComments(sessionId, failed).catch(() => false))) failed.forEach((c) => setCommentState(c.id, "saved"));
-    setFinishMsg("Preparing your questionnaire…");
+    setFinishStep(1);
+    const rec = recorder.current;
+    if (rec && rec.state !== "inactive") {
+      await new Promise<void>((r) => { rec.addEventListener("stop", () => r(), { once: true }); rec.stop(); });
+    }
+    stream.current?.getTracks().forEach((t) => t.stop());
+    if (uploader.current) await uploader.current.flush();
+    setFinishStep(2);
     const res = await fetch(`/api/sessions/${sessionId}/complete`, {
       method: "POST", headers: { "content-type": "application/json", "x-invite-token": token },
       body: JSON.stringify({ chunkCount: uploader.current?.nextSeq ?? 0, durationMs, mime: rec?.mimeType }),
-    });
-    if (!res.ok) {
+    }).catch(() => null);
+    if (!res?.ok) {
       // 403: the developer turned the link off; say so instead of blaming the connection.
-      const why = res.status === 403 ? ((await res.json().catch(() => ({}))).error as string | undefined) : undefined;
-      setFinishMsg(why ?? "Could not finish the session. Check your connection and retry.");
-      setStage("playing");
+      const why = res?.status === 403 ? ((await res.json().catch(() => ({}))).error as string | undefined) : undefined;
+      setFinishError(why ?? "Could not finish the session. Check your connection and retry.");
       return;
     }
     stopped.current = true;
+    // The waiting screen stays up while the browser loads the questionnaire page.
     window.location.replace(`/t/${token}/survey/${sessionId}`);
   }
 
@@ -249,8 +252,23 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
 
   const hasMic = mode === "screen+mic" || mode === "mic";
   const quietTooLong = hasMic && recording && silentForMs > 90_000;
+  const finishSteps = ["Saving your notes", ...(mode === "comments-only" ? [] : ["Saving the recording"]), "Preparing your questionnaire"];
+  // Without a recording the second step is skipped, so map finishStep 1 (recording) onto the next label.
+  const stepIndex = mode === "comments-only" && finishStep > 0 ? finishStep - 1 : finishStep;
   return (
     <div className="h-screen flex flex-col lg:flex-row bg-stage">
+      {stage === "finishing" && (
+        <WaitingScreen
+          title={finishError ? "Something went wrong" : "Wrapping up your playtest"}
+          steps={finishSteps.map((label, i) => ({ label, state: i < stepIndex ? "done" : i === stepIndex ? "active" : "todo" }))}
+          detail={stepIndex === 1 && mode !== "comments-only" && upload.pending > 0 ? `Uploading the last ${upload.pending === 1 ? "part" : `${upload.pending} parts`} of the recording…` : undefined}
+          error={finishError || undefined}
+          actions={finishError ? <>
+            <button className="btn-primary" onClick={finish}>Retry</button>
+            <button className="btn-ghost" onClick={() => setStage("playing")}>Back to the game</button>
+          </> : undefined}
+        />
+      )}
       <section className="flex-1 min-h-0 flex flex-col">
         <div className="flex h-10 shrink-0 items-center gap-3 px-4 text-xs text-white/60">
           <span className="min-w-0 truncate">Game: <span className="font-medium text-white">{props.projectName}</span></span>
@@ -323,9 +341,9 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
           />
           <p className="text-[11px] text-muted"><span className="kbd">Enter</span> saves the note. Click the game to keep playing.</p>
           <button className="btn-primary w-full py-2.5" disabled={stage === "finishing"} onClick={finish}>
-            {stage === "finishing" ? finishMsg || "Finishing…" : "Finish and answer questions"}
+            {stage === "finishing" ? "Finishing…" : "Finish and answer questions"}
           </button>
-          {stage !== "finishing" && finishMsg && <p role="alert" className="text-xs text-bad">{finishMsg}</p>}
+          {stage !== "finishing" && finishError && <p role="alert" className="text-xs text-bad">{finishError}</p>}
         </div>
       </aside>
     </div>
