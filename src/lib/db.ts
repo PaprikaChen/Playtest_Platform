@@ -91,7 +91,9 @@ CREATE TABLE IF NOT EXISTS recall_prompts (
   replay_start_ms INTEGER NOT NULL,
   replay_end_ms INTEGER NOT NULL,
   state TEXT NOT NULL DEFAULT 'shown',
-  inserted_as TEXT
+  inserted_as TEXT,
+  also_json TEXT NOT NULL DEFAULT '[]',
+  summary_revealed INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS answers (
   id TEXT PRIMARY KEY,
@@ -120,11 +122,18 @@ export function db(): DatabaseSync {
 }
 
 /** Additive migrations for databases created by older versions of SCHEMA. */
-function migrate(conn: DatabaseSync) {
+export function migrate(conn: DatabaseSync) {
   const cols = (table: string) => (conn.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name);
   if (!cols("sessions").includes("language")) conn.exec("ALTER TABLE sessions ADD COLUMN language TEXT");
   if (!cols("recall_prompts").includes("summary")) conn.exec("ALTER TABLE recall_prompts ADD COLUMN summary TEXT NOT NULL DEFAULT ''");
   if (!cols("recall_prompts").includes("inserted_as")) conn.exec("ALTER TABLE recall_prompts ADD COLUMN inserted_as TEXT");
+  if (!cols("recall_prompts").includes("also_json")) conn.exec("ALTER TABLE recall_prompts ADD COLUMN also_json TEXT NOT NULL DEFAULT '[]'");
+  if (!cols("recall_prompts").includes("summary_revealed")) {
+    conn.exec("ALTER TABLE recall_prompts ADD COLUMN summary_revealed INTEGER NOT NULL DEFAULT 0");
+    // Before "AI wording on request", testers always saw the summary: existing cards count as opened,
+    // or the review would show "Used AI wording" next to "not opened".
+    conn.exec("UPDATE recall_prompts SET summary_revealed=1 WHERE summary<>''");
+  }
 }
 
 type Row = Record<string, unknown>;
