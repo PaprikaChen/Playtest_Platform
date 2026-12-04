@@ -165,9 +165,18 @@ describe("sanitizeOthers (issue #48)", () => {
     expect(sanitizeOthers({ other_comment_groups: [["u2", "u5", "u3"]] }, us, carded)).toEqual([["u2", "u3"], ["u5"]]);
   });
 
-  it("caps a group at four lines", () => {
+  it("splits a group longer than four lines into consecutive rows instead of dropping the tail", () => {
     const many = Array.from({ length: 6 }, (_, i) => ({ id: `v${i}`, text: `part ${i}`, start_ms: i * 1000 }));
-    expect(sanitizeOthers({ other_comment_groups: [many.map((u) => u.id)] }, many, [])[0]).toHaveLength(4);
+    expect(sanitizeOthers({ other_comment_groups: [many.map((u) => u.id)] }, many, [])).toEqual([["v0", "v1", "v2", "v3"], ["v4", "v5"]]);
+  });
+
+  it("keeps comments the model matched but the card cap or a bad question id dropped", () => {
+    // The model matched u2, u3 and u5 to questions; only u1 became a card. They must not fall into "hidden".
+    const raw = {
+      matches: [{ utterance_id: "u1", question_id: "q_a" }, { utterance_id: "u5", question_id: "q_a" }, { utterance_id: "u3", question_id: "q_nope" }, { utterance_id: "u9", question_id: "q_a" }],
+      other_comment_groups: [["u2"]],
+    };
+    expect(sanitizeOthers(raw, us, carded)).toEqual([["u2"], ["u3"], ["u5"]]);
   });
 
   it("leaves the decision to the length rule when no model ran", () => {

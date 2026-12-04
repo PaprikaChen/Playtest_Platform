@@ -1,6 +1,7 @@
 import { json, route, testerToken, readJson } from "@/lib/http";
 import { isProcessing, processSession } from "@/lib/processing";
 import { getQuestionnaire, listAnswers, listOtherMoments, listPrompts, listUtterances, requireTesterSession, revealSummary, setPromptState } from "@/lib/repo";
+import { joinQuotes } from "@/lib/format";
 import { REPLAY_AFTER_MS, REPLAY_BEFORE_MS, type Utterance } from "@/lib/types";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -19,13 +20,15 @@ export const GET = route(async (req: Request, { params }: Ctx) => {
   // Once matching has finished (or failed), comments no card picked up are offered at the end, so nothing is lost:
   // the ones worth it first (issue #48), the rest behind "Show all comments".
   const settled = ["done", "failed"].includes(s.prompts_status);
-  const others = settled ? listOtherMoments(id) : { kept: [], hidden: [] };
+  const others = settled ? listOtherMoments(id) : { kept: [], hidden: [], byModel: false };
   return json({
     status: { session: s.status, transcript: s.transcript_status, prompts: s.prompts_status, provider: s.ai_provider, error: s.processing_error },
     questionnaire: getQuestionnaire(s.questionnaire_id),
     prompts,
     otherMoments: others.kept.map(toMoment),
     hiddenMoments: others.hidden.map((u) => toMoment([u])),
+    // Whether a model chose the list (otherwise only the length rule ran), so the survey words its empty state truthfully.
+    othersByModel: others.byModel,
     hasRecording: Boolean(s.recording_bytes),
     // Saved drafts, so a reload restores the tester's answers.
     answers: listAnswers(id).map((a) => ({ questionId: a.question_id, text: a.text, rating: a.rating, promptIds: JSON.parse(a.prompt_ids_json) })),
@@ -48,8 +51,7 @@ export const PATCH = route(async (req: Request, { params }: Ctx) => {
  */
 function toMoment(group: Utterance[]) {
   const first = group[0], last = group[group.length - 1];
-  // CJK text has no spaces between words: join "…的" + "地方" without one.
-  const quote = group.map((u) => u.text.trim()).reduce((a, t) => (!a ? t : /[　-鿿가-힯＀-￯]$/.test(a) ? a + t : `${a} ${t}`), "");
+  const quote = joinQuotes(group.map((u) => u.text));
   return {
     id: first.id, ids: group.map((u) => u.id), quote, source: group.every((u) => u.source === "typed") ? "typed" : "voice",
     start_ms: first.start_ms, replay_start_ms: Math.max(0, first.start_ms - REPLAY_BEFORE_MS), replay_end_ms: last.end_ms + REPLAY_AFTER_MS,

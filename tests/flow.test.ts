@@ -123,6 +123,7 @@ describe("creator → tester → review flow", () => {
     let o = repo.listOtherMoments(s.id);
     expect(o.kept.map((g) => g.map((u) => u.text))).toEqual([["I wonder who drew the lanterns"]]);
     expect(o.hidden.map((u) => u.text)).toEqual(["ok"]);
+    expect(o.byModel).toBe(false);
 
     // Model decision: its groups, in order; carded and unknown ids never come back; the rest is hidden.
     const [, lanterns, ok] = repo.listUtterances(s.id);
@@ -130,10 +131,12 @@ describe("creator → tester → review flow", () => {
     o = repo.listOtherMoments(s.id);
     expect(o.kept.map((g) => g.map((u) => u.text))).toEqual([["ok", "I wonder who drew the lanterns"]]);
     expect(o.hidden).toEqual([]);
+    expect(o.byModel).toBe(true);
+    // The model kept nothing: a typed note (past the length rule) is still offered, the tester wrote it on purpose.
     repo.updateSession(s.id, { other_groups_json: "[]" });
     o = repo.listOtherMoments(s.id);
-    expect(o.kept).toEqual([]);
-    expect(o.hidden.map((u) => u.text)).toEqual(["I wonder who drew the lanterns", "ok"]);
+    expect(o.kept.map((g) => g.map((u) => u.text))).toEqual([["I wonder who drew the lanterns"]]);
+    expect(o.hidden.map((u) => u.text)).toEqual(["ok"]);
   });
 
   it("enforces invite and session scoping", async () => {

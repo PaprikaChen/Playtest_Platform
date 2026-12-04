@@ -235,10 +235,11 @@ export function listUnmatchedUtterances(sessionId: string): Utterance[] {
 /**
  * "Other things you mentioned" (issue #48). `kept`: groups of uncarded utterances worth offering, a sentence the
  * transcriber split being one group. Chosen by the recall model when it ran; otherwise the length rule above.
- * `hidden`: every other uncarded utterance, so the tester can still reveal and add them. Texts always come from
+ * Typed notes past the length rule are always kept. `hidden`: every other uncarded utterance, so the tester can still
+ * reveal and add them. `byModel`: whether a model chose `kept`. Texts always come from
  * the stored utterances, never from model output.
  */
-export function listOtherMoments(sessionId: string): { kept: Utterance[][]; hidden: Utterance[] } {
+export function listOtherMoments(sessionId: string): { kept: Utterance[][]; hidden: Utterance[]; byModel: boolean } {
   const s = getSession(sessionId)!;
   const used = new Set(listPrompts(sessionId).map((p) => p.utterance_id));
   const free = listUtterances(sessionId).filter((u) => !used.has(u.id) && u.text.trim());
@@ -251,9 +252,14 @@ export function listOtherMoments(sessionId: string): { kept: Utterance[][]; hidd
     kept = (JSON.parse(s.other_groups_json) as string[][])
       .map((g) => g.filter((id) => byId.has(id) && !seen.has(id)).map((id) => (seen.add(id), byId.get(id)!)))
       .filter((g) => g.length);
+    // A typed note was written on purpose: the model can't tell it from a transcript fragment, so it is always offered
+    // (unless it is one-word filler by the length rule).
+    const substantialTyped = new Set(listUnmatchedUtterances(sessionId).filter((u) => u.source === "typed").map((u) => u.id));
+    for (const u of free) if (substantialTyped.has(u.id) && !seen.has(u.id)) kept.push([u]);
+    kept.sort((a, b) => a[0].start_ms - b[0].start_ms);
   }
   const inKept = new Set(kept.flat().map((u) => u.id));
-  return { kept, hidden: free.filter((u) => !inKept.has(u.id)) };
+  return { kept, hidden: free.filter((u) => !inKept.has(u.id)), byModel: s.other_groups_json != null };
 }
 export interface Answer { id: string; session_id: string; question_id: string; text: string; rating: number | null; prompt_ids_json: string; updated_at: number }
 export const listAnswers = (sessionId: string) => all<Answer>("SELECT * FROM answers WHERE session_id=?", sessionId);

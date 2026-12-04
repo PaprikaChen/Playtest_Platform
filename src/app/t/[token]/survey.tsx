@@ -23,6 +23,7 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
   // Comments left out of "Other things you mentioned" (filler, narration, fragments: issue #48), shown on request.
   const [hidden, setHidden] = useState<Moment[]>([]);
   const [showHidden, setShowHidden] = useState(false);
+  const [othersByModel, setOthersByModel] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const [hasRecording, setHasRecording] = useState(false);
   const [answers, setAnswers] = useState<Record<string, Ans>>(() => (initial ? toAnswerMap(initial.answers) : {}));
@@ -49,6 +50,7 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
         setPrompts(body.prompts);
         setOthers(body.otherMoments ?? []);
         setHidden(body.hiddenMoments ?? []);
+        setOthersByModel(Boolean(body.othersByModel));
         if (!loaded.current) {
           // Restore saved drafts once (after a reload); never overwrite what the tester is typing. The page's own
           // copy can be one edit behind: a reload's keepalive save may land after the server rendered the page.
@@ -269,7 +271,7 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
           {others.length > 0 ? (
             <ul className="mt-3 space-y-2.5">{others.map(otherRow)}</ul>
           ) : (
-            <p className="mt-2 text-sm text-muted">Nothing else that sounded like feedback.</p>
+            <p className="mt-2 text-sm text-muted">{othersByModel ? "Nothing else that sounded like feedback." : "Only very short comments are left."}</p>
           )}
           {hidden.length > 0 && (
             <>
