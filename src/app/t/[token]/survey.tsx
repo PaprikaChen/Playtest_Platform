@@ -10,14 +10,19 @@ interface Moment { id: string; quote: string; source: string; start_ms: number; 
 interface Status { session: string; transcript: string; prompts: string; provider: string | null; error: string | null }
 interface Ans { text: string; rating: number | null; promptIds: string[] }
 
-export function Survey({ token, sessionId, projectName, audioOnly, onSubmitted }: { token: string; sessionId: string; projectName: string; audioOnly: boolean; onSubmitted: () => void }) {
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [title, setTitle] = useState("");
+/** Rendered with the page so the questions show before the first reminders request returns. */
+export interface SurveyInitial { title: string; questions: Question[]; answers: (Ans & { questionId: string })[] }
+
+const toAnswerMap = (list: (Ans & { questionId: string })[]) => Object.fromEntries(list.map(({ questionId, ...a }) => [questionId, a]));
+
+export function Survey({ token, sessionId, projectName, audioOnly, initial, onSubmitted }: { token: string; sessionId: string; projectName: string; audioOnly: boolean; initial?: SurveyInitial; onSubmitted: () => void }) {
+  const [questions, setQuestions] = useState<Question[]>(initial?.questions ?? []);
+  const [title, setTitle] = useState(initial?.title ?? "");
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [others, setOthers] = useState<Moment[]>([]);
   const [status, setStatus] = useState<Status | null>(null);
   const [hasRecording, setHasRecording] = useState(false);
-  const [answers, setAnswers] = useState<Record<string, Ans>>({});
+  const [answers, setAnswers] = useState<Record<string, Ans>>(() => (initial ? toAnswerMap(initial.answers) : {}));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const headers = { "content-type": "application/json", "x-invite-token": token };
@@ -41,9 +46,10 @@ export function Survey({ token, sessionId, projectName, audioOnly, onSubmitted }
         setPrompts(body.prompts);
         setOthers(body.otherMoments ?? []);
         if (!loaded.current) {
-          // Restore saved drafts once (after a reload); never overwrite what the tester is typing.
+          // Restore saved drafts once (after a reload); never overwrite what the tester is typing. The page's own
+          // copy can be one edit behind: a reload's keepalive save may land after the server rendered the page.
           loaded.current = true;
-          setAnswers(Object.fromEntries((body.answers as (Ans & { questionId: string })[]).map(({ questionId, ...a }) => [questionId, a])));
+          if (!dirty.current) setAnswers(toAnswerMap(body.answers));
         }
         if (["done", "failed"].includes(body.status.prompts)) return;
       }
@@ -67,11 +73,13 @@ export function Survey({ token, sessionId, projectName, audioOnly, onSubmitted }
   }, [sessionId, token]);
 
   useEffect(() => {
-    if (!loaded.current || !dirty.current) return;
+    // Only the tester's own edits are saved (never a restore). Drafts the page brought are complete, so an edit
+    // made before the first poll can be saved as is.
+    if (!dirty.current || (!loaded.current && !initial)) return;
     unsaved.current = answers;
     const t = setTimeout(async () => setSaved((await save(answers)) ? "saved" : "error"), 1000);
     return () => clearTimeout(t);
-  }, [answers, save]);
+  }, [answers, save, initial]);
 
   // Reload/close inside the 1 s window must not lose the last edit: flush with a keepalive request.
   useEffect(() => {
@@ -126,7 +134,8 @@ export function Survey({ token, sessionId, projectName, audioOnly, onSubmitted }
     onSubmitted();
   }
 
-  const pending = status && !["done", "failed"].includes(status.prompts);
+  // Until the first reminders response arrives, say they are on the way instead of showing an empty banner.
+  const pending = !status || !["done", "failed"].includes(status.prompts);
   const answeredCount = questions.filter((q) => { const a = ans(q.id); return a.text.trim() || a.rating; }).length;
   const src = `/api/sessions/${sessionId}/recording?t=${encodeURIComponent(token)}`;
   return (

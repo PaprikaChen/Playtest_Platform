@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import { Survey } from "../../survey";
+import { Survey, type SurveyInitial } from "../../survey";
 
-export function SurveyPage({ alreadySubmitted, ...props }: { token: string; sessionId: string; projectName: string; audioOnly: boolean; alreadySubmitted: boolean }) {
+export function SurveyPage({ alreadySubmitted, ...props }: { token: string; sessionId: string; projectName: string; audioOnly: boolean; alreadySubmitted: boolean; initial?: SurveyInitial }) {
   const [done, setDone] = useState(false);
   if (done) {
     return (
