@@ -41,8 +41,14 @@ repeating; (3) comments no question picked up are offered at the end ("Other thi
   "Added to question N" was lost on reload, so a comment could be added twice. Fixed by deriving it from the saved
   answers; the E2E now reloads and checks (3/3).
 
+- PR review (Paprika, 2026-12-03): the new `summary_revealed` column defaulted to 0 for existing cards, so older
+  sessions showed "Used AI wording" next to "not opened". The migration now marks existing cards with a summary as
+  opened (testers always saw it before this change); `tests/migrate.test.ts` covers it.
+- Real model checked in review: claude-haiku-5-5 on the two recorded sessions (zh, en) listed no comment under two
+  questions and always returned `also_question_ids`.
+
 ## Not verified
-- Whether a real model follows the one-question rule (no API key here; #16).
+- Real-model behaviour beyond claude-haiku-5-5 (#16).
 
 ## Lesson
 A "safe" extra option (the per-game switch) was scope the user did not need; version control was already the undo.
