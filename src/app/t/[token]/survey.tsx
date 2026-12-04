@@ -20,6 +20,9 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
   const [title, setTitle] = useState(initial?.title ?? "");
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [others, setOthers] = useState<Moment[]>([]);
+  // Comments left out of "Other things you mentioned" (filler, narration, fragments: issue #48), shown on request.
+  const [hidden, setHidden] = useState<Moment[]>([]);
+  const [showHidden, setShowHidden] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const [hasRecording, setHasRecording] = useState(false);
   const [answers, setAnswers] = useState<Record<string, Ans>>(() => (initial ? toAnswerMap(initial.answers) : {}));
@@ -45,6 +48,7 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
         setHasRecording(body.hasRecording);
         setPrompts(body.prompts);
         setOthers(body.otherMoments ?? []);
+        setHidden(body.hiddenMoments ?? []);
         if (!loaded.current) {
           // Restore saved drafts once (after a reload); never overwrite what the tester is typing. The page's own
           // copy can be one edit behind: a reload's keepalive save may land after the server rendered the page.
@@ -135,9 +139,35 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
   }
 
   // Until the first reminders response arrives, say they are on the way instead of showing an empty banner.
+  const src = `/api/sessions/${sessionId}/recording?t=${encodeURIComponent(token)}`;
+  const otherRow = (m: Moment) => (
+    <li key={m.id} className="flex gap-3 rounded-lg border border-line bg-surface p-2.5">
+      {hasRecording && (
+        <div className="w-40 shrink-0 sm:w-48">
+          <ClipPlayer src={src} poster={audioOnly ? undefined : `/api/sessions/${sessionId}/thumbnail?ms=${m.start_ms}&t=${encodeURIComponent(token)}`}
+            startMs={m.replay_start_ms} endMs={m.replay_end_ms} momentMs={m.start_ms} audioOnly={audioOnly} />
+        </div>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <p className="text-sm leading-snug [overflow-wrap:anywhere]">
+          <span className="num mr-1.5 text-xs font-semibold text-accent-strong">{fmtTime(m.start_ms)}</span><span className="mr-1.5 text-xs text-muted">{m.source === "typed" ? "you typed" : "you said"}</span>
+          <span className="italic">“{m.quote}”</span>
+        </p>
+        {addedTo(m) ? (
+          <p className="text-xs text-ok">Added to question {addedTo(m)} ✓</p>
+        ) : (
+          <select className="input w-auto max-w-full py-1 text-xs" aria-label={`Add “${m.quote}” to a question`} value=""
+            onChange={(e) => { if (e.target.value !== "") addOther(m, Number(e.target.value)); }}>
+            <option value="">Add to a question…</option>
+            {questions.map((q, k) => <option key={q.id} value={k}>{`${k + 1}. ${q.prompt}`}</option>)}
+          </select>
+        )}
+      </div>
+    </li>
+  );
+
   const pending = !status || !["done", "failed"].includes(status.prompts);
   const answeredCount = questions.filter((q) => { const a = ans(q.id); return a.text.trim() || a.rating; }).length;
-  const src = `/api/sessions/${sessionId}/recording?t=${encodeURIComponent(token)}`;
   return (
     <main className="mx-auto max-w-3xl px-4 pt-10 pb-32">
       <header className="mb-6">
@@ -233,36 +263,23 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
         })}
       </ol>
 
-      {others.length > 0 && questions.length > 0 && (
+      {(others.length > 0 || hidden.length > 0) && questions.length > 0 && (
         <section className="card mt-5 p-5" aria-labelledby="others-title">
           <p className="flex flex-wrap items-baseline gap-2"><span id="others-title" className="text-sm font-semibold">Other things you mentioned</span><span className="tag">not matched to a question, add one if it helps</span></p>
-          <ul className="mt-3 space-y-2.5">
-            {others.map((m) => (
-              <li key={m.id} className="flex gap-3 rounded-lg border border-line bg-surface p-2.5">
-                {hasRecording && (
-                  <div className="w-40 shrink-0 sm:w-48">
-                    <ClipPlayer src={src} poster={audioOnly ? undefined : `/api/sessions/${sessionId}/thumbnail?ms=${m.start_ms}&t=${encodeURIComponent(token)}`}
-                      startMs={m.replay_start_ms} endMs={m.replay_end_ms} momentMs={m.start_ms} audioOnly={audioOnly} />
-                  </div>
-                )}
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <p className="text-sm leading-snug [overflow-wrap:anywhere]">
-                    <span className="num mr-1.5 text-xs font-semibold text-accent-strong">{fmtTime(m.start_ms)}</span><span className="mr-1.5 text-xs text-muted">{m.source === "typed" ? "you typed" : "you said"}</span>
-                    <span className="italic">“{m.quote}”</span>
-                  </p>
-                  {addedTo(m) ? (
-                    <p className="text-xs text-ok">Added to question {addedTo(m)} ✓</p>
-                  ) : (
-                    <select className="input w-auto max-w-full py-1 text-xs" aria-label={`Add “${m.quote}” to a question`} value=""
-                      onChange={(e) => { if (e.target.value !== "") addOther(m, Number(e.target.value)); }}>
-                      <option value="">Add to a question…</option>
-                      {questions.map((q, k) => <option key={q.id} value={k}>{`${k + 1}. ${q.prompt}`}</option>)}
-                    </select>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+          {others.length > 0 ? (
+            <ul className="mt-3 space-y-2.5">{others.map(otherRow)}</ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted">Nothing else that sounded like feedback.</p>
+          )}
+          {hidden.length > 0 && (
+            <>
+              <button type="button" className="btn mt-3 px-0 py-1 text-xs text-accent-strong hover:underline" aria-expanded={showHidden} aria-controls="hidden-moments"
+                onClick={() => setShowHidden(!showHidden)}>
+                {showHidden ? "Hide the other comments" : `Show all comments (${hidden.length} more)`}
+              </button>
+              {showHidden && <ul id="hidden-moments" className="mt-2 space-y-2.5">{hidden.map(otherRow)}</ul>}
+            </>
+          )}
         </section>
       )}
 

@@ -231,6 +231,30 @@ export function listUnmatchedUtterances(sessionId: string): Utterance[] {
   return listUtterances(sessionId).filter((u) => !used.has(u.id) && substantial(u.text));
 }
 
+
+/**
+ * "Other things you mentioned" (issue #48). `kept`: groups of uncarded utterances worth offering, a sentence the
+ * transcriber split being one group. Chosen by the recall model when it ran; otherwise the length rule above.
+ * `hidden`: every other uncarded utterance, so the tester can still reveal and add them. Texts always come from
+ * the stored utterances, never from model output.
+ */
+export function listOtherMoments(sessionId: string): { kept: Utterance[][]; hidden: Utterance[] } {
+  const s = getSession(sessionId)!;
+  const used = new Set(listPrompts(sessionId).map((p) => p.utterance_id));
+  const free = listUtterances(sessionId).filter((u) => !used.has(u.id) && u.text.trim());
+  let kept: Utterance[][];
+  if (s.other_groups_json == null) {
+    kept = listUnmatchedUtterances(sessionId).map((u) => [u]);
+  } else {
+    const byId = new Map(free.map((u) => [u.id, u]));
+    const seen = new Set<string>();
+    kept = (JSON.parse(s.other_groups_json) as string[][])
+      .map((g) => g.filter((id) => byId.has(id) && !seen.has(id)).map((id) => (seen.add(id), byId.get(id)!)))
+      .filter((g) => g.length);
+  }
+  const inKept = new Set(kept.flat().map((u) => u.id));
+  return { kept, hidden: free.filter((u) => !inKept.has(u.id)) };
+}
 export interface Answer { id: string; session_id: string; question_id: string; text: string; rating: number | null; prompt_ids_json: string; updated_at: number }
 export const listAnswers = (sessionId: string) => all<Answer>("SELECT * FROM answers WHERE session_id=?", sessionId);
 
