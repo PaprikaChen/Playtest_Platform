@@ -5,6 +5,7 @@ import { HopAnimation } from "@/components/waiting-screen";
 import { formatRemaining, type ReminderEstimate } from "@/lib/estimate";
 import { fmtTime } from "@/lib/format";
 import type { Question } from "@/lib/types";
+import { usePins } from "./use-pins";
 
 interface Prompt { id: string; question_id: string; quote: string; hint: string; summary: string; summary_revealed: number; also: string[]; source: string; start_ms: number; replay_start_ms: number; replay_end_ms: number; state: string }
 /** A comment no question picked up, offered at the end so nothing the tester said is lost. */
@@ -36,6 +37,8 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const headers = { "content-type": "application/json", "x-invite-token": token };
+  // "Point at the frame" (#57): optional markers on recall replays, saved in the background.
+  const pins = usePins(sessionId, token);
 
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const loaded = useRef(false);
@@ -242,7 +245,7 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
                         {hasRecording && (
                           <div className="w-40 shrink-0 sm:w-48">
                             <ClipPlayer src={src} poster={audioOnly ? undefined : `/api/sessions/${sessionId}/thumbnail?ms=${p.start_ms}&t=${encodeURIComponent(token)}`}
-                              startMs={p.replay_start_ms} endMs={p.replay_end_ms} momentMs={p.start_ms} audioOnly={audioOnly} />
+                              startMs={p.replay_start_ms} endMs={p.replay_end_ms} momentMs={p.start_ms} audioOnly={audioOnly} pinning={pins.controls(p.id)} />
                           </div>
                         )}
                         <div className="flex min-w-0 flex-1 flex-col">
