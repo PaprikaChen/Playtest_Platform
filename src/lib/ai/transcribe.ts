@@ -4,7 +4,8 @@ import { ffmpeg } from "../media";
 import { SPOKEN_LANGUAGES } from "../types";
 
 export interface TranscriptSegment { text: string; start_ms: number; end_ms: number }
-export interface TranscriptResult { provider: string; placeholder: boolean; segments: TranscriptSegment[] }
+/** setupMs: one-off time spent loading (or downloading) the local model in this call; not part of the speed sample. */
+export interface TranscriptResult { provider: string; placeholder: boolean; segments: TranscriptSegment[]; setupMs?: number }
 export interface Word { text: string; start_ms: number; end_ms: number }
 
 /**
@@ -27,12 +28,18 @@ export async function transcribeRecording(filePath: string | null, language?: st
   const provider = configuredTranscriber();
   if (provider === "none" || !filePath || !fs.existsSync(filePath)) return { provider: "none", placeholder: true, segments: [] };
   const lang = normalizeLanguage(language);
+  let setupMs = 0;
+  if (provider === "local" && !globalForAsr.__playtestAsr) {
+    const t0 = Date.now();
+    await localAsr();
+    setupMs = Date.now() - t0;
+  }
   const words =
     provider === "local" ? await transcribeLocal(filePath, lang)
     : provider === "openai" ? await transcribeOpenAI(filePath, lang)
     : provider === "assemblyai" ? await transcribeAssemblyAI(filePath, lang)
     : (() => { throw new Error(`Unknown TRANSCRIBE_PROVIDER: ${provider}`); })();
-  return { provider, placeholder: false, segments: groupWords(words) };
+  return { provider, placeholder: false, segments: groupWords(words), setupMs };
 }
 
 /** "zh-CN" -> "zh". Unknown or empty -> undefined (provider auto-detects or defaults). */
