@@ -22,7 +22,10 @@ export interface PinControls {
 export function ClipPlayer({ src, startMs, endMs, momentMs, audioOnly, poster, pinning }: { src: string; startMs: number; endMs: number; momentMs: number; audioOnly?: boolean; poster?: string; pinning?: PinControls }) {
   const ref = useRef<HTMLVideoElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<"idle" | "playing" | "paused" | "error">("idle");
+  // "loading": play() was asked for but hasn't started yet (slow network). Clicks then wait, so a second click can't
+  // restart the clip instead of pausing it (seen on CI).
+  const [state, setState] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
+  const [played, setPlayed] = useState(false);
   const [progress, setProgress] = useState(0);
   // The picture's real size (video or poster), so pins are % of the picture, not of the letterboxed box.
   const [dims, setDims] = useState({ w: 0, h: 0 });
@@ -56,9 +59,12 @@ export function ClipPlayer({ src, startMs, endMs, momentMs, audioOnly, poster, p
   function toggle() {
     const v = ref.current;
     if (!v) return;
+    if (state === "loading") return;
     if (state === "playing") { v.pause(); setState("paused"); return; }
     if (state === "idle" || v.currentTime * 1000 >= endMs - 50) v.currentTime = startMs / 1000;
-    void v.play().then(() => setState("playing")).catch(() => setState("error"));
+    setState("loading");
+    void v.play().then(() => { setPlayed(true); setState("playing"); })
+      .catch((e) => setState((e as DOMException)?.name === "AbortError" ? "paused" : "error"));
   }
 
   const nowMs = () => Math.round((ref.current?.currentTime ?? 0) * 1000);
@@ -99,7 +105,7 @@ export function ClipPlayer({ src, startMs, endMs, momentMs, audioOnly, poster, p
           className={`h-full w-full object-contain ${audioOnly ? "opacity-0" : ""}`}
           onError={() => state !== "idle" && setState("error")}
         />
-        {poster && state === "idle" && (
+        {poster && (state === "idle" || (state === "loading" && !played)) && (
           // eslint-disable-next-line @next/next/no-img-element -- server-rendered frame from our own API
           <img src={poster} alt={`Frame at ${fmtTime(momentMs)}`} loading="lazy" className="absolute inset-0 h-full w-full object-contain"
             onLoad={(e) => !dims.w && setDims({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })} />
@@ -108,11 +114,11 @@ export function ClipPlayer({ src, startMs, endMs, momentMs, audioOnly, poster, p
         {at && state !== "playing" && <PinMarker left={at.left} top={at.top} size="sm" />}
         {/* One element across states, so keyboard focus survives play → pause → point. */}
         <button type="button" data-testid="clip-frame" onClick={onFrameClick} onKeyDown={onFrameKey}
-          aria-label={pointing ? `Point at what you meant on this frame. ${pin ? "Arrow keys move the marker, Delete removes it." : "Enter places a marker in the middle, then arrow keys move it."}` : state === "playing" ? "Pause clip" : `Replay ${fmtTime(startMs)} to ${fmtTime(endMs)}`}
+          aria-label={pointing ? `Point at what you meant on this frame. ${pin ? "Arrow keys move the marker, Delete removes it." : "Enter places a marker in the middle, then arrow keys move it."}` : state === "playing" ? "Pause clip" : state === "loading" ? "Loading clip…" : `Replay ${fmtTime(startMs)} to ${fmtTime(endMs)}`}
           className={`absolute inset-0 grid touch-manipulation place-items-center ${pointing ? "cursor-crosshair focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pin" : "cursor-pointer"}`}>
           {!pointing && (
             <span className={`grid size-10 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition ${state === "playing" ? "opacity-0 group-hover:opacity-100" : "opacity-100 group-hover:scale-105"}`}>
-              {state === "playing" ? "❚❚" : "▶"}
+              {state === "playing" ? "❚❚" : state === "loading" ? <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" /> : "▶"}
             </span>
           )}
         </button>

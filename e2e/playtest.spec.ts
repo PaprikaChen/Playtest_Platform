@@ -113,7 +113,13 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   // ---------- tester: point at the frame (#57) ----------
   const pinSaves = (method: string) => tester.waitForResponse((r) => r.url().includes(`/api/sessions/${sessionId}/pins`) && r.request().method() === method && r.ok());
   const clip = tester.getByTestId("clip-frame").first();
+  // Slow network: a second click while the clip is still loading is ignored, not a restart (was flaky on CI).
+  await tester.route(/\/recording\?/, async (r) => { await new Promise((res) => setTimeout(res, 1500)); await r.continue(); });
   await clip.click(); // play
+  await expect(clip).toHaveAccessibleName("Loading clip…");
+  await clip.click();
+  await expect(clip).toHaveAccessibleName("Pause clip", { timeout: 20_000 });
+  await tester.unroute(/\/recording\?/);
   await tester.waitForTimeout(1200);
   const frame = clip;
   await clip.click(); // pause: the same button now points
@@ -166,6 +172,7 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   const mclip = mobile.getByTestId("clip-frame").first();
   await mclip.scrollIntoViewIfNeeded();
   await mclip.tap();
+  await expect(mclip).toHaveAccessibleName("Pause clip", { timeout: 20_000 });
   await mobile.waitForTimeout(1200);
   await mclip.tap();
   await expect(mclip).toHaveAccessibleName(/^Point at what you meant/);
