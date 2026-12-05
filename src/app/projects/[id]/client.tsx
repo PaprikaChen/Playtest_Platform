@@ -37,7 +37,7 @@ export function BuildUpload({ projectId }: { projectId: string }) {
           onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
         <span className="block text-sm font-semibold text-accent-strong">{busy ? "Checking and publishing…" : "Upload web build (.zip)"}</span>
         <span className="mt-2 flex flex-wrap justify-center gap-1.5 text-[11px] text-muted">
-          <span className="pill bg-background">has index.html</span><span className="pill bg-background">up to 2000 files</span><span className="pill bg-background">up to 200 MB</span>
+          <span className="pill bg-background">has index.html</span><span className="pill bg-background">up to 2000 files</span><span className="pill bg-background">zip up to 100 MB</span>
         </span>
       </label>
       {msg && <p className={`text-sm ${msg.ok ? "text-ok" : "text-bad"}`}>{msg.text}</p>}

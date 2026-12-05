@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { creatorPassword } from "@/lib/creator-auth";
 import { listProjects } from "@/lib/repo";
 import { ProjectSwitcher } from "./project-switcher";
 import { Logo } from "./ui";
@@ -15,7 +16,9 @@ export function Shell({ children, projectId }: { children: React.ReactNode; proj
           </Link>
           <span className="h-5 w-px shrink-0 bg-line" aria-hidden />
           <ProjectSwitcher projects={projects} currentId={projectId} />
-          <span className="ml-auto hidden text-xs text-muted sm:block" title="No login yet: everything runs on this computer">Alpha, local only</span>
+          {creatorPassword()
+            ? <span className="ml-auto hidden text-xs text-muted sm:block" title="One shared creator password; testers only need their invite link">Alpha, password-protected</span>
+            : <span className="ml-auto hidden text-xs text-muted sm:block" title="No login yet: everything runs on this computer">Alpha, local only</span>}
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>

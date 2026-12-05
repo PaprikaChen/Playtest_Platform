@@ -21,6 +21,13 @@ model all live on the volume, so nothing is lost on redeploy. Keep it at one rep
 5. **Check it.** Open the URL: you should land on "Creator login". Log in, create the game, upload the build, write the
    questions, create an invite and open the invite link in a private window (it must not ask for the password).
 
+## Memory: use the Hobby plan
+
+On the trial plan (1 GB) local Whisper ran out of memory on the first real recording (2026-12-04): the server was
+killed and restarted. Upgrade to Hobby and set Settings → Replica Limits → Memory to at least 2 GB. Since that test,
+a transcription that dies with the server is marked failed instead of retried (typed comments are still matched), so
+it cannot crash-loop, but voice reminders need the memory.
+
 ## Before sending links to friends
 
 - Do one full run yourself from another network (e.g. phone hotspot): consent → play and talk → Finish → questionnaire
@@ -29,6 +36,8 @@ model all live on the volume, so nothing is lost on redeploy. Keep it at one rep
   reminders take longer. Do that run yourself.
 - Transcription runs on the server's CPU: expect reminders to take several times the local figures. Testers can answer
   while they wait (#45).
+- After Finish, testers wait on the "Wrapping up" screen for at least 15 s (`FINISH_MIN_WAIT_MS`, default 15000) so
+  reminders get a head start before the questionnaire opens.
 - Godot 4 web exports: export **without thread support** (the app does not send COOP/COEP headers yet, #24).
 
 ## Day to day
