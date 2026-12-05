@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS sessions (
   submitted_at INTEGER,
   completed_at INTEGER,
   prompts_ready_at INTEGER,
+  other_groups_json TEXT,
   created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS chunks (
@@ -125,6 +126,7 @@ export function db(): DatabaseSync {
 export function migrate(conn: DatabaseSync) {
   const cols = (table: string) => (conn.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name);
   if (!cols("sessions").includes("language")) conn.exec("ALTER TABLE sessions ADD COLUMN language TEXT");
+  if (!cols("sessions").includes("other_groups_json")) conn.exec("ALTER TABLE sessions ADD COLUMN other_groups_json TEXT");
   if (!cols("recall_prompts").includes("summary")) conn.exec("ALTER TABLE recall_prompts ADD COLUMN summary TEXT NOT NULL DEFAULT ''");
   if (!cols("recall_prompts").includes("inserted_as")) conn.exec("ALTER TABLE recall_prompts ADD COLUMN inserted_as TEXT");
   if (!cols("recall_prompts").includes("also_json")) conn.exec("ALTER TABLE recall_prompts ADD COLUMN also_json TEXT NOT NULL DEFAULT '[]'");

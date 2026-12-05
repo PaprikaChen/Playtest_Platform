@@ -153,7 +153,7 @@ test("recall cards: AI wording only on request, one card per comment, unmatched 
   await tester.getByLabel(/I agree to the recording/).check();
   await tester.getByRole("button", { name: "Start playtest" }).click();
   const note = tester.getByLabel(/Add a note/);
-  for (const text of ["this jump is too hard #summary", "I wonder who drew the lanterns"]) {
+  for (const text of ["this jump is too hard #summary", "I wonder who drew the lanterns", "hmm"]) {
     await note.fill(text);
     await note.press("Enter");
     await expect(tester.getByText(text)).toBeVisible();
@@ -188,6 +188,12 @@ test("recall cards: AI wording only on request, one card per comment, unmatched 
   await tester.reload();
   await expect(others).toContainText("Added to question 4 ✓");
   await expect(others.getByRole("combobox")).toHaveCount(0);
+  // Filtered comments ("hmm": the length rule, as the fixture makes no model decision) stay one click away (#48).
+  await expect(others).not.toContainText("hmm");
+  await others.getByRole("button", { name: "Show all comments (1 more)" }).click();
+  await others.getByRole("combobox", { name: "Add “hmm” to a question" }).selectOption({ label: "1. Was there any moment where you felt confused or didn't know what to do?" });
+  await expect(tester.getByLabel("Answer to question 1")).toHaveValue(/I said “hmm”/);
+  await others.getByRole("button", { name: "Hide the other comments" }).click();
   await tester.getByText("Other things you mentioned").scrollIntoViewIfNeeded();
   await tester.screenshot({ path: path.join(SHOTS, "e2e-7-recall-cards-on-request.png"), fullPage: true });
   // Phone width: the new card links and the "Add to a question" picker must not cause sideways scrolling.

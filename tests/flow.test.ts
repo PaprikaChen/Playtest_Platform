@@ -118,6 +118,25 @@ describe("creator → tester → review flow", () => {
 
     // Comments no question picked up are offered at the end; one-word filler is not.
     expect(repo.listUnmatchedUtterances(s.id).map((u) => u.text)).toEqual(["I wonder who drew the lanterns"]);
+    // Mock run (no model decision): the length rule decides, the rest stays reachable behind "Show all" (#48).
+    expect(repo.getSession(s.id)!.other_groups_json).toBeNull();
+    let o = repo.listOtherMoments(s.id);
+    expect(o.kept.map((g) => g.map((u) => u.text))).toEqual([["I wonder who drew the lanterns"]]);
+    expect(o.hidden.map((u) => u.text)).toEqual(["ok"]);
+    expect(o.byModel).toBe(false);
+
+    // Model decision: its groups, in order; carded and unknown ids never come back; the rest is hidden.
+    const [, lanterns, ok] = repo.listUtterances(s.id);
+    repo.updateSession(s.id, { other_groups_json: JSON.stringify([[ok.id, lanterns.id], [prompts[0].utterance_id], ["utt_missing"]]) });
+    o = repo.listOtherMoments(s.id);
+    expect(o.kept.map((g) => g.map((u) => u.text))).toEqual([["ok", "I wonder who drew the lanterns"]]);
+    expect(o.hidden).toEqual([]);
+    expect(o.byModel).toBe(true);
+    // The model kept nothing: a typed note (past the length rule) is still offered, the tester wrote it on purpose.
+    repo.updateSession(s.id, { other_groups_json: "[]" });
+    o = repo.listOtherMoments(s.id);
+    expect(o.kept.map((g) => g.map((u) => u.text))).toEqual([["I wonder who drew the lanterns"]]);
+    expect(o.hidden.map((u) => u.text)).toEqual(["ok"]);
   });
 
   it("enforces invite and session scoping", async () => {
