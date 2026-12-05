@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { creatorToken, isPublicPath, safeNext, sameString } from "@/lib/creator-auth";
+
+const pub = (path: string, method = "GET") => {
+  const u = new URL(path, "http://x");
+  return isPublicPath(u.pathname, method, u.searchParams);
+};
+
+describe("creator password gate", () => {
+  it("lets testers through: invite page, game files, their session APIs", () => {
+    expect(pub("/t/abc")).toBe(true);
+    expect(pub("/t/abc/survey/ses_1")).toBe(true);
+    expect(pub("/g/abc/index.html")).toBe(true);
+    expect(pub("/api/sessions", "POST")).toBe(true);
+    for (const p of ["answers", "comments", "complete", "recall-prompts", "recording-chunks"]) expect(pub(`/api/sessions/ses_1/${p}`, "POST")).toBe(true);
+    expect(pub("/api/sessions/ses_1/recording?t=tok")).toBe(true);
+    expect(pub("/api/sessions/ses_1/thumbnail?ms=0&t=tok")).toBe(true);
+    expect(pub("/login")).toBe(true);
+    expect(pub("/api/auth/login", "POST")).toBe(true);
+  });
+
+  it("keeps creator pages and APIs behind the password, new routes included", () => {
+    for (const p of ["/", "/projects/p1", "/sessions/ses_1", "/api/projects", "/api/projects/p1/builds", "/api/invites/i1", "/api/sessions/ses_1/export", "/api/something-new"]) {
+      expect(pub(p), p).toBe(false);
+    }
+    expect(pub("/api/sessions/ses_1", "DELETE")).toBe(false);
+    expect(pub("/api/sessions", "GET")).toBe(false);
+    expect(pub("/api/sessions/ses_1/recording")).toBe(false); // creator replay without a tester token
+    expect(pub("/api/sessions/ses_1/answers/extra", "POST")).toBe(false);
+  });
+
+  it("stores a hash, not the password, and compares exactly", async () => {
+    const t = await creatorToken("hunter2");
+    expect(t).toMatch(/^[0-9a-f]{64}$/);
+    expect(t).not.toContain("hunter2");
+    expect(sameString(t, await creatorToken("hunter2"))).toBe(true);
+    expect(sameString(t, await creatorToken("hunter3"))).toBe(false);
+    expect(sameString("ab", "abc")).toBe(false);
+  });
+
+  it("redirects after login only to same-site paths", () => {
+    expect(safeNext("/projects/p1?x=1")).toBe("/projects/p1?x=1");
+    expect(safeNext("//evil.example")).toBe("/");
+    expect(safeNext("/\\evil.example")).toBe("/");
+    expect(safeNext("https://evil.example")).toBe("/");
+    expect(safeNext(null)).toBe("/");
+  });
+});
