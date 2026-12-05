@@ -82,6 +82,8 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   await expect(tester.locator("#notes-panel")).toBeVisible();
   log.sidePanel = await tester.locator("aside").innerText();
 
+  // The floating orb must never sit on top of the game (issue #53).
+  await expect(tester.getByTestId("particle-orb")).toHaveCount(0);
   await tester.getByRole("button", { name: "Finish and answer questions" }).click();
   await expect(tester.getByRole("dialog", { name: "Wrapping up your playtest" })).toBeVisible();
   await tester.waitForURL(/\/survey\//, { timeout: 60_000 });
@@ -109,6 +111,21 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   await expect(tester.getByText(/Draft saved/)).toBeVisible({ timeout: 10_000 });
   await tester.reload();
   await expect(tester.getByLabel("Answer to question 1")).toHaveValue(/no idea where the door was/);
+
+  // "Your moments" orb (issue #53): sits above the footer, so it never covers Submit, and lists the tester's own words.
+  const orb = tester.getByRole("button", { name: /^Your moments/ });
+  await expect(orb).toBeVisible();
+  const orbBox = (await orb.boundingBox())!;
+  const footerBox = (await tester.locator("footer").boundingBox())!;
+  expect(orbBox.y + orbBox.height).toBeLessThanOrEqual(footerBox.y);
+  await orb.click();
+  const moments = tester.getByRole("dialog", { name: "Your moments" });
+  await expect(moments).toContainText(/too hard|floaty|where to go/i);
+  await tester.waitForTimeout(700); // let the panel finish fading in
+  await shot(tester, "e2e-4b-your-moments");
+  await tester.keyboard.press("Escape");
+  await expect(moments).toBeHidden();
+  await expect(orb).toBeFocused();
 
   // Recording must be seekable and contain both video and audio.
   const media = await tester.evaluate(async (sid) => {
