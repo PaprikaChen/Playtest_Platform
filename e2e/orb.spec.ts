@@ -12,7 +12,7 @@ test("creator mascot: opens the contact panel, drags, snaps to a side, fits a ph
 
   // Opens with a click, closes with Esc and gives focus back. Plain links only: nothing to type into.
   await orb.click();
-  const panel = page.getByRole("dialog", { name: "Hi, we're the Playtest team" });
+  const panel = page.getByRole("dialog", { name: "Hi, we're the Playmur team" });
   await expect(panel).toBeVisible();
   await expect(panel.getByRole("link", { name: /See how it's built/ })).toHaveAttribute("href", /github\.com/);
   await expect(panel.locator("input, textarea")).toHaveCount(0);
