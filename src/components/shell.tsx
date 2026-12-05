@@ -15,8 +15,9 @@ export function Shell({ children, projectId }: { children: React.ReactNode; proj
       <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
           <Link href="/" className="flex shrink-0 items-center gap-2.5 font-display text-[18px] font-semibold tracking-tight">
-            <Logo /> Playtest
+            <Logo /> Playmur
           </Link>
+          <span className="hidden shrink-0 text-sm text-muted lg:block">Hear what players murmur.</span>
           <span className="h-5 w-px shrink-0 bg-line" aria-hidden />
           <ProjectSwitcher projects={projects} currentId={projectId} />
           {creatorPassword()
@@ -25,7 +26,7 @@ export function Shell({ children, projectId }: { children: React.ReactNode; proj
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8 pb-28">{children}</main>
-      <ParticleOrb label="Say hi to the team" title="Hi, we're the Playtest team" storageKey="orb:creator">
+      <ParticleOrb label="Say hi to the team" title="Hi, we're the Playmur team" storageKey="orb:creator">
         <ContactPanel />
       </ParticleOrb>
     </div>

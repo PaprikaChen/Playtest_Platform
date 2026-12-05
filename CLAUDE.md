@@ -1,4 +1,4 @@
-# CLAUDE.md: agent handbook for Playtest Platform
+# CLAUDE.md: agent handbook for Playmur
 
 Context for AI coding agents (Claude Code, Codex, etc.) working in this repo. Humans: start with README.md.
 
