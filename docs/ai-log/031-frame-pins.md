@@ -5,7 +5,7 @@ issue: 57
 agent: claude-code
 model: claude-opus-5-5
 type: feature
-commits: [289ca3e, 943ed0d, 84908c1]
+commits: [289ca3e, 943ed0d, 84908c1, 00da847]
 outcome: accepted
 human_corrections: 0
 caught_by: [browser-test, review]
@@ -38,6 +38,12 @@ overlay + timeline markers + "Pointed at" list. Export gains `frame_pins.json`; 
 - Looked at `e2e-4b-frame-pin`, `e2e-4c-frame-pin-375`, `e2e-6-review-pin`, `e2e-6b-review-pin-375`: the review label
   was clipped at 375 px, fixed by sizing it to the room beside the pin.
 - Not verified: real (non-fake) touch devices; screen-reader announcements beyond the aria-live text.
+
+## CI follow-up
+CI's e2e failed on the PR: the runner was slow enough that `play()` had not resolved when the test clicked to pause, so
+the click restarted the clip. That was a real race a slow-network tester would hit too. Fixed with a `loading` state
+that ignores clicks (spinner, "Loading clip…") and treats a pause-time `AbortError` as paused; the E2E now delays the
+recording 1.5 s and double-clicks. Passed 3/3 locally (caught by browser-test in CI).
 
 ## Human correction / what we learned
 No corrections. The first E2E failure was a test bug: a role+name locator re-resolved to another card once the clip's
