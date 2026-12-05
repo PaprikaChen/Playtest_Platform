@@ -110,7 +110,7 @@ test("hold to answer by voice: mouse, keyboard and touch append the tester's wor
   await expect(tester.getByLabel("Answer to question 4")).not.toHaveValue("", { timeout: 10_000 });
   await expect(tester.getByRole("button", { name: /^Try again/ })).toHaveCount(0);
   await tester.getByRole("button", { name: "Submit feedback" }).click();
-  await expect(tester.getByText(/Thanks for playtesting/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /Thanks for playtesting/ })).toBeVisible();
 });
 
 test("voice answer: a double press opens the mic once, and a denied mic hides the button without touching typing", async ({ page, context }) => {

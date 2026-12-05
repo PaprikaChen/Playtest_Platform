@@ -113,13 +113,13 @@ test("consent page: input made before the page's JavaScript loads is not lost (s
 test("survey: a server refresh right after submitting keeps the thank-you screen", async ({ page, context }) => {
   const tester = await surveyWithOneCard(context, await gameWithInvite(page, `Refresh After Submit ${Date.now()}`));
   await tester.getByRole("button", { name: "Submit feedback" }).click();
-  await expect(tester.getByText(/Thanks for playtesting/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /Thanks for playtesting/ })).toBeVisible();
   // The dev server (and any future router.refresh) re-renders the server part of the page. Before the fix the
   // server's "already submitted" view replaced the client's thank-you state; CI hit this intermittently.
   await tester.evaluate(() => (window as unknown as { next: { router: { refresh(): void } } }).next.router.refresh());
   await tester.waitForLoadState("networkidle");
-  await expect(tester.getByText(/Thanks for playtesting/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /Thanks for playtesting/ })).toBeVisible();
   // A real reload is still a returning visitor: they get the "already submitted" message.
   await tester.reload();
-  await expect(tester.getByText(/already submitted/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /already submitted/ })).toBeVisible();
 });
