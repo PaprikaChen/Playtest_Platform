@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ClipPlayer } from "@/components/clip-player";
+import { VoiceAnswer } from "./voice-answer";
 import { HopAnimation } from "@/components/waiting-screen";
 import { formatRemaining, type ReminderEstimate } from "@/lib/estimate";
 import { fmtTime } from "@/lib/format";
@@ -120,6 +121,16 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
     setAnswers((all) => ({ ...all, [qid]: { ...(all[qid] ?? { text: "", rating: null, promptIds: [] }), ...patch } }));
   };
 
+  // "Hold to answer by voice" (#59): append to what is in the box now (it may have changed while transcribing).
+  function appendSpoken(qid: string, spoken: string) {
+    dirty.current = true;
+    setSaved("saving");
+    setAnswers((all) => {
+      const a = all[qid] ?? { text: "", rating: null, promptIds: [] };
+      return { ...all, [qid]: { ...a, text: a.text.trim() ? `${a.text.trimEnd()} ${spoken}` : spoken } };
+    });
+  }
+
   function setPromptState(p: Prompt, state: "inserted" | "dismissed" | "shown", insertedAs?: "quote" | "summary") {
     setPrompts((ps) => ps.map((x) => (x.id === p.id ? { ...x, state } : x)));
     // keepalive: an immediate reload must not cancel the card-state update.
@@ -230,6 +241,7 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
                 <div className="pl-9">
                   <textarea className="input min-h-[5.5rem]" rows={q.type === "rating" ? 2 : 3} value={a.text} onChange={(e) => setAns(q.id, { text: e.target.value })}
                     placeholder={q.type === "rating" ? "Why? (optional)" : "Your answer"} aria-label={`Answer to question ${i + 1}`} />
+                  <div className="mt-2.5"><VoiceAnswer sessionId={sessionId} token={token} label={`question ${i + 1}`} onText={(t) => appendSpoken(q.id, t)} /></div>
                 </div>
               </div>
 
