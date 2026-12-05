@@ -102,6 +102,56 @@ test("hold to answer by voice: mouse, keyboard and touch append the tester's wor
   await tester.waitForTimeout(1000);
   await tester.keyboard.press("Enter");
   await expect(tester.getByText("Internal server error.")).toBeVisible();
+  // Retry resends the same clip (no new recording) and the text lands once the server is back.
+  await tester.unroute("**/voice-answer");
+  const retried = said(tester);
+  await tester.getByRole("button", { name: "Try again (question 4)" }).click();
+  expect((await retried).status()).toBe(200);
+  await expect(tester.getByLabel("Answer to question 4")).not.toHaveValue("", { timeout: 10_000 });
+  await expect(tester.getByRole("button", { name: /^Try again/ })).toHaveCount(0);
   await tester.getByRole("button", { name: "Submit feedback" }).click();
   await expect(tester.getByText(/Thanks for playtesting/)).toBeVisible();
+});
+
+test("voice answer: a double press opens the mic once, and a denied mic hides the button without touching typing", async ({ page, context }) => {
+  const tester = await context.newPage();
+  // Count microphone streams, and let the test deny the next request.
+  await tester.addInitScript(() => {
+    const w = window as unknown as { __streams: MediaStream[]; __deny: boolean };
+    w.__streams = []; w.__deny = false;
+    const orig = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (c) => {
+      if (w.__deny) throw new DOMException("denied", "NotAllowedError");
+      const s = await orig(c); w.__streams.push(s); return s;
+    };
+  });
+  await surveyUrl(page, tester);
+  const mic1 = tester.getByTestId("voice-answer").first();
+  let posted = 0;
+  tester.on("request", (r) => { if (r.url().includes("/voice-answer")) posted++; });
+
+  // Two presses in the same instant (a bouncy finger or double click) start one recording.
+  await mic1.evaluate((b) => {
+    for (let i = 0; i < 2; i++) b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 1, isPrimary: true }));
+  });
+  await expect(mic1).toHaveAccessibleName(/^Listening/);
+  await tester.waitForTimeout(3000);
+  const done = tester.waitForResponse((r) => r.url().includes("/voice-answer"), { timeout: 120_000 });
+  await mic1.evaluate((b) => b.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0, pointerId: 1, isPrimary: true })));
+  await done;
+  await expect(tester.getByText(/Added what you said|Didn't catch any words/).first()).toBeVisible({ timeout: 10_000 });
+  expect(posted).toBe(1);
+  expect(await tester.evaluate(() => (window as unknown as { __streams: MediaStream[] }).__streams.length)).toBe(1);
+  expect(await tester.evaluate(() => (window as unknown as { __streams: MediaStream[] }).__streams.every((s) => s.getTracks().every((t) => t.readyState === "ended")))).toBe(true);
+
+  // Denied: the message stays, every mic button goes away, and typing still works.
+  await tester.evaluate(() => { (window as unknown as { __deny: boolean }).__deny = true; });
+  const mic2 = tester.getByTestId("voice-answer").nth(1);
+  await mic2.focus();
+  await tester.keyboard.press("Enter");
+  await expect(tester.getByText(/Microphone access is blocked/)).toBeVisible();
+  await expect(tester.getByTestId("voice-answer")).toHaveCount(0);
+  await tester.getByLabel("Answer to question 2").fill("Typed instead.");
+  await expect(tester.getByLabel("Answer to question 2")).toHaveValue("Typed instead.");
+  await tester.screenshot({ path: path.join(SHOTS, "e2e-8e-voice-denied.png") });
 });

@@ -5,6 +5,9 @@ import { useMicLevel } from "./mic-meter";
 const MIN_MS = 400; // shorter than this is a tap, not an answer
 const MAX_MS = 60_000;
 
+// One tester, one microphone: once access is blocked, every question's button goes away (typing is untouched).
+const BLOCKED_EVENT = "voice-answer-blocked";
+
 type State = "idle" | "starting" | "listening" | "writing" | "done" | "short" | "error";
 
 function pickMime() {
@@ -25,18 +28,35 @@ export function VoiceAnswer({ sessionId, token, label, onText }: { sessionId: st
   const level = useMicLevel(stream).level;
   const rec = useRef<{ recorder: MediaRecorder | null; chunks: Blob[]; startedAt: number; stopWanted: boolean; timer?: ReturnType<typeof setTimeout> }>({ recorder: null, chunks: [], startedAt: 0, stopWanted: false });
   const held = useRef(false);
+  const active = useRef(false); // set synchronously, so two presses in one instant start one recording
+  const lastClip = useRef<Blob | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const onTextRef = useRef(onText);
   useEffect(() => { onTextRef.current = onText; }, [onText]);
+
+  useEffect(() => {
+    const hide = () => setBlocked(true);
+    window.addEventListener(BLOCKED_EVENT, hide);
+    // Already denied before (remembered by the browser): don't offer a button that can't work.
+    let status: PermissionStatus | null = null;
+    const check = () => { if (status?.state === "denied") hide(); };
+    navigator.permissions?.query({ name: "microphone" as PermissionName }).then((p) => { status = p; check(); p.addEventListener("change", check); }).catch(() => {});
+    return () => { window.removeEventListener(BLOCKED_EVENT, hide); status?.removeEventListener("change", check); };
+  }, []);
 
   // Leaving the page mid-recording must release the microphone.
   useEffect(() => () => { rec.current.recorder?.stream.getTracks().forEach((t) => t.stop()); clearTimeout(rec.current.timer); }, []);
 
-  const fail = (msg: string) => { setMessage(msg); setState("error"); };
+  const fail = (msg: string, retry = false) => { active.current = false; setCanRetry(retry); setMessage(msg); setState("error"); };
 
   async function start() {
-    if (state === "starting" || state === "listening" || state === "writing") return;
+    if (active.current) return;
+    active.current = true;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return fail("This browser can't record here. Please type your answer.");
     rec.current = { recorder: null, chunks: [], startedAt: 0, stopWanted: false };
+    lastClip.current = null;
+    setCanRetry(false);
     setMessage("");
     setState("starting");
     let s: MediaStream;
@@ -44,11 +64,19 @@ export function VoiceAnswer({ sessionId, token, label, onText }: { sessionId: st
       s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch (e) {
       const name = (e as DOMException)?.name;
-      return fail(name === "NotAllowedError" ? "Microphone access is blocked. Allow it in the address bar, or type your answer."
-        : name === "NotFoundError" ? "No microphone found. Please type your answer." : "Couldn't start the microphone. Please type your answer.");
+      if (name === "NotAllowedError" || name === "SecurityError") {
+        fail("Microphone access is blocked. Allow it in the address bar, or type your answer.");
+        window.dispatchEvent(new Event(BLOCKED_EVENT));
+        return;
+      }
+      return fail(name === "NotFoundError" ? "No microphone found. Please type your answer." : "Couldn't start the microphone. Please type your answer.");
     }
     const mime = pickMime();
-    const recorder = new MediaRecorder(s, mime ? { mimeType: mime } : undefined);
+    let recorder: MediaRecorder;
+    try { recorder = new MediaRecorder(s, mime ? { mimeType: mime } : undefined); } catch {
+      s.getTracks().forEach((t) => t.stop());
+      return fail("This browser can't record here. Please type your answer.");
+    }
     rec.current.recorder = recorder;
     recorder.ondataavailable = (e) => { if (e.data.size) rec.current.chunks.push(e.data); };
     recorder.onstop = () => void finish(recorder);
@@ -73,15 +101,26 @@ export function VoiceAnswer({ sessionId, token, label, onText }: { sessionId: st
     setStream(null);
     const r = rec.current;
     r.recorder = null;
-    if (performance.now() - r.startedAt < MIN_MS) { setState("short"); setMessage("Hold the button while you speak."); return; }
+    if (performance.now() - r.startedAt < MIN_MS) { active.current = false; setState("short"); setMessage("Hold the button while you speak."); return; }
+    await upload(new Blob(r.chunks, { type: recorder.mimeType || "audio/webm" }));
+  }
+
+  /** Send a clip; on a network or server error keep it so "Try again" can resend it without recording again. */
+  async function upload(blob: Blob) {
+    active.current = true;
+    lastClip.current = blob;
+    setCanRetry(false);
+    setMessage("");
     setState("writing");
-    const blob = new Blob(r.chunks, { type: recorder.mimeType || "audio/webm" });
     const res = await fetch(`/api/sessions/${sessionId}/voice-answer`, { method: "POST", headers: { "content-type": blob.type, "x-invite-token": token }, body: blob }).catch(() => null);
-    if (!res) return fail("Couldn't reach the server. Try again, or type your answer.");
+    if (!res) return fail("Couldn't reach the server. Try again, or type your answer.", true);
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) return fail(body.error ?? "Couldn't write that down. Try again, or type your answer.");
+    // 5xx (except "turned off") and 429 are worth resending; a 4xx about the clip itself is not.
+    if (!res.ok) return fail(body.error ?? "Couldn't write that down. Try again, or type your answer.", (res.status >= 500 && res.status !== 503) || res.status === 429);
     const text = String(body.text ?? "").trim();
     if (!text) return fail("Didn't catch any words. Try again a little closer to the mic.");
+    lastClip.current = null;
+    active.current = false;
     onTextRef.current(text);
     setMessage("Added what you said. Edit it as you like.");
     setState("done");
@@ -90,6 +129,12 @@ export function VoiceAnswer({ sessionId, token, label, onText }: { sessionId: st
   const listening = state === "listening";
   const busy = state === "starting" || listening;
   const buttonLabel = listening ? (viaKeyboard ? "Listening, press again to finish" : "Listening, let go to finish") : state === "writing" ? "Writing it down" : "Hold to answer by voice";
+  const status = (
+    <span role="status" className={`text-xs ${state === "error" ? "text-bad" : state === "done" ? "text-ok" : "text-muted"}`}>
+      {state === "writing" ? "Writing down what you said…" : state === "done" ? <>✓ {message}</> : message}
+    </span>
+  );
+  if (blocked) return state === "error" ? <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">{status}</div> : null;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <button type="button" data-testid="voice-answer" aria-pressed={busy} aria-label={`${buttonLabel} (${label})`} disabled={state === "writing"}
@@ -121,9 +166,13 @@ export function VoiceAnswer({ sessionId, token, label, onText }: { sessionId: st
           ))}
         </span>
       )}
-      <span role="status" className={`text-xs ${state === "error" ? "text-bad" : state === "done" ? "text-ok" : "text-muted"}`}>
-        {state === "writing" ? "Writing down what you said…" : state === "done" ? <>✓ {message}</> : message}
-      </span>
+      {status}
+      {state === "error" && canRetry && lastClip.current && (
+        <button type="button" aria-label={`Try again (${label})`} onClick={() => { if (lastClip.current) void upload(lastClip.current); }}
+          className="min-h-11 rounded-full px-3 text-xs font-medium text-accent-strong underline-offset-2 hover:underline">
+          Try again
+        </button>
+      )}
     </div>
   );
 }
