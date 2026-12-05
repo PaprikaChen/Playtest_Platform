@@ -56,6 +56,8 @@ export interface SessionRow {
   submitted_at: number | null;
   completed_at: number | null;
   prompts_ready_at: number | null;
+  /** Model-chosen "Other things you mentioned" groups (JSON string[][]); null = length-rule fallback (#48). */
+  other_groups_json: string | null;
   created_at: number;
 }
 
