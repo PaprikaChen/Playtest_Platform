@@ -57,10 +57,10 @@ test("comments-only session: typed note becomes a recall card without video; rev
   await expect(tester.getByText("you typed").first()).toBeVisible();
   await expect(tester.locator('img[alt^="Frame at"]')).toHaveCount(0); // no video, so no thumbnails
   await tester.getByRole("button", { name: "Submit feedback" }).click();
-  await expect(tester.getByText(/Thanks for playtesting/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /Thanks for playtesting/ })).toBeVisible();
   // Re-opening the survey link after submit must not allow a second submission.
   await tester.reload();
-  await expect(tester.getByText(/already submitted/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /already submitted/ })).toBeVisible();
 
   await page.reload();
   await page.getByRole("link", { name: /^Feedback/ }).click();
@@ -219,7 +219,7 @@ test("recall cards: AI wording only on request, one card per comment, unmatched 
   await tester.screenshot({ path: path.join(SHOTS, "e2e-7-recall-cards-on-request-375.png"), fullPage: true });
   await tester.setViewportSize({ width: 1440, height: 900 });
   await tester.getByRole("button", { name: "Submit feedback" }).click();
-  await expect(tester.getByText(/Thanks for playtesting/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /Thanks for playtesting/ })).toBeVisible();
 
   await page.reload();
   await page.getByRole("link", { name: /^Feedback/ }).click();
