@@ -227,7 +227,7 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   expect(media.audioBytes).toBeGreaterThan(0);
 
   await tester.getByRole("button", { name: "Submit feedback" }).click();
-  await expect(tester.getByText(/Thanks for playtesting/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /Thanks for playtesting/ })).toBeVisible();
 
   // ---------- developer review ----------
   await page.goto(`/sessions/${sessionId}`);
