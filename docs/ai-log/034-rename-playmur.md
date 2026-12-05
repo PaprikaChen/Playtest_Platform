@@ -5,7 +5,7 @@ issue: null
 agent: claude-code
 model: claude-opus-5-5
 type: design
-commits: [6d1637c]
+commits: [6d1637c, 72b2d72]
 outcome: accepted
 human_corrections: 0
 caught_by: []
@@ -22,10 +22,12 @@ Playmur for conflicts; suggest slogans. Final request, verbatim translation: "Re
   no matches and no registered .com/.app/.dev/.io/.gg.
 - `layout.tsx` title/description, header name in `shell.tsx` plus the slogan (shown from `lg` up only, so the game
   switcher keeps its room on phones), README title + tagline, CLAUDE.md title.
+- After #56 merged: merged main, kept #56's header styling with the new name, renamed the mascot title to
+  "Hi, we're the Playmur team" (and its E2E selector), renumbered this entry 030 → 034 (030 is #56's).
 - Left alone: GitHub repo name, `package.json` name (the human had uncommitted edits there), spec PDFs.
 
 ## Validation
-- `npm run check`: lint, typecheck, 74/74 unit tests. `npm run e2e`: 16/16; looked at the 1440 px review screenshot.
+- `npm run check`: lint, typecheck, 74/74 unit tests. `npm run e2e`: 16/16, and 18/18 after merging #56 (83/83 unit); looked at the 1440 px review screenshot.
 - Browser pane: dashboard at desktop width shows "Playmur  Hear what players murmur."; at 375 px the slogan is hidden, no overflow.
 
 ## Not verified
