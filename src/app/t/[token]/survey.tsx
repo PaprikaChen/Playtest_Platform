@@ -1,9 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ClipPlayer } from "@/components/clip-player";
+import { ParticleOrb } from "@/components/particle-orb";
+import { Logo } from "@/components/ui";
 import { HopAnimation } from "@/components/waiting-screen";
 import { formatRemaining, type ReminderEstimate } from "@/lib/estimate";
 import { fmtTime } from "@/lib/format";
+import { collectMoments } from "@/lib/orb";
 import type { Question } from "@/lib/types";
 import { usePins } from "./use-pins";
 
@@ -192,10 +195,11 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
 
   const pending = !status || !["done", "failed"].includes(status.prompts);
   const answeredCount = questions.filter((q) => { const a = ans(q.id); return a.text.trim() || a.rating; }).length;
+  const moments = collectMoments(prompts, others, hidden);
   return (
     <main className="mx-auto max-w-3xl px-4 pt-10 pb-32">
       <header className="mb-6">
-        <p className="tag [overflow-wrap:anywhere]">Game: <span className="font-medium text-foreground">{projectName}</span></p>
+        <p className="tag flex items-center gap-2 [overflow-wrap:anywhere]"><Logo size={22} /><span>Game: <span className="font-medium text-foreground">{projectName}</span></span></p>
         <h1 className="mt-1 font-display text-4xl font-semibold tracking-tight [overflow-wrap:anywhere]">{title || "Questionnaire"}</h1>
         <div className={`mt-4 flex gap-2.5 rounded-xl p-3.5 text-sm ${pending ? "bg-warn-soft text-warn" : status?.prompts === "failed" ? "bg-bad-soft text-bad" : "bg-accent-soft text-accent-strong"}`}>
           {/* The progress view brings its own animation instead of the icon. */}
@@ -308,6 +312,27 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
           )}
         </section>
       )}
+
+      {/* Sits above the fixed footer so it never covers "Submit feedback". */}
+      <ParticleOrb label="Your moments" title="Your moments" badge={moments.length || undefined} minBottom={92} storageKey="orb:tester">
+        <p className="text-sm text-muted">Everything you said or typed while playing, in order.</p>
+        {moments.length ? (
+          <ol className="mt-3 max-h-[min(340px,50vh)] space-y-1 overflow-y-auto pr-1">
+            {moments.map((m) => (
+              <li key={`${m.start_ms}|${m.quote}`} className="flex gap-3 rounded-lg px-1 py-1.5">
+                <span aria-hidden className={`mt-1.5 size-2.5 shrink-0 ${m.source === "typed" ? "rounded-[3px] bg-warn" : "rounded-full bg-accent"}`} />
+                <p className="min-w-0 text-sm leading-snug [overflow-wrap:anywhere]">
+                  <span className="num mr-1.5 text-xs font-semibold text-accent-strong">{fmtTime(m.start_ms)}</span>
+                  <span className="mr-1.5 text-xs text-muted">{m.source === "typed" ? "you typed" : "you said"}</span>
+                  “{m.quote}”
+                </p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mt-3 rounded-lg bg-background px-3 py-2.5 text-sm text-muted">{pending ? "Your comments show up here once they are ready." : "You didn't say or type anything while playing. That's fine."}</p>
+        )}
+      </ParticleOrb>
 
       <footer className="fixed inset-x-0 bottom-0 border-t border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-3">

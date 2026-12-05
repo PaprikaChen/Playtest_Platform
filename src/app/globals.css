@@ -91,3 +91,12 @@ body {
   .kbd { @apply inline-flex items-center rounded-md border border-line bg-background px-1.5 text-[11px] font-medium text-muted; }
   .num { font-variant-numeric: tabular-nums; }
 }
+
+/* Logo: the moment dot slides along the timeline on hover (components/ui.tsx). */
+.logo .logo-dot, .logo .logo-play { transform-box: fill-box; transform-origin: center; transition: transform .45s cubic-bezier(.2,.9,.3,1.2); }
+a:hover > .logo .logo-dot { transform: translateX(4px); }
+a:hover > .logo .logo-play { transform: scale(1.08); }
+
+/* Floating particle orb panel (components/particle-orb.tsx). */
+@keyframes orb-panel-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+.orb-panel { animation: orb-panel-in .45s cubic-bezier(.2,.9,.3,1.1) backwards; }
