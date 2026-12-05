@@ -167,9 +167,10 @@ describe("creator → tester → review flow", () => {
     sample(30_000, 200_000, 12_000, "anthropic:claude-haiku-5-5");
     sample(20_000, 100_000, 50_000, "mock (placeholder)");
     sample(9_000, 10_000, 9_000, "anthropic:claude-haiku-5-5"); // 10 s recording: too short to count for transcription
+    sample(140_000, 92_000, 9_000, "anthropic:claude-haiku-5-5"); // slower than real time (cold start): not a speed sample
     const m = repo.measuredSpeeds();
     expect(m.transcribeRatio).toBeCloseTo(0.15); // median of 0.1, 0.15, 0.2
-    expect(m.recallMs).toBe(9_000); // median of 8, 12, 9 s; the placeholder run is not a sample
+    expect(m.recallMs).toBe(9_000); // median of 8, 12, 9, 9 s; the placeholder run is not a sample
   });
 
   it("a transcription that died with the server is not retried; typed comments are still matched (cloud test)", async () => {
