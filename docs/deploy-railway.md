@@ -36,7 +36,7 @@ it cannot crash-loop, but voice reminders need the memory.
   reminders take longer. Do that run yourself.
 - Transcription runs on the server's CPU: expect reminders to take several times the local figures. Testers can answer
   while they wait (#45).
-- After Finish, testers wait on the "Wrapping up" screen for at least 15 s (`FINISH_MIN_WAIT_MS`, default 15000) so
+- After Finish, testers wait on the "Wrapping up" screen for at least 10 s (`FINISH_MIN_WAIT_MS`, default 10000) so
   reminders get a head start before the questionnaire opens.
 - Godot 4 web exports: export **without thread support** (the app does not send COOP/COEP headers yet, #24).
 

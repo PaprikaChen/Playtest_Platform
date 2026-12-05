@@ -14,10 +14,12 @@ export const DEFAULT_RECALL_MS = 15_000;
 /** Placeholder matchers (mock / fixture) answer at once. */
 export const PLACEHOLDER_RECALL_MS = 1_000;
 /**
- * Every stage is estimated at 1.5× its measured speed: on the first cloud test (Railway, 2026-12-04) an estimate that
- * was exactly the median ran out early and testers saw it hit zero. Better to finish early than late.
+ * Every stage is estimated at 1.25× its measured speed, so it tends to finish a little early rather than late.
+ * (1.5× on the first cloud test read as far too long once the speed sample itself was right.)
  */
-export const ESTIMATE_MARGIN = 1.5;
+export const ESTIMATE_MARGIN = 1.25;
+/** Speed samples slower than real time are left out (cold start, model download, a server in trouble). */
+export const MAX_TRANSCRIBE_RATIO = 1;
 /** Transcription has a fixed cost even for a short recording (decoding, loading the model after a restart). */
 export const MIN_TRANSCRIBE_MS = 20_000;
 

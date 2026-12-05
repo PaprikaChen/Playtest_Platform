@@ -7,19 +7,19 @@ const base: EstimateInput = {
 };
 
 describe("estimateReminders (issues #45, cloud test)", () => {
-  // 1.5× margin on every stage: transcription 30:00 × 0.09 = 162 s → 243 s; recall 15 s → 22.5 s.
+  // 1.25× margin on every stage: transcription 30:00 × 0.09 = 162 s → 202.5 s; recall 15 s → 18.75 s.
   it("before anything runs: whole transcription plus one recall call, both with the margin", () => {
-    expect(estimateReminders(base)).toEqual({ stage: "transcribing", transcribes: true, remainingMs: 243_000 + 22_500, overdue: false });
+    expect(estimateReminders(base)).toEqual({ stage: "transcribing", transcribes: true, remainingMs: 202_500 + 18_750, overdue: false });
   });
 
   it("counts down while transcribing, from when that stage started", () => {
     const e = estimateReminders({ ...base, transcript: "running", transcriptStartedAt: base.now - 100_000 });
-    expect(e).toEqual({ stage: "transcribing", transcribes: true, remainingMs: 143_000 + 22_500, overdue: false });
+    expect(e).toEqual({ stage: "transcribing", transcribes: true, remainingMs: 102_500 + 18_750, overdue: false });
   });
 
   it("a short recording still gets the fixed transcription cost", () => {
-    // 1:32 × 0.09 = 8.3 s, below the 20 s floor → 30 s with the margin.
-    expect(estimateReminders({ ...base, durationMs: 92_000 })!.remainingMs).toBe(30_000 + 22_500);
+    // 1:32 × 0.09 = 8.3 s, below the 20 s floor → 25 s with the margin.
+    expect(estimateReminders({ ...base, durationMs: 92_000 })!.remainingMs).toBe(25_000 + 18_750);
   });
 
   it("a stage running past its estimate is overdue with 0 left, never negative", () => {
@@ -31,20 +31,20 @@ describe("estimateReminders (issues #45, cloud test)", () => {
 
   it("never goes up while one stage runs (the cloud test bounced between 10 s and 20 s)", () => {
     const at = (t: number) => estimateReminders({ ...base, durationMs: 92_000, transcript: "running", transcriptStartedAt: 0, now: t })!.remainingMs;
-    const seen = [0, 10_000, 25_000, 29_000, 31_000, 60_000, 120_000].map(at);
+    const seen = [0, 10_000, 20_000, 24_000, 26_000, 60_000, 120_000].map(at);
     for (let k = 1; k < seen.length; k++) expect(seen[k]).toBeLessThanOrEqual(seen[k - 1]);
     expect(seen.at(-1)).toBe(0);
   });
 
   it("matching stage: only the recall call is left", () => {
     expect(estimateReminders({ ...base, transcript: "done", prompts: "running", promptsStartedAt: base.now - 5_000 }))
-      .toEqual({ stage: "matching", transcribes: true, remainingMs: 17_500, overdue: false });
+      .toEqual({ stage: "matching", transcribes: true, remainingMs: 13_750, overdue: false });
     // Transcript finished, matcher not started yet: the whole call.
-    expect(estimateReminders({ ...base, transcript: "done" })!.remainingMs).toBe(22_500);
+    expect(estimateReminders({ ...base, transcript: "done" })!.remainingMs).toBe(18_750);
   });
 
   it("no recording (comments only) or a skipped/failed transcript: matching only", () => {
-    expect(estimateReminders({ ...base, transcribes: false })).toEqual({ stage: "matching", transcribes: false, remainingMs: 22_500, overdue: false });
+    expect(estimateReminders({ ...base, transcribes: false })).toEqual({ stage: "matching", transcribes: false, remainingMs: 18_750, overdue: false });
     expect(estimateReminders({ ...base, transcript: "failed" })!.stage).toBe("matching");
   });
 
