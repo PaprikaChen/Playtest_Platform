@@ -1,11 +1,18 @@
 
-export function Logo() {
-  // A play triangle sitting on a timeline: playtests are moments on a timeline.
+export function Logo({ size = 26 }: { size?: number }) {
+  // A rounded play button over a timeline, with one warm dot: the moment a tester spoke.
   return (
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
-      <rect width="22" height="22" rx="6" fill="var(--accent-light)" />
-      <path d="M8 6.5v7l6-3.5z" fill="#fff" />
-      <rect x="5" y="16" width="12" height="1.6" rx=".8" fill="#fff" opacity=".7" />
+    <svg width={size} height={size} viewBox="0 0 30 30" aria-hidden className="logo shrink-0">
+      <defs>
+        <linearGradient id="playtest-logo" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#4a87df" /><stop offset=".55" stopColor="#3575d4" /><stop offset="1" stopColor="#5b4fd6" />
+        </linearGradient>
+      </defs>
+      <rect width="30" height="30" rx="9" fill="url(#playtest-logo)" />
+      <rect x=".5" y=".5" width="29" height="29" rx="8.5" fill="none" stroke="#fff" strokeOpacity=".22" />
+      <path className="logo-play" d="M12 8.2 20.4 13.2 12 18.2Z" fill="#fff" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M7.5 23.2h15" stroke="#fff" strokeOpacity=".45" strokeWidth="1.6" strokeLinecap="round" />
+      <circle className="logo-dot" cx="15" cy="23.2" r="2.6" fill="#ffd36b" stroke="#2c4fb8" strokeWidth="1.2" />
     </svg>
   );
 }

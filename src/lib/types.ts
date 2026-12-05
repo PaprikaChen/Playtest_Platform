@@ -106,3 +106,19 @@ export interface InsightsView {
   /** Decisions whose topic is gone after a regroup: kept, never silently lost. */
   earlierDecisions: InsightDecision[];
 }
+
+/** "Point at the frame" (#57): where a tester pointed on a recall card's paused replay. */
+export interface FramePin {
+  id: string;
+  session_id: string;
+  prompt_id: string;
+  question_id: string;
+  utterance_id: string;
+  /** Recording time of the frame the tester pointed at. */
+  at_ms: number;
+  /** % of the video picture (0–100), letterboxing excluded. */
+  x_pct: number;
+  y_pct: number;
+  created_at: number;
+  updated_at: number;
+}
