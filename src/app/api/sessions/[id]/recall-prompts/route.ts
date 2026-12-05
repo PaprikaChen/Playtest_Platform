@@ -1,6 +1,9 @@
 import { json, route, testerToken, readJson } from "@/lib/http";
 import { isProcessing, processSession } from "@/lib/processing";
-import { getQuestionnaire, listAnswers, listOtherMoments, listPrompts, listUtterances, requireTesterSession, revealSummary, setPromptState } from "@/lib/repo";
+import { configuredRecallProvider } from "@/lib/ai/recall";
+import { configuredTranscriber } from "@/lib/ai/transcribe";
+import { estimateReminders, PLACEHOLDER_RECALL_MS } from "@/lib/estimate";
+import { getQuestionnaire, listAnswers, listOtherMoments, listPrompts, listUtterances, measuredSpeeds, requireTesterSession, revealSummary, setPromptState } from "@/lib/repo";
 import { joinQuotes } from "@/lib/format";
 import { REPLAY_AFTER_MS, REPLAY_BEFORE_MS, type Utterance } from "@/lib/types";
 
@@ -21,8 +24,20 @@ export const GET = route(async (req: Request, { params }: Ctx) => {
   // the ones worth it first (issue #48), the rest behind "Show all comments".
   const settled = ["done", "failed"].includes(s.prompts_status);
   const others = settled ? listOtherMoments(id) : { kept: [], hidden: [], byModel: false };
+  // Stage and estimated time left while reminders are pending (issue #45), from this server's measured speed.
+  let estimate = null;
+  if (s.status !== "recording" && !settled) {
+    const speed = measuredSpeeds();
+    estimate = estimateReminders({
+      transcript: s.transcript_status, prompts: s.prompts_status,
+      transcribes: Boolean(s.recording_bytes) && configuredTranscriber() !== "none",
+      durationMs: s.duration_ms ?? 0, transcriptStartedAt: s.transcript_started_at, promptsStartedAt: s.prompts_started_at, now: Date.now(),
+      transcribeRatio: speed.transcribeRatio,
+      recallMs: ["mock", "fixture"].includes(configuredRecallProvider()) ? PLACEHOLDER_RECALL_MS : speed.recallMs,
+    });
+  }
   return json({
-    status: { session: s.status, transcript: s.transcript_status, prompts: s.prompts_status, provider: s.ai_provider, error: s.processing_error },
+    status: { session: s.status, transcript: s.transcript_status, prompts: s.prompts_status, provider: s.ai_provider, error: s.processing_error, estimate },
     questionnaire: getQuestionnaire(s.questionnaire_id),
     prompts,
     otherMoments: others.kept.map(toMoment),

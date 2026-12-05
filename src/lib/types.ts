@@ -58,6 +58,11 @@ export interface SessionRow {
   prompts_ready_at: number | null;
   /** Model-chosen "Other things you mentioned" groups (JSON string[][]); null = length-rule fallback (#48). */
   other_groups_json: string | null;
+  /** Stage timings (issue #45): when each stage started and how long it took; they feed the reminder estimate. */
+  transcript_started_at: number | null;
+  transcript_ms: number | null;
+  prompts_started_at: number | null;
+  prompts_ms: number | null;
   created_at: number;
 }
 

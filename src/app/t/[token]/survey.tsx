@@ -1,13 +1,15 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ClipPlayer } from "@/components/clip-player";
+import { HopAnimation } from "@/components/waiting-screen";
+import { formatRemaining, type ReminderEstimate } from "@/lib/estimate";
 import { fmtTime } from "@/lib/format";
 import type { Question } from "@/lib/types";
 
 interface Prompt { id: string; question_id: string; quote: string; hint: string; summary: string; summary_revealed: number; also: string[]; source: string; start_ms: number; replay_start_ms: number; replay_end_ms: number; state: string }
 /** A comment no question picked up, offered at the end so nothing the tester said is lost. */
 interface Moment { id: string; quote: string; source: string; start_ms: number; replay_start_ms: number; replay_end_ms: number }
-interface Status { session: string; transcript: string; prompts: string; provider: string | null; error: string | null }
+interface Status { session: string; transcript: string; prompts: string; provider: string | null; error: string | null; estimate?: ReminderEstimate | null }
 interface Ans { text: string; rating: number | null; promptIds: string[] }
 
 /** Rendered with the page so the questions show before the first reminders request returns. */
@@ -25,6 +27,9 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
   const [showHidden, setShowHidden] = useState(false);
   const [othersByModel, setOthersByModel] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
+  // The server's estimate, counted down locally between polls (issue #45).
+  const [estimateAt, setEstimateAt] = useState(0);
+  const [clock, setClock] = useState(0);
   const [hasRecording, setHasRecording] = useState(false);
   const [answers, setAnswers] = useState<Record<string, Ans>>(() => (initial ? toAnswerMap(initial.answers) : {}));
   const [busy, setBusy] = useState(false);
@@ -46,6 +51,7 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
         setQuestions(body.questionnaire.questions);
         setTitle(body.questionnaire.title);
         setStatus(body.status);
+        setEstimateAt(Date.now());
         setHasRecording(body.hasRecording);
         setPrompts(body.prompts);
         setOthers(body.otherMoments ?? []);
@@ -66,6 +72,14 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
     void poll();
     return () => { stop = true; };
   }, [sessionId, token]);
+
+  const waiting = Boolean(status?.estimate);
+  useEffect(() => {
+    if (!waiting) return;
+    setClock(Date.now());
+    const id = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [waiting]);
 
   // Autosave drafts 1 s after the last edit. `unsaved` holds edits not yet confirmed by the server.
   const unsaved = useRef<Record<string, Ans> | null>(null);
@@ -176,9 +190,11 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
         <p className="tag [overflow-wrap:anywhere]">Game: <span className="font-medium text-foreground">{projectName}</span></p>
         <h1 className="mt-1 font-display text-4xl font-semibold tracking-tight [overflow-wrap:anywhere]">{title || "Questionnaire"}</h1>
         <div className={`mt-4 flex gap-2.5 rounded-xl p-3.5 text-sm ${pending ? "bg-warn-soft text-warn" : status?.prompts === "failed" ? "bg-bad-soft text-bad" : "bg-accent-soft text-accent-strong"}`}>
-          <span aria-hidden className="mt-0.5">{pending ? "⏳" : status?.prompts === "failed" ? "⚠️" : "💡"}</span>
+          {/* The progress view brings its own animation instead of the icon. */}
+          {!(pending && status?.estimate) && <span aria-hidden className="mt-0.5">{pending ? "⏳" : status?.prompts === "failed" ? "⚠️" : "💡"}</span>}
           <p>
-            {pending && "Finding the moments you commented on… You can start answering (and even submit) now; reminders will appear under each question when ready."}
+            {pending && !status?.estimate && "Finding the moments you commented on… You can start answering (and even submit) now; reminders will appear under each question when ready."}
+            {pending && status?.estimate && <ReminderProgress estimate={status.estimate} elapsedMs={Math.max(0, clock - estimateAt)} />}
             {status?.prompts === "done" && <>Reminders are based only on what you said or typed. They&apos;re suggestions: insert, edit or dismiss them. &ldquo;Help me put this in words&rdquo; shows an AI rewording of your own comment, which may be imperfect. Nothing is filled in for you.{status.provider?.includes("placeholder") && <span className="opacity-70"> (Alpha: keyword matching stands in for the AI model.)</span>}</>}
             {status?.prompts === "failed" && "Reminders couldn't be generated this time. Your answers still work as normal."}
           </p>
@@ -298,5 +314,29 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
         </div>
       </footer>
     </main>
+  );
+}
+
+/** Stage + estimated time left while reminders are being prepared (issue #45). */
+function ReminderProgress({ estimate, elapsedMs }: { estimate: ReminderEstimate; elapsedMs: number }) {
+  const steps = [...(estimate.transcribes ? [["transcribing", "Transcribing what you said"]] : []), ["matching", "Matching your comments to the questions"]];
+  const at = steps.findIndex(([k]) => k === estimate.stage);
+  return (
+    <span className="flex items-start gap-3" data-testid="reminder-progress">
+      <HopAnimation className="h-9 w-20 shrink-0" />
+      <span className="min-w-0">
+        <span className="block font-medium">
+          Preparing reminders from your playtest: <span className="num" aria-live="off">{formatRemaining(estimate.remainingMs - elapsedMs)}</span>
+        </span>
+        <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+          {steps.map(([k, label], i) => (
+            <span key={k} aria-current={i === at ? "step" : undefined} className={i < at ? "opacity-70" : i === at ? "font-semibold" : "opacity-60"}>
+              {i < at ? "✓" : i === at ? "●" : "○"} {label}
+            </span>
+          ))}
+        </span>
+        <span className="mt-1 block">You can start answering (and even submit) now; reminders will appear under each question on their own.</span>
+      </span>
+    </span>
   );
 }
