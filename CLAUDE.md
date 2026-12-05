@@ -1,4 +1,4 @@
-# CLAUDE.md: agent handbook for Playtest Platform
+# CLAUDE.md: agent handbook for Playmur
 
 Context for AI coding agents (Claude Code, Codex, etc.) working in this repo. Humans: start with README.md.
 
@@ -26,6 +26,7 @@ Node ≥ 22.5 (built-in `node:sqlite`). Data goes in `./data` (git-ignored). Sam
 - `src/lib/repo.ts`: all data access and **all access checks** (`requireTesterSession`, invite scoping, retention purge).
 - `src/lib/processing.ts`: async pipeline: chunks → recording → transcript → recall prompts.
 - `src/lib/ai/`: provider adapters. `transcribe.ts` produces word timestamps → `groupWords` segments (local Whisper default). `recall.ts` makes **one call per session**; output is sanitised against real IDs.
+- `src/lib/ai/insights.ts`: Insights tab topics, **one call per build** (decision 0006); `sanitizeTopics` keeps only real ids, keyword fallback without a model.
 - `src/app/api/**`: route handlers wrapped in `route()` from `src/lib/http.ts` (JSON errors via `HttpError`).
 - `src/app/t/[token]/`: tester flow. `src/app/projects/[id]/` and `src/app/sessions/[id]/`: creator flow.
 - `tests/`: vitest. `tests/fixtures/`: small binary fixtures (real MediaRecorder WebM).

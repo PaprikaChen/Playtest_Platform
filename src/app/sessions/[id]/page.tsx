@@ -4,14 +4,16 @@ import Link from "next/link";
 import { Shell } from "@/components/shell";
 import { Status } from "@/components/ui";
 import { fmtDate, fmtTime } from "@/lib/format";
-import { getProject, getQuestionnaire, getSession, listAnswers, listPrompts, listUtterances, purgeExpired } from "@/lib/repo";
+import { getProject, getQuestionnaire, getSession, listAnswers, listPinsForReview, listPrompts, listUtterances, purgeExpired } from "@/lib/repo";
 import { RETENTION_MS } from "@/lib/types";
 import { ReviewPlayer } from "./review-player";
 
 export const dynamic = "force-dynamic";
 
-export default async function SessionReview({ params }: { params: Promise<{ id: string }> }) {
+export default async function SessionReview({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ at?: string }> }) {
   const { id } = await params;
+  // ?at=<ms>: open at a moment (links from the Insights tab, issue #27).
+  const at = Number((await searchParams).at);
   purgeExpired();
   await finalizeStaleSessions();
   const s = getSession(id);
@@ -49,7 +51,9 @@ export default async function SessionReview({ params }: { params: Promise<{ id: 
         hasRecording={Boolean(s.recording_bytes)}
         audioOnly={s.capture_mode === "mic"}
         durationMs={s.duration_ms ?? 0}
+        startAtMs={Number.isFinite(at) && at > 0 ? Math.round(at) : 0}
         utterances={utterances}
+        pins={listPinsForReview(id)}
         questions={q.questions.map((question) => {
           const a = answers.get(question.id);
           const used = new Set<string>(a ? JSON.parse(a.prompt_ids_json) : []);

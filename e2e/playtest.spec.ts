@@ -6,7 +6,7 @@ const SHOTS = path.resolve(__dirname, "../docs/screenshots");
 const ZIP = path.resolve(__dirname, "../samples/lantern-hop.zip");
 const shot = (page: Page, name: string) => page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
 
-test("creator setup → tester plays with screen + mic → recall questionnaire → developer review", async ({ page, context }) => {
+test("creator setup → tester plays with screen + mic → recall questionnaire → developer review", async ({ page, context, browser }) => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const log: Record<string, unknown> = {};
 
@@ -82,6 +82,8 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   await expect(tester.locator("#notes-panel")).toBeVisible();
   log.sidePanel = await tester.locator("aside").innerText();
 
+  // The floating orb must never sit on top of the game (issue #53).
+  await expect(tester.getByTestId("particle-orb")).toHaveCount(0);
   await tester.getByRole("button", { name: "Finish and answer questions" }).click();
   await expect(tester.getByRole("dialog", { name: "Wrapping up your playtest" })).toBeVisible();
   await tester.waitForURL(/\/survey\//, { timeout: 60_000 });
@@ -109,6 +111,96 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   await expect(tester.getByText(/Draft saved/)).toBeVisible({ timeout: 10_000 });
   await tester.reload();
   await expect(tester.getByLabel("Answer to question 1")).toHaveValue(/no idea where the door was/);
+
+  // "Your moments" orb (issue #53): sits above the footer, so it never covers Submit, and lists the tester's own words.
+  const orb = tester.getByRole("button", { name: /^Your moments/ });
+  await expect(orb).toBeVisible();
+  const orbBox = (await orb.boundingBox())!;
+  const footerBox = (await tester.locator("footer").boundingBox())!;
+  expect(orbBox.y + orbBox.height).toBeLessThanOrEqual(footerBox.y);
+  await orb.click();
+  const moments = tester.getByRole("dialog", { name: "Your moments" });
+  await expect(moments).toContainText(/too hard|floaty|where to go/i);
+  await tester.waitForTimeout(700); // let the panel finish fading in
+  await shot(tester, "e2e-4b-your-moments");
+  await tester.keyboard.press("Escape");
+  await expect(moments).toBeHidden();
+  await expect(orb).toBeFocused();
+
+  // ---------- tester: point at the frame (#57) ----------
+  const pinSaves = (method: string) => tester.waitForResponse((r) => r.url().includes(`/api/sessions/${sessionId}/pins`) && r.request().method() === method && r.ok());
+  const clip = tester.getByTestId("clip-frame").first();
+  // Slow network: a second click while the clip is still loading is ignored, not a restart (was flaky on CI).
+  await tester.route(/\/recording\?/, async (r) => { await new Promise((res) => setTimeout(res, 1500)); await r.continue(); });
+  await clip.click(); // play
+  await expect(clip).toHaveAccessibleName("Loading clip…");
+  await clip.click();
+  await expect(clip).toHaveAccessibleName("Pause clip", { timeout: 20_000 });
+  await tester.unroute(/\/recording\?/);
+  await tester.waitForTimeout(1200);
+  const frame = clip;
+  await clip.click(); // pause: the same button now points
+  await expect(frame).toHaveAccessibleName(/^Point at what you meant/);
+  await expect(tester.getByTestId("pin-note").first()).toHaveText(/Tap the picture to point/);
+  const fb = (await frame.boundingBox())!;
+  let saved = pinSaves("PUT");
+  await tester.mouse.click(fb.x + fb.width * 0.75, fb.y + fb.height * 0.3);
+  const placed = (await (await saved).json()).pin;
+  expect(placed.x_pct).toBeGreaterThan(60);
+  expect(placed.y_pct).toBeLessThan(45);
+  await expect(tester.getByTestId("pin-marker")).toHaveCount(1);
+  // Pointing again moves the one pin; the keyboard moves and removes it.
+  saved = pinSaves("PUT");
+  await tester.mouse.click(fb.x + fb.width * 0.25, fb.y + fb.height * 0.7);
+  const moved = (await (await saved).json()).pin;
+  expect(moved.id).toBe(placed.id);
+  expect(moved.x_pct).toBeLessThan(40);
+  await expect(tester.getByTestId("pin-marker")).toHaveCount(1);
+  await frame.focus();
+  saved = pinSaves("PUT");
+  await tester.keyboard.press("ArrowRight");
+  const nudged = (await (await saved).json()).pin;
+  expect(nudged.x_pct).toBeCloseTo(moved.x_pct + 5, 1);
+  await shot(tester, "e2e-4b-frame-pin");
+  saved = pinSaves("DELETE");
+  await tester.keyboard.press("Delete");
+  await saved;
+  await expect(tester.getByTestId("pin-marker")).toHaveCount(0);
+  saved = pinSaves("PUT");
+  await tester.keyboard.press("Enter"); // Enter places one in the middle
+  expect((await (await saved).json()).pin).toMatchObject({ x_pct: 50, y_pct: 50 });
+  // "Remove the marker" undoes it; a final pin by mouse stays for the developer.
+  saved = pinSaves("DELETE");
+  await tester.getByRole("button", { name: "Remove the marker" }).first().click();
+  await saved;
+  saved = pinSaves("PUT");
+  await tester.mouse.click(fb.x + fb.width * 0.75, fb.y + fb.height * 0.3);
+  await saved;
+  // The pin survives a reload (shown on the poster frame).
+  await tester.reload();
+  await expect(tester.getByTestId("pin-marker")).toHaveCount(1);
+  await expect(tester.getByRole("button", { name: "Remove the marker" })).toHaveCount(1);
+
+  // Touch, at phone width, in its own context (the invite link is all a tester needs).
+  const phone = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const mobile = await phone.newPage();
+  await mobile.goto(tester.url());
+  await expect(mobile.getByTestId("pin-marker")).toHaveCount(1);
+  const mclip = mobile.getByTestId("clip-frame").first();
+  await mclip.scrollIntoViewIfNeeded();
+  await mclip.tap();
+  await expect(mclip).toHaveAccessibleName("Pause clip", { timeout: 20_000 });
+  await mobile.waitForTimeout(1200);
+  await mclip.tap();
+  await expect(mclip).toHaveAccessibleName(/^Point at what you meant/);
+  const mb = (await mclip.boundingBox())!;
+  const tapSaved = mobile.waitForResponse((r) => r.url().includes("/pins") && r.request().method() === "PUT" && r.ok());
+  await mobile.touchscreen.tap(mb.x + mb.width * 0.5, mb.y + mb.height * 0.5);
+  expect((await (await tapSaved).json()).pin.x_pct).toBeCloseTo(50, 0);
+  await expect(mobile.getByTestId("pin-marker")).toHaveCount(1);
+  expect(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await shot(mobile, "e2e-4c-frame-pin-375");
+  await phone.close();
 
   // Recording must be seekable and contain both video and audio.
   const media = await tester.evaluate(async (sid) => {
@@ -144,6 +236,22 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   log.timeline = await timeline.allInnerTexts();
   expect((log.timeline as string[]).some((t) => t.includes("Spoken") && /jump is way too hard/i.test(t))).toBe(true);
   await shot(page, "e2e-5-developer-review");
+
+  // Frame pins on the review: listed with the tester's own words, shown on the paused frame.
+  const pinsPanel = page.getByTestId("review-pins");
+  await expect(pinsPanel.getByRole("button")).toHaveCount(1);
+  const pinnedQuote = (await pinsPanel.getByRole("button").innerText()).match(/“(.+)”/)![1];
+  expect((log.timeline as string[]).some((t) => t.includes(pinnedQuote))).toBe(true); // verbatim from utterances
+  await expect(page.getByText("Pointed at the screen").first()).toBeVisible();
+  await pinsPanel.getByRole("button").click();
+  await expect(page.getByTestId("pin-marker")).toHaveCount(1);
+  await expect(page.getByTestId("pin-marker")).toContainText(pinnedQuote.slice(0, 10));
+  await shot(page, "e2e-6-review-pin");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await pinsPanel.getByRole("button").click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await shot(page, "e2e-6b-review-pin-375");
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   fs.writeFileSync(path.join(SHOTS, "e2e-run.json"), JSON.stringify(log, null, 2));
   console.log(JSON.stringify(log, null, 2));
