@@ -13,9 +13,17 @@ export const DEFAULT_TRANSCRIBE_RATIO = 0.09;
 export const DEFAULT_RECALL_MS = 15_000;
 /** Placeholder matchers (mock / fixture) answer at once. */
 export const PLACEHOLDER_RECALL_MS = 1_000;
+/**
+ * Every stage is estimated at 1.5× its measured speed: on the first cloud test (Railway, 2026-12-04) an estimate that
+ * was exactly the median ran out early and testers saw it hit zero. Better to finish early than late.
+ */
+export const ESTIMATE_MARGIN = 1.5;
+/** Transcription has a fixed cost even for a short recording (decoding, loading the model after a restart). */
+export const MIN_TRANSCRIBE_MS = 20_000;
 
 export type ReminderStage = "transcribing" | "matching";
-export interface ReminderEstimate { stage: ReminderStage; transcribes: boolean; remainingMs: number }
+/** `overdue`: the current stage has already run past its estimate (remainingMs is then 0). */
+export interface ReminderEstimate { stage: ReminderStage; transcribes: boolean; remainingMs: number; overdue: boolean }
 
 export interface EstimateInput {
   transcript: string; // transcript_status: pending | running | done | skipped | failed
@@ -30,21 +38,31 @@ export interface EstimateInput {
   recallMs: number;
 }
 
-/** null once reminders are done or failed. Never negative: a stage running long reports 0 ("almost done"). */
+/**
+ * null once reminders are done or failed. Never negative. A stage that runs past its estimate is reported as
+ * overdue with 0 left; the later stage is not added back on top, so the countdown never jumps up (it used to:
+ * an overrun transcription made "about 10 s" go back to "about 20 s" on every poll).
+ */
 export function estimateReminders(i: EstimateInput): ReminderEstimate | null {
   if (["done", "failed"].includes(i.prompts)) return null;
-  const left = (startedAt: number | null, total: number) => Math.max(0, total - (startedAt == null ? 0 : i.now - startedAt));
+  const recall = i.recallMs * ESTIMATE_MARGIN;
+  const elapsed = (startedAt: number | null) => (startedAt == null ? 0 : Math.max(0, i.now - startedAt));
   const transcribing = i.transcribes && !["done", "skipped", "failed"].includes(i.transcript);
   if (transcribing) {
-    return { stage: "transcribing", transcribes: true, remainingMs: left(i.transcriptStartedAt, i.durationMs * i.transcribeRatio) + i.recallMs };
+    const total = Math.max(MIN_TRANSCRIBE_MS, i.durationMs * i.transcribeRatio) * ESTIMATE_MARGIN;
+    const left = total - elapsed(i.transcript === "running" ? i.transcriptStartedAt : null);
+    return left > 0
+      ? { stage: "transcribing", transcribes: true, remainingMs: left + recall, overdue: false }
+      : { stage: "transcribing", transcribes: true, remainingMs: 0, overdue: true };
   }
   // A transcript that finished but the matcher hasn't started yet counts the whole matching step.
-  return { stage: "matching", transcribes: i.transcribes, remainingMs: left(i.prompts === "running" ? i.promptsStartedAt : null, i.recallMs) };
+  const left = recall - elapsed(i.prompts === "running" ? i.promptsStartedAt : null);
+  return { stage: "matching", transcribes: i.transcribes, remainingMs: Math.max(0, left), overdue: left <= 0 };
 }
 
-/** "about 3 min", "about 40 s", or "almost done…" once the estimate has run out (never "0 s" or negative). */
+/** "about 3 min", "about 40 s", or, once the estimate has run out, a plain "taking longer" (never "0 s" or negative). */
 export function formatRemaining(ms: number): string {
-  if (ms <= 0) return "almost done…";
+  if (ms <= 0) return "taking a little longer than expected…";
   if (ms < 60_000) return `about ${Math.max(10, Math.ceil(ms / 10_000) * 10)} s`;
   return `about ${Math.round(ms / 60_000)} min`;
 }

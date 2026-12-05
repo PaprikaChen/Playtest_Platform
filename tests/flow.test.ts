@@ -172,6 +172,25 @@ describe("creator → tester → review flow", () => {
     expect(m.recallMs).toBe(9_000); // median of 8, 12, 9 s; the placeholder run is not a sample
   });
 
+  it("a transcription that died with the server is not retried; typed comments are still matched (cloud test)", async () => {
+    const p = repo.createProject("Restart");
+    const b = await repo.createBuild(p.id, "v1", "game.zip", await sampleZip());
+    const q = repo.saveQuestionnaire(p.id, "", [{ type: "text", prompt: "Which part felt too difficult?" }]);
+    const inv = repo.createInvite(p.id, b.id, q.id);
+    const s = repo.createSession(inv.token, "Kim", "mic", null);
+    repo.addUtterances(s.id, [{ source: "typed", text: "the jump is too difficult", start_ms: 1000, end_ms: 1000 }]);
+    // As left behind by a process killed mid-transcription (out of memory on the trial plan).
+    repo.updateSession(s.id, { status: "processing", duration_ms: 92_000, transcript_status: "running", transcript_started_at: Date.now() - 60_000 });
+    expect(proc.isProcessing(s.id)).toBe(false);
+    await proc.processSession(s.id);
+    const done = repo.getSession(s.id)!;
+    expect(done.transcript_status).toBe("failed");
+    expect(done.transcript_ms).toBeNull();
+    expect(done.processing_error).toMatch(/server restarted/);
+    expect(done.prompts_status).toBe("done");
+    expect(repo.listPrompts(s.id).length).toBeGreaterThan(0);
+  });
+
   it("enforces invite and session scoping", async () => {
     const p1 = repo.createProject("A");
     const p2 = repo.createProject("B");
