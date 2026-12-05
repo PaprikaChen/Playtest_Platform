@@ -12,7 +12,7 @@ export function WaitingScreen({ title, steps, detail, error, actions }: { title:
   return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-background/95 p-4 backdrop-blur-sm" data-testid="waiting-screen">
       <div className="card w-full max-w-sm text-center" role="dialog" aria-modal="true" aria-labelledby="waiting-title">
-        <HopAnimation paused={Boolean(error)} />
+        <HopAnimation paused={Boolean(error)} className="mx-auto h-24 w-[214px]" />
         <h1 id="waiting-title" className="mt-4 font-display text-xl font-semibold tracking-tight">{title}</h1>
         <ol className="mt-4 space-y-2 text-left text-sm">
           {steps.map((s) => (
@@ -37,10 +37,10 @@ export function WaitingScreen({ title, steps, detail, error, actions }: { title:
   );
 }
 
-/** A little block character hopping over coins that scroll past. Pure SVG + CSS, no assets. */
-function HopAnimation({ paused }: { paused: boolean }) {
+/** A little block character hopping over coins that scroll past. Pure SVG + CSS, no assets. Also used small (#45). */
+export function HopAnimation({ paused = false, className = "" }: { paused?: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 160 72" className={`mx-auto h-24 w-[214px] ${paused ? "wait-paused" : ""}`} aria-hidden>
+    <svg viewBox="0 0 160 72" className={`${className} ${paused ? "wait-paused" : ""}`} aria-hidden>
       <g className="wait-coins">
         {[0, 1, 2, 3].map((i) => (
           <g key={i} transform={`translate(${30 + i * 48} 46)`}>

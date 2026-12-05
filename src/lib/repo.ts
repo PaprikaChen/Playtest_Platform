@@ -5,6 +5,7 @@ import { all, get, run, tx } from "./db";
 import { buildDir, safeJoin, sessionDir } from "./paths";
 import type { Question, RecallPrompt, SessionRow, Utterance } from "./types";
 import { RETENTION_MS } from "./types";
+import { DEFAULT_RECALL_MS, DEFAULT_TRANSCRIBE_RATIO, median } from "./estimate";
 import { readEntryCapped, validateBuildZip, ZIP_LIMITS, ZipLimitError } from "./zip";
 
 export const newId = (prefix: string) => `${prefix}_${crypto.randomBytes(8).toString("hex")}`;
@@ -261,6 +262,27 @@ export function listOtherMoments(sessionId: string): { kept: Utterance[][]; hidd
   const inKept = new Set(kept.flat().map((u) => u.id));
   return { kept, hidden: free.filter((u) => !inKept.has(u.id)), byModel: s.other_groups_json != null };
 }
+/**
+ * Processing speed measured on this server (issue #45): the median over the last 10 sessions of transcription time /
+ * recording time, and of one real recall call. Until there is history, the defaults measured for #44/#48 apply.
+ */
+export function measuredSpeeds(): { transcribeRatio: number; recallMs: number; samples: { transcribe: number; recall: number } } {
+  const t = all<{ r: number }>(
+    `SELECT CAST(transcript_ms AS REAL) / duration_ms AS r FROM sessions
+      WHERE transcript_ms IS NOT NULL AND duration_ms >= 30000 ORDER BY transcript_started_at DESC LIMIT 10`,
+  ).map((x) => x.r);
+  const r = all<{ ms: number }>(
+    `SELECT prompts_ms AS ms FROM sessions
+      WHERE prompts_ms IS NOT NULL AND ai_provider IS NOT NULL AND ai_provider NOT LIKE '%placeholder%'
+      ORDER BY prompts_started_at DESC LIMIT 10`,
+  ).map((x) => x.ms);
+  return {
+    transcribeRatio: median(t) ?? DEFAULT_TRANSCRIBE_RATIO,
+    recallMs: median(r) ?? DEFAULT_RECALL_MS,
+    samples: { transcribe: t.length, recall: r.length },
+  };
+}
+
 export interface Answer { id: string; session_id: string; question_id: string; text: string; rating: number | null; prompt_ids_json: string; updated_at: number }
 export const listAnswers = (sessionId: string) => all<Answer>("SELECT * FROM answers WHERE session_id=?", sessionId);
 

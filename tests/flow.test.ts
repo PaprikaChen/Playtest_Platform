@@ -139,6 +139,39 @@ describe("creator → tester → review flow", () => {
     expect(o.hidden.map((u) => u.text)).toEqual(["ok"]);
   });
 
+  it("records stage timings and measures this server's speed from them (#45)", async () => {
+    const p = repo.createProject("Speed");
+    const b = await repo.createBuild(p.id, "v1", "game.zip", await sampleZip());
+    const q = repo.saveQuestionnaire(p.id, "", [{ type: "text", prompt: "Which part felt too difficult?" }]);
+    const inv = repo.createInvite(p.id, b.id, q.id);
+    // Nothing measured yet (mock recall and no recording are not samples): the measured defaults apply.
+    const { DEFAULT_RECALL_MS, DEFAULT_TRANSCRIBE_RATIO } = await import("@/lib/estimate");
+    expect(repo.measuredSpeeds()).toMatchObject({ transcribeRatio: DEFAULT_TRANSCRIBE_RATIO, recallMs: DEFAULT_RECALL_MS });
+
+    const s = repo.createSession(inv.token, "Ana", "comments-only", null);
+    repo.addUtterances(s.id, [{ source: "typed", text: "the jump is too difficult", start_ms: 1000, end_ms: 1000 }]);
+    repo.updateSession(s.id, { status: "processing", duration_ms: 60_000 });
+    await proc.processSession(s.id);
+    const done = repo.getSession(s.id)!;
+    expect(done.transcript_status).toBe("skipped");
+    expect(done.transcript_ms).toBeNull(); // no transcription ran: not a speed sample
+    expect(done.prompts_started_at).toBeGreaterThan(0);
+    expect(done.prompts_ms).toBeGreaterThanOrEqual(0);
+
+    // Real samples: median of transcription time / recording time, and of real recall calls; short recordings ignored.
+    const sample = (transcriptMs: number, durationMs: number, promptsMs: number, provider: string) => {
+      const x = repo.createSession(inv.token, "S", "mic", null);
+      repo.updateSession(x.id, { duration_ms: durationMs, transcript_ms: transcriptMs, transcript_started_at: Date.now(), prompts_ms: promptsMs, prompts_started_at: Date.now(), ai_provider: provider });
+    };
+    sample(10_000, 100_000, 8_000, "anthropic:claude-haiku-5-5");
+    sample(30_000, 200_000, 12_000, "anthropic:claude-haiku-5-5");
+    sample(20_000, 100_000, 50_000, "mock (placeholder)");
+    sample(9_000, 10_000, 9_000, "anthropic:claude-haiku-5-5"); // 10 s recording: too short to count for transcription
+    const m = repo.measuredSpeeds();
+    expect(m.transcribeRatio).toBeCloseTo(0.15); // median of 0.1, 0.15, 0.2
+    expect(m.recallMs).toBe(9_000); // median of 8, 12, 9 s; the placeholder run is not a sample
+  });
+
   it("enforces invite and session scoping", async () => {
     const p1 = repo.createProject("A");
     const p2 = repo.createProject("B");

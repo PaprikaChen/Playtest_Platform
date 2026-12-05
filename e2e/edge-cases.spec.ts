@@ -124,7 +124,19 @@ test("finish: waiting screen until the questionnaire, questions shown before rem
   // Hold the questionnaire's reminders request so the "before reminders" state can be checked.
   let release = () => {};
   const held = new Promise<void>((r) => { release = r; });
-  await tester.route("**/recall-prompts", async (route) => { await held; await route.continue(); });
+  // The first answer after release is shown as "still transcribing" so the progress view can be checked (#45);
+  // the fixture matcher itself finishes in about a second.
+  let faked = false;
+  await tester.route("**/recall-prompts", async (route) => {
+    await held;
+    if (faked || route.request().method() !== "GET") return route.continue();
+    faked = true;
+    const res = await route.fetch();
+    const body = await res.json();
+    body.status.prompts = "running";
+    body.status.estimate = { stage: "transcribing", transcribes: true, remainingMs: 125_000 };
+    await route.fulfill({ response: res, json: body });
+  });
 
   await tester.getByRole("button", { name: "Finish and answer questions" }).click();
   const wait = tester.getByRole("dialog", { name: "Wrapping up your playtest" });
@@ -139,7 +151,12 @@ test("finish: waiting screen until the questionnaire, questions shown before rem
   await expect(tester.getByText(/Finding the moments you commented on/)).toBeVisible();
   await expect(tester.getByRole("button", { name: "Submit feedback" })).toBeEnabled();
   release();
+  const progress = tester.getByTestId("reminder-progress");
+  await expect(progress).toContainText("about 2 min");
+  await expect(progress.locator('[aria-current="step"]')).toContainText("Transcribing what you said");
+  await expect(progress).toContainText("Matching your comments to the questions");
   await expect(tester.getByText(/Reminders are based only|Reminders couldn't be generated/)).toBeVisible({ timeout: 60_000 });
+  await expect(progress).toBeHidden();
 });
 
 test("recall cards: AI wording only on request, one card per comment, unmatched comments offered at the end", async ({ page, context }) => {
