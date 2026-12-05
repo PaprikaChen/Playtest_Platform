@@ -4,21 +4,23 @@ import { Shell } from "@/components/shell";
 import { Panel, Status } from "@/components/ui";
 import { fmtBytes, fmtDate, fmtTime } from "@/lib/format";
 import { finalizeStaleSessions } from "@/lib/processing";
-import { getProject, latestQuestionnaire, listBuilds, listInvites, listSessions, purgeExpired } from "@/lib/repo";
+import { getInsights, getProject, latestQuestionnaire, listBuilds, listInvites, listSessions, purgeExpired } from "@/lib/repo";
 import { BuildUpload, InviteManager, QuestionnaireEditor } from "./client";
+import { Insights } from "./insights";
 
 export const dynamic = "force-dynamic";
 
 const TABS = [
   { key: "feedback", label: "Feedback" },
+  { key: "insights", label: "Insights" },
   { key: "questions", label: "Questions" },
   { key: "share", label: "Share & builds" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
-export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; build?: string }> }) {
   const { id } = await params;
-  const { tab: tabParam } = await searchParams;
+  const { tab: tabParam, build: buildParam } = await searchParams;
   purgeExpired();
   await finalizeStaleSessions();
   const project = getProject(id);
@@ -38,7 +40,11 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   if (!TABS.some((t) => t.key === tabParam)) redirect(`/projects/${id}?tab=${sessions.length ? "feedback" : (steps.find((s) => !s.done)?.tab ?? "share")}`);
   const tab = tabParam as Tab;
   const submitted = sessions.filter((s) => s.submitted_at).length;
-  const counts: Record<Tab, number> = { feedback: sessions.length, questions: questionnaire?.questions.length ?? 0, share: invites.filter((i) => i.active).length };
+  // Insights look at one build: the one asked for, else the one played most recently.
+  const insightBuild = builds.find((b) => b.id === buildParam) ?? builds.find((b) => b.id === sessions[0]?.build_id) ?? builds[0];
+  const insights = tab === "insights" && insightBuild ? getInsights(id, insightBuild.id) : null;
+  // No count on Insights: the first grouping happens in the browser, so a server count would read 0.
+  const counts: Record<Tab, number | null> = { feedback: sessions.length, insights: null, questions: questionnaire?.questions.length ?? 0, share: invites.filter((i) => i.active).length };
 
   return (
     <Shell projectId={id}>
@@ -75,7 +81,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           <Link key={t.key} href={`?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined}
             className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 pb-2.5 pt-1 text-sm font-medium transition-colors ${tab === t.key ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground"}`}>
             {t.label}
-            <span className={`num rounded-full px-1.5 text-xs ${tab === t.key ? "bg-accent-soft text-accent-strong" : "bg-background text-muted"}`}>{counts[t.key]}</span>
+            {counts[t.key] != null && <span className={`num rounded-full px-1.5 text-xs ${tab === t.key ? "bg-accent-soft text-accent-strong" : "bg-background text-muted"}`}>{counts[t.key]}</span>}
           </Link>
         ))}
       </nav>
@@ -124,6 +130,33 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
               </div>
             )}
           </Panel>
+        )}
+
+        {tab === "insights" && (
+          !insightBuild || !insights ? (
+            <Panel title="Insights" tag="what testers of a build talked about">
+              <p className="tag pb-2">Upload a build and share it first. <Link href="?tab=share" className="font-medium text-accent-strong hover:underline">Go to Share &amp; builds</Link></p>
+            </Panel>
+          ) : (
+            <div className="space-y-4">
+              {builds.length > 1 && (
+                <nav aria-label="Build" className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="tag">Build</span>
+                  {builds.map((b) => {
+                    const played = new Set(sessions.filter((s) => s.build_id === b.id).map((s) => s.id)).size;
+                    return (
+                      <Link key={b.id} href={`?tab=insights&build=${b.id}`} aria-current={b.id === insightBuild.id ? "page" : undefined}
+                        className={`max-w-[240px] truncate rounded-full border px-3 py-1 ${b.id === insightBuild.id ? "border-accent bg-accent-soft font-medium text-accent-strong" : "border-line bg-surface text-muted hover:text-foreground"}`}
+                        title={b.label}>
+                        {b.label} <span className="num">({played})</span>
+                      </Link>
+                    );
+                  })}
+                </nav>
+              )}
+              <Insights key={insightBuild.id} projectId={id} initial={insights} />
+            </div>
+          )
         )}
 
         {tab === "questions" && (

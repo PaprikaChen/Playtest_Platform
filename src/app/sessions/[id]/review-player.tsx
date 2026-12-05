@@ -14,7 +14,7 @@ function usedLabel(p: RecallPrompt) {
 
 type Q = Question & { answer: { text: string; rating: number | null } | null; prompts: (RecallPrompt & { used: boolean; quote: string; moment_ms: number })[] };
 
-export function ReviewPlayer({ sessionId, projectId, hasRecording, audioOnly, durationMs, utterances, questions }: { sessionId: string; projectId: string; hasRecording: boolean; audioOnly: boolean; durationMs: number; utterances: Utterance[]; questions: Q[] }) {
+export function ReviewPlayer({ sessionId, projectId, hasRecording, audioOnly, durationMs, startAtMs = 0, utterances, questions }: { sessionId: string; projectId: string; hasRecording: boolean; audioOnly: boolean; durationMs: number; startAtMs?: number; utterances: Utterance[]; questions: Q[] }) {
   const router = useRouter();
   const video = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(0);
@@ -41,7 +41,9 @@ export function ReviewPlayer({ sessionId, projectId, hasRecording, audioOnly, du
         <Panel flush title="Recording" tag={audioOnly ? "voice only" : "screen + voice, one timeline"}>
           {hasRecording ? (
             <video ref={video} src={`/api/sessions/${sessionId}/recording`} controls preload="metadata" className={`w-full bg-stage ${audioOnly ? "h-14" : "aspect-video"}`}
-              onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime * 1000)} />
+              onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime * 1000)}
+              // Cued, not played: the developer presses play when ready.
+              onLoadedMetadata={(e) => { if (startAtMs) e.currentTarget.currentTime = startAtMs / 1000; }} />
           ) : (
             <div className="grid aspect-video place-items-center bg-background text-sm text-muted">No recording: the tester turned capture off, or it failed</div>
           )}
