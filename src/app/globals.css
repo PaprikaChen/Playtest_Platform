@@ -24,6 +24,8 @@
   --ok-soft: #e4f5ec;
   --bad: #c0281d;
   --bad-soft: #fdecea;
+  /* Frame pins (#57): amber marker on video frames; readable on dark and blue game scenes, distinct from UI blue. */
+  --pin: #ffd36b;
 }
 
 @theme inline {
@@ -44,6 +46,7 @@
   --color-ok-soft: var(--ok-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-pin: var(--pin);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
 }
