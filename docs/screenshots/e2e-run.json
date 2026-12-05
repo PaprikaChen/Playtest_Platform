@@ -8,14 +8,14 @@
     "0:17you said“The controls feel a little floaty when I land”"
   ],
   "media": {
-    "duration": 24.783,
+    "duration": 24.724,
     "width": 1440,
-    "audioBytes": 208103,
-    "videoBytes": 88802
+    "audioBytes": 209062,
+    "videoBytes": 87206
   },
   "timeline": [
-    "0:02\nSpoken\nI don't understand where to go after the first platform",
     "0:02\nTyped\nthe door is hard to see",
+    "0:02\nSpoken\nI don't understand where to go after the first platform",
     "0:10\nSpoken\nThis jump is way too hard, I keep falling off",
     "0:17\nSpoken\nThe controls feel a little floaty when I land"
   ]
