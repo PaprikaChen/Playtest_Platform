@@ -32,7 +32,7 @@ export default defineConfig({
     // RECALL_PROVIDER is pinned to the deterministic fixture (keyword mock + fixed summaries for
     // comments tagged "#summary"): Next loads .env.local on its own, so a developer's real API key
     // would otherwise leak into E2E (nondeterministic summaries failed the suite, and it spends tokens).
-    env: { ...process.env, PLAYTEST_DATA_DIR: ".e2e-data", NEXT_DIST_DIR: ".next-e2e", RECALL_PROVIDER: "fixture" },
+    env: { ...process.env, PLAYTEST_DATA_DIR: ".e2e-data", NEXT_DIST_DIR: ".next-e2e", RECALL_PROVIDER: "fixture", CREATOR_PASSWORD: "" },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
