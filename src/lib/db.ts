@@ -110,6 +110,29 @@ CREATE TABLE IF NOT EXISTS answers (
   updated_at INTEGER NOT NULL,
   UNIQUE(session_id, question_id)
 );
+-- Insights tab (issue #27): the latest topic grouping per build. topics_json holds [{label, utterance_ids}] only,
+-- never tester text; input_ids_json is every utterance id that was grouped, to count comments added since.
+CREATE TABLE IF NOT EXISTS insight_runs (
+  id TEXT PRIMARY KEY,
+  build_id TEXT NOT NULL UNIQUE REFERENCES builds(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL,
+  model TEXT,
+  topics_json TEXT NOT NULL,
+  input_ids_json TEXT NOT NULL,
+  error TEXT,
+  created_at INTEGER NOT NULL
+);
+-- The developer's "what we'll change" per topic. It keeps the topic's label and utterance ids so it can follow
+-- the topic across regroups (by overlap) and outlive the 7-day session retention.
+CREATE TABLE IF NOT EXISTS insight_decisions (
+  id TEXT PRIMARY KEY,
+  build_id TEXT NOT NULL REFERENCES builds(id) ON DELETE CASCADE,
+  label TEXT NOT NULL,
+  utterance_ids_json TEXT NOT NULL,
+  text TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
 -- "Point at the frame" (#57): a tester's marker on a recall card's replay. One per card; x/y are % of the video
 -- picture (letterboxing excluded), at_ms is recording time. Deleted with the session, card or utterance.
 CREATE TABLE IF NOT EXISTS frame_pins (

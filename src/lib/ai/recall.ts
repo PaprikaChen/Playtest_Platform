@@ -180,12 +180,12 @@ export function mockRecall(questions: Question[], utterances: RecallInputUtteran
 }
 
 // ---------- real providers (selected by RECALL_PROVIDER) ----------
-function extractJson(text: string): unknown {
+export function extractJson(text: string): unknown {
   const m = text.match(/\{[\s\S]*\}/);
   return m ? JSON.parse(m[0]) : {};
 }
 
-async function callProvider(provider: string, prompt: string): Promise<{ model: string; text: string }> {
+export async function callProvider(provider: string, prompt: string): Promise<{ model: string; text: string }> {
   if (provider === "gemini") {
     const model = process.env.RECALL_MODEL ?? "gemini-2.5-flash-lite";
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {

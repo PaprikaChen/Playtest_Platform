@@ -87,6 +87,26 @@ export const STALE_RECORDING_MS = 30 * 60 * 1000;
 export const REPLAY_BEFORE_MS = 5000;
 export const REPLAY_AFTER_MS = 5000;
 
+// ---------- Insights tab (issue #27); built in repo.ts, shown by a client component ----------
+export interface InsightQuote {
+  utterance_id: string; session_id: string; tester_name: string; session_status: string; source: Utterance["source"];
+  text: string; start_ms: number; end_ms: number; replay_start_ms: number; replay_end_ms: number;
+  has_recording: boolean; audio_only: boolean;
+}
+export interface InsightDecision { id: string; label: string; text: string; updated_at: number }
+export interface InsightTopic { index: number; label: string; testers: number; quotes: InsightQuote[]; decision: InsightDecision | null }
+export interface InsightsView {
+  buildId: string;
+  run: { id: string; provider: string; model: string | null; error: string | null; created_at: number } | null;
+  testers: number; comments: number; newComments: number; newTesters: number;
+  /** Most testers first; the page shows the first three as "Most mentioned". */
+  topics: InsightTopic[];
+  /** Comments in no topic, including ones added since the last grouping. */
+  ungrouped: InsightQuote[];
+  /** Decisions whose topic is gone after a regroup: kept, never silently lost. */
+  earlierDecisions: InsightDecision[];
+}
+
 /** "Point at the frame" (#57): where a tester pointed on a recall card's paused replay. */
 export interface FramePin {
   id: string;
