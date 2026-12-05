@@ -18,6 +18,9 @@ npm run typecheck && npm run lint
 
 Requires Node 22.5+ (uses the built-in `node:sqlite`). Data lives in `./data` (git-ignored).
 
+**Cloud:** see [docs/deploy-railway.md](docs/deploy-railway.md) (Docker + one volume). Set `CREATOR_PASSWORD` there so
+creator pages need a password; testers only need their invite link.
+
 Try it with the sample build: create a project, upload `samples/lantern-hop.zip`, save the default questionnaire, click **Create link**, then open the link in **Chrome** and pick "this tab" when asked to share your screen.
 
 ## How we work with AI agents
