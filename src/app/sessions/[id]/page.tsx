@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Shell } from "@/components/shell";
 import { Status } from "@/components/ui";
 import { fmtDate, fmtTime } from "@/lib/format";
-import { getProject, getQuestionnaire, getSession, listAnswers, listPrompts, listUtterances, purgeExpired } from "@/lib/repo";
+import { getProject, getQuestionnaire, getSession, listAnswers, listPinsForReview, listPrompts, listUtterances, purgeExpired } from "@/lib/repo";
 import { RETENTION_MS } from "@/lib/types";
 import { ReviewPlayer } from "./review-player";
 
@@ -50,6 +50,7 @@ export default async function SessionReview({ params }: { params: Promise<{ id: 
         audioOnly={s.capture_mode === "mic"}
         durationMs={s.duration_ms ?? 0}
         utterances={utterances}
+        pins={listPinsForReview(id)}
         questions={q.questions.map((question) => {
           const a = answers.get(question.id);
           const used = new Set<string>(a ? JSON.parse(a.prompt_ids_json) : []);

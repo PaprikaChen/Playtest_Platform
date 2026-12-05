@@ -110,6 +110,21 @@ CREATE TABLE IF NOT EXISTS answers (
   updated_at INTEGER NOT NULL,
   UNIQUE(session_id, question_id)
 );
+-- "Point at the frame" (#57): a tester's marker on a recall card's replay. One per card; x/y are % of the video
+-- picture (letterboxing excluded), at_ms is recording time. Deleted with the session, card or utterance.
+CREATE TABLE IF NOT EXISTS frame_pins (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  prompt_id TEXT NOT NULL UNIQUE REFERENCES recall_prompts(id) ON DELETE CASCADE,
+  question_id TEXT NOT NULL,
+  utterance_id TEXT NOT NULL REFERENCES utterances(id) ON DELETE CASCADE,
+  at_ms INTEGER NOT NULL,
+  x_pct REAL NOT NULL,
+  y_pct REAL NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS frame_pins_session ON frame_pins(session_id, at_ms);
 `;
 
 const globalForDb = globalThis as unknown as { __playtestDb?: DatabaseSync };
