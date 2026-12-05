@@ -5,7 +5,7 @@ import { all, get, run, tx } from "./db";
 import { buildDir, safeJoin, sessionDir } from "./paths";
 import type { Question, RecallPrompt, SessionRow, Utterance } from "./types";
 import { RETENTION_MS } from "./types";
-import { DEFAULT_RECALL_MS, DEFAULT_TRANSCRIBE_RATIO, median } from "./estimate";
+import { DEFAULT_RECALL_MS, DEFAULT_TRANSCRIBE_RATIO, MAX_TRANSCRIBE_RATIO, median } from "./estimate";
 import { readEntryCapped, validateBuildZip, ZIP_LIMITS, ZipLimitError } from "./zip";
 
 export const newId = (prefix: string) => `${prefix}_${crypto.randomBytes(8).toString("hex")}`;
@@ -269,7 +269,11 @@ export function listOtherMoments(sessionId: string): { kept: Utterance[][]; hidd
 export function measuredSpeeds(): { transcribeRatio: number; recallMs: number; samples: { transcribe: number; recall: number } } {
   const t = all<{ r: number }>(
     `SELECT CAST(transcript_ms AS REAL) / duration_ms AS r FROM sessions
-      WHERE transcript_ms IS NOT NULL AND duration_ms >= 30000 ORDER BY transcript_started_at DESC LIMIT 10`,
+      WHERE transcript_ms IS NOT NULL AND duration_ms >= 30000
+        -- Slower than real time is a cold start or a struggling server, not the normal speed: the first cloud sample
+        -- (crash, restart, model download) read ~1.5 and made a 30 s transcription show "about 4 min".
+        AND CAST(transcript_ms AS REAL) / duration_ms <= ${MAX_TRANSCRIBE_RATIO}
+      ORDER BY transcript_started_at DESC LIMIT 10`,
   ).map((x) => x.r);
   const r = all<{ ms: number }>(
     `SELECT prompts_ms AS ms FROM sessions
