@@ -1,7 +1,8 @@
 import path from "node:path";
 import { defineConfig } from "@playwright/test";
 
-const PORT = 3100;
+// E2E_PORT lets parallel worktrees run their own suite without reusing another one's server.
+const PORT = Number(process.env.E2E_PORT) || 3100;
 const speech = path.resolve(__dirname, "e2e/fixtures/speech.wav");
 
 export default defineConfig({

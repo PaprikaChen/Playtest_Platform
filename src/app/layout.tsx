@@ -9,8 +9,8 @@ const display = localFont({ src: "./fonts/BricolageGrotesque-latin.woff2", weigh
 const body = localFont({ src: "./fonts/InstrumentSans-latin.woff2", weight: "400 700", variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Playtest",
-  description: "Private browser playtests with timestamped feedback",
+  title: "Playmur",
+  description: "Hear what players murmur. Private browser playtests with timestamped feedback.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

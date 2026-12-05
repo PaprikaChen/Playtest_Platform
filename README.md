@@ -1,6 +1,6 @@
-# Playtest Platform
+# Playmur
 
-Private browser playtests with timestamped feedback. CS146S Aut26 final project, by Paprika Chen & Amilia Liu.
+**Hear what players murmur.** Private browser playtests with timestamped feedback. CS146S Aut26 final project, by Paprika Chen & Amilia Liu.
 
 A developer uploads a web-game ZIP, writes a questionnaire and shares one invite link. Testers play in the browser while their screen and mic are recorded on one timeline, and they can type comments as they go. When they finish, every questionnaire question shows **recall cards**: the tester's own words, the timestamp, a neutral prompt, and a 10-second replay of that moment (5 s before → 5 s after). Nothing is filled in automatically. The developer reviews sessions with a clickable timeline, the answers, and which recall cards were used.
 
