@@ -6,30 +6,45 @@ const base: EstimateInput = {
   transcriptStartedAt: null, promptsStartedAt: null, now: 1_000_000, transcribeRatio: 0.09, recallMs: 15_000,
 };
 
-describe("estimateReminders (issue #45)", () => {
-  it("before anything runs: whole transcription (duration × ratio) plus one recall call", () => {
-    expect(estimateReminders(base)).toEqual({ stage: "transcribing", transcribes: true, remainingMs: 162_000 + 15_000 });
+describe("estimateReminders (issues #45, cloud test)", () => {
+  // 1.5× margin on every stage: transcription 30:00 × 0.09 = 162 s → 243 s; recall 15 s → 22.5 s.
+  it("before anything runs: whole transcription plus one recall call, both with the margin", () => {
+    expect(estimateReminders(base)).toEqual({ stage: "transcribing", transcribes: true, remainingMs: 243_000 + 22_500, overdue: false });
   });
 
   it("counts down while transcribing, from when that stage started", () => {
     const e = estimateReminders({ ...base, transcript: "running", transcriptStartedAt: base.now - 100_000 });
-    expect(e).toEqual({ stage: "transcribing", transcribes: true, remainingMs: 62_000 + 15_000 });
+    expect(e).toEqual({ stage: "transcribing", transcribes: true, remainingMs: 143_000 + 22_500, overdue: false });
   });
 
-  it("a stage running longer than estimated never goes negative", () => {
-    expect(estimateReminders({ ...base, transcript: "running", transcriptStartedAt: base.now - 900_000 })!.remainingMs).toBe(15_000);
-    expect(estimateReminders({ ...base, transcript: "done", prompts: "running", promptsStartedAt: base.now - 60_000 })!.remainingMs).toBe(0);
+  it("a short recording still gets the fixed transcription cost", () => {
+    // 1:32 × 0.09 = 8.3 s, below the 20 s floor → 30 s with the margin.
+    expect(estimateReminders({ ...base, durationMs: 92_000 })!.remainingMs).toBe(30_000 + 22_500);
+  });
+
+  it("a stage running past its estimate is overdue with 0 left, never negative", () => {
+    expect(estimateReminders({ ...base, transcript: "running", transcriptStartedAt: base.now - 900_000 }))
+      .toEqual({ stage: "transcribing", transcribes: true, remainingMs: 0, overdue: true });
+    expect(estimateReminders({ ...base, transcript: "done", prompts: "running", promptsStartedAt: base.now - 60_000 }))
+      .toEqual({ stage: "matching", transcribes: true, remainingMs: 0, overdue: true });
+  });
+
+  it("never goes up while one stage runs (the cloud test bounced between 10 s and 20 s)", () => {
+    const at = (t: number) => estimateReminders({ ...base, durationMs: 92_000, transcript: "running", transcriptStartedAt: 0, now: t })!.remainingMs;
+    const seen = [0, 10_000, 25_000, 29_000, 31_000, 60_000, 120_000].map(at);
+    for (let k = 1; k < seen.length; k++) expect(seen[k]).toBeLessThanOrEqual(seen[k - 1]);
+    expect(seen.at(-1)).toBe(0);
   });
 
   it("matching stage: only the recall call is left", () => {
     expect(estimateReminders({ ...base, transcript: "done", prompts: "running", promptsStartedAt: base.now - 5_000 }))
-      .toEqual({ stage: "matching", transcribes: true, remainingMs: 10_000 });
+      .toEqual({ stage: "matching", transcribes: true, remainingMs: 17_500, overdue: false });
     // Transcript finished, matcher not started yet: the whole call.
-    expect(estimateReminders({ ...base, transcript: "done" })!.remainingMs).toBe(15_000);
+    expect(estimateReminders({ ...base, transcript: "done" })!.remainingMs).toBe(22_500);
   });
 
   it("no recording (comments only) or a skipped/failed transcript: matching only", () => {
-    expect(estimateReminders({ ...base, transcribes: false })).toEqual({ stage: "matching", transcribes: false, remainingMs: 15_000 });
+    expect(estimateReminders({ ...base, transcribes: false })).toEqual({ stage: "matching", transcribes: false, remainingMs: 22_500, overdue: false });
     expect(estimateReminders({ ...base, transcript: "failed" })!.stage).toBe("matching");
   });
 
@@ -45,8 +60,8 @@ describe("formatRemaining", () => {
     expect(formatRemaining(90_000)).toBe("about 2 min");
     expect(formatRemaining(41_000)).toBe("about 50 s");
     expect(formatRemaining(2_000)).toBe("about 10 s");
-    expect(formatRemaining(0)).toBe("almost done…");
-    expect(formatRemaining(-5_000)).toBe("almost done…");
+    expect(formatRemaining(0)).toBe("taking a little longer than expected…");
+    expect(formatRemaining(-5_000)).toBe("taking a little longer than expected…");
   });
 });
 

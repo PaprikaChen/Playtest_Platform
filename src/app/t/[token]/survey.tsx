@@ -27,8 +27,9 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
   const [showHidden, setShowHidden] = useState(false);
   const [othersByModel, setOthersByModel] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
-  // The server's estimate, counted down locally between polls (issue #45).
-  const [estimateAt, setEstimateAt] = useState(0);
+  // When reminders should be ready, counted down locally between polls (issue #45). Only ever moves earlier: a
+  // later poll with a longer estimate must not make the countdown jump back up.
+  const [deadline, setDeadline] = useState<number | null>(null);
   const [clock, setClock] = useState(0);
   const [hasRecording, setHasRecording] = useState(false);
   const [answers, setAnswers] = useState<Record<string, Ans>>(() => (initial ? toAnswerMap(initial.answers) : {}));
@@ -51,7 +52,11 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
         setQuestions(body.questionnaire.questions);
         setTitle(body.questionnaire.title);
         setStatus(body.status);
-        setEstimateAt(Date.now());
+        const est: ReminderEstimate | null = body.status.estimate ?? null;
+        if (est) {
+          const next = Date.now() + est.remainingMs;
+          setDeadline((prev) => (prev == null ? next : Math.min(prev, next)));
+        }
         setHasRecording(body.hasRecording);
         setPrompts(body.prompts);
         setOthers(body.otherMoments ?? []);
@@ -194,7 +199,7 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
           {!(pending && status?.estimate) && <span aria-hidden className="mt-0.5">{pending ? "⏳" : status?.prompts === "failed" ? "⚠️" : "💡"}</span>}
           <p>
             {pending && !status?.estimate && "Finding the moments you commented on… You can start answering (and even submit) now; reminders will appear under each question when ready."}
-            {pending && status?.estimate && <ReminderProgress estimate={status.estimate} elapsedMs={Math.max(0, clock - estimateAt)} />}
+            {pending && status?.estimate && <ReminderProgress estimate={status.estimate} remainingMs={deadline == null || !clock ? status.estimate.remainingMs : deadline - clock} />}
             {status?.prompts === "done" && <>Reminders are based only on what you said or typed. They&apos;re suggestions: insert, edit or dismiss them. &ldquo;Help me put this in words&rdquo; shows an AI rewording of your own comment, which may be imperfect. Nothing is filled in for you.{status.provider?.includes("placeholder") && <span className="opacity-70"> (Alpha: keyword matching stands in for the AI model.)</span>}</>}
             {status?.prompts === "failed" && "Reminders couldn't be generated this time. Your answers still work as normal."}
           </p>
@@ -318,7 +323,7 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
 }
 
 /** Stage + estimated time left while reminders are being prepared (issue #45). */
-function ReminderProgress({ estimate, elapsedMs }: { estimate: ReminderEstimate; elapsedMs: number }) {
+function ReminderProgress({ estimate, remainingMs }: { estimate: ReminderEstimate; remainingMs: number }) {
   const steps = [...(estimate.transcribes ? [["transcribing", "Transcribing what you said"]] : []), ["matching", "Matching your comments to the questions"]];
   const at = steps.findIndex(([k]) => k === estimate.stage);
   return (
@@ -326,7 +331,7 @@ function ReminderProgress({ estimate, elapsedMs }: { estimate: ReminderEstimate;
       <HopAnimation className="h-9 w-20 shrink-0" />
       <span className="min-w-0">
         <span className="block font-medium">
-          Preparing reminders from your playtest: <span className="num" aria-live="off">{formatRemaining(estimate.remainingMs - elapsedMs)}</span>
+          Preparing reminders from your playtest: <span className="num" aria-live="off">{formatRemaining(remainingMs)}</span>
         </span>
         <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
           {steps.map(([k, label], i) => (

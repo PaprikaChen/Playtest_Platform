@@ -35,7 +35,9 @@ export async function assembleRecording(sessionId: string, expectedChunks: numbe
   return { bytes: buf.byteLength, missing };
 }
 
-const inflight = new Set<string>();
+// On globalThis so a dev hot reload doesn't forget a run that is still going (see the restart check in processSession).
+const globalForProcessing = globalThis as unknown as { __playtestInflight?: Set<string> };
+const inflight = (globalForProcessing.__playtestInflight ??= new Set<string>());
 
 /** After processing: keep "submitted" / "abandoned", otherwise the tester can now answer ("ready"). */
 function settledStatus(sessionId: string): SessionRow["status"] {
@@ -83,8 +85,17 @@ export async function processSession(sessionId: string) {
     if (!s) return;
     const q = getQuestionnaire(s.questionnaire_id)!;
 
+    // "running" but not in flight in this process: the server died during transcription. On the first cloud test that
+    // was the memory limit, and resuming on every poll crashed it again and again. Give up on the transcript (typed
+    // comments still get matched) instead of retrying.
+    if (s.transcript_status === "running") {
+      updateSession(sessionId, {
+        transcript_status: "failed",
+        processing_error: "Transcription stopped because the server restarted (possibly out of memory); it was not retried.",
+      });
+    }
     // Resumable: a stage that already finished is not repeated (avoids duplicate transcript rows).
-    if (!["done", "skipped", "failed"].includes(s.transcript_status)) {
+    else if (!["done", "skipped", "failed"].includes(s.transcript_status)) {
       const t0 = Date.now();
       updateSession(sessionId, { transcript_status: "running", transcript_started_at: t0 });
       try {

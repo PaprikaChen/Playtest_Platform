@@ -9,7 +9,7 @@ import { ChunkUploader, pickMime, requestCapture, speechRecognitionSupported, st
 type Stage = "intro" | "playing" | "finishing";
 interface Comment { id: number; text: string; start_ms: number; end_ms: number; source: "typed" | "voice-live"; state: "saving" | "saved" | "failed" }
 
-export function TesterApp(props: { token: string; projectName: string; projectDescription: string; buildLabel: string; gameUrl: string; questionCount: number }) {
+export function TesterApp(props: { token: string; projectName: string; projectDescription: string; buildLabel: string; gameUrl: string; questionCount: number; minWaitMs: number }) {
   const { token } = props;
   const [stage, setStage] = useState<Stage>("intro");
   const [name, setName] = useState("");
@@ -35,6 +35,7 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
   const [draft, setDraft] = useState("");
   // Finish runs in three visible steps (issue #44): notes, recording, questionnaire.
   const [finishStep, setFinishStep] = useState(0);
+  const [holdingForReminders, setHoldingForReminders] = useState(false);
   const [finishError, setFinishError] = useState("");
   const [panelOpen, setPanelOpen] = useState(true);
   const [canCaption, setCanCaption] = useState(false);
@@ -155,6 +156,7 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
   }
 
   async function finish() {
+    const startedAt = Date.now();
     setFinishError("");
     setFinishStep(0);
     setStage("finishing");
@@ -184,6 +186,13 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
       return;
     }
     stopped.current = true;
+    // Hold the waiting screen for at least minWaitMs (about 15 s) in all: transcription and matching get a head start,
+    // so the questionnaire opens with less left to wait for.
+    const hold = props.minWaitMs - (Date.now() - startedAt);
+    if (hold > 0) {
+      setHoldingForReminders(true);
+      await new Promise((r) => setTimeout(r, hold));
+    }
     // The waiting screen stays up while the browser loads the questionnaire page.
     window.location.replace(`/t/${token}/survey/${sessionId}`);
   }
@@ -261,7 +270,8 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
         <WaitingScreen
           title={finishError ? "Something went wrong" : "Wrapping up your playtest"}
           steps={finishSteps.map((label, i) => ({ label, state: i < stepIndex ? "done" : i === stepIndex ? "active" : "todo" }))}
-          detail={stepIndex === 1 && mode !== "comments-only" && upload.pending > 0 ? `Uploading the last ${upload.pending === 1 ? "part" : `${upload.pending} parts`} of the recording…` : undefined}
+          detail={holdingForReminders ? "Getting a head start on the reminders from what you said…"
+            : stepIndex === 1 && mode !== "comments-only" && upload.pending > 0 ? `Uploading the last ${upload.pending === 1 ? "part" : `${upload.pending} parts`} of the recording…` : undefined}
           error={finishError || undefined}
           actions={finishError ? <>
             <button className="btn-primary" onClick={finish}>Retry</button>
