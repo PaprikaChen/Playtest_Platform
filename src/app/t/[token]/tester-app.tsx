@@ -186,7 +186,7 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
       return;
     }
     stopped.current = true;
-    // Hold the waiting screen for at least minWaitMs (about 15 s) in all: transcription and matching get a head start,
+    // Hold the waiting screen for at least minWaitMs (10 s by default) in all: transcription and matching get a head start,
     // so the questionnaire opens with less left to wait for.
     const hold = props.minWaitMs - (Date.now() - startedAt);
     if (hold > 0) {
@@ -317,8 +317,10 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
               )}
             </span>
           </div>
+          {/* Fixed text: it used to switch to "Hearing you" whenever the mic picked up speech, which flickered while the
+              tester talked (cloud test, 2026-12-04). The mic meter above already shows that the voice is heard. */}
           <p className="text-xs text-muted">
-            {mode === "comments-only" ? "No screen or mic capture. Type your thoughts below." : mode === "screen" ? "Screen recorded. Type your thoughts below." : hasMic && level > 0.35 ? "Hearing you. Keep thinking out loud." : "Think out loud: what you notice, expect, or find confusing."}
+            {mode === "comments-only" ? "No screen or mic capture. Type your thoughts below." : mode === "screen" ? "Screen recorded. Type your thoughts below." : "Think out loud: what you notice, expect, or find confusing."}
           </p>
           {quietTooLong && <p className="text-xs rounded-lg bg-accent-soft text-accent-strong p-2">It&apos;s been quiet for a bit. What are you thinking right now?</p>}
           {captionStatus?.s === "unavailable" && <p className="text-xs text-warn">Live captions unavailable ({captionStatus.detail}). Your voice is still recorded.</p>}

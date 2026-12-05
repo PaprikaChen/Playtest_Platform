@@ -111,7 +111,8 @@ export async function processSession(sessionId: string) {
         });
         if (t.segments.length) addUtterances(sessionId, t.segments.map((seg) => ({ source: "voice" as const, ...seg })));
         // Only a real transcription is a speed sample; a skipped one (no recording) took no time.
-        updateSession(sessionId, { transcript_status: t.placeholder ? "skipped" : "done", transcript_ms: t.placeholder ? null : Date.now() - t0 });
+        // Loading the model (after a deploy or restart) is a one-off, not transcription speed: leave it out of the sample.
+        updateSession(sessionId, { transcript_status: t.placeholder ? "skipped" : "done", transcript_ms: t.placeholder ? null : Math.max(0, Date.now() - t0 - (t.setupMs ?? 0)) });
       } catch (e) {
         updateSession(sessionId, { transcript_status: "failed", processing_error: String((e as Error).message ?? e) });
       }
