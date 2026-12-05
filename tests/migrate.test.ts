@@ -27,5 +27,8 @@ describe("migrate", () => {
       CREATE TABLE recall_prompts (id TEXT PRIMARY KEY, summary TEXT NOT NULL DEFAULT '', inserted_as TEXT);`);
     migrate(conn);
     expect((conn.prepare("SELECT other_groups_json FROM sessions WHERE id='old'").get() as { other_groups_json: unknown }).other_groups_json).toBeNull();
+    // Stage timings (#45): old sessions have none, so they are never speed samples.
+    expect({ ...(conn.prepare("SELECT transcript_started_at, transcript_ms, prompts_started_at, prompts_ms FROM sessions WHERE id='old'").get() as object) })
+      .toEqual({ transcript_started_at: null, transcript_ms: null, prompts_started_at: null, prompts_ms: null });
   });
 });

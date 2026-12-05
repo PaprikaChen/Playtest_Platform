@@ -85,7 +85,8 @@ export async function processSession(sessionId: string) {
 
     // Resumable: a stage that already finished is not repeated (avoids duplicate transcript rows).
     if (!["done", "skipped", "failed"].includes(s.transcript_status)) {
-      updateSession(sessionId, { transcript_status: "running" });
+      const t0 = Date.now();
+      updateSession(sessionId, { transcript_status: "running", transcript_started_at: t0 });
       try {
         const file = fs.existsSync(recordingPath(sessionId)) ? recordingPath(sessionId) : null;
         const t = await transcribeRecording(file, s.language);
@@ -98,13 +99,15 @@ export async function processSession(sessionId: string) {
           }
         });
         if (t.segments.length) addUtterances(sessionId, t.segments.map((seg) => ({ source: "voice" as const, ...seg })));
-        updateSession(sessionId, { transcript_status: t.placeholder ? "skipped" : "done" });
+        // Only a real transcription is a speed sample; a skipped one (no recording) took no time.
+        updateSession(sessionId, { transcript_status: t.placeholder ? "skipped" : "done", transcript_ms: t.placeholder ? null : Date.now() - t0 });
       } catch (e) {
         updateSession(sessionId, { transcript_status: "failed", processing_error: String((e as Error).message ?? e) });
       }
     }
 
-    updateSession(sessionId, { prompts_status: "running" });
+    const p0 = Date.now();
+    updateSession(sessionId, { prompts_status: "running", prompts_started_at: p0 });
     try {
       const utterances = listUtterances(sessionId);
       const result = await generateRecall(q.questions, utterances, s.language);
@@ -122,6 +125,7 @@ export async function processSession(sessionId: string) {
       });
       updateSession(sessionId, {
         prompts_status: "done",
+        prompts_ms: Date.now() - p0,
         other_groups_json: result.others ? JSON.stringify(result.others) : null,
         ai_provider: result.placeholder ? `${result.provider} (placeholder)` : `${result.provider}:${result.model}`,
         prompts_ready_at: Date.now(),
