@@ -19,7 +19,7 @@ function usedLabel(p: RecallPrompt) {
 
 type Q = Question & { answer: { text: string; rating: number | null } | null; prompts: (RecallPrompt & { used: boolean; quote: string; moment_ms: number })[] };
 
-export function ReviewPlayer({ sessionId, projectId, hasRecording, audioOnly, durationMs, utterances, pins = [], questions }: { sessionId: string; projectId: string; hasRecording: boolean; audioOnly: boolean; durationMs: number; utterances: Utterance[]; pins?: ReviewPin[]; questions: Q[] }) {
+export function ReviewPlayer({ sessionId, projectId, hasRecording, audioOnly, durationMs, startAtMs = 0, utterances, pins = [], questions }: { sessionId: string; projectId: string; hasRecording: boolean; audioOnly: boolean; durationMs: number; startAtMs?: number; utterances: Utterance[]; pins?: ReviewPin[]; questions: Q[] }) {
   const router = useRouter();
   const video = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(0);
@@ -69,7 +69,9 @@ export function ReviewPlayer({ sessionId, projectId, hasRecording, audioOnly, du
           {hasRecording ? (
             <div className="relative">
               <video ref={video} src={`/api/sessions/${sessionId}/recording`} controls preload="metadata" className={`block w-full bg-stage ${audioOnly ? "h-14" : "aspect-video"}`}
-                onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime * 1000)} onSeeked={(e) => setCurrent(e.currentTarget.currentTime * 1000)} />
+                onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime * 1000)} onSeeked={(e) => setCurrent(e.currentTarget.currentTime * 1000)}
+                // Cued, not played: the developer presses play when ready.
+                onLoadedMetadata={(e) => { if (startAtMs) e.currentTarget.currentTime = startAtMs / 1000; }} />
               {/* Pins sit over the picture but never take clicks, so the native controls keep working. */}
               {showPins && visiblePins(pins, current).map((p) => {
                 const at = framePctToBoxPct(p.x_pct, p.y_pct, dims.bw, dims.bh, dims.w, dims.h);

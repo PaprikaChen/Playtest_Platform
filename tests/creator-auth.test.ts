@@ -20,7 +20,7 @@ describe("creator password gate", () => {
   });
 
   it("keeps creator pages and APIs behind the password, new routes included", () => {
-    for (const p of ["/", "/projects/p1", "/sessions/ses_1", "/api/projects", "/api/projects/p1/builds", "/api/invites/i1", "/api/sessions/ses_1/export", "/api/something-new"]) {
+    for (const p of ["/", "/projects/p1", "/sessions/ses_1", "/api/projects", "/api/projects/p1/builds", "/api/projects/p1/insights", "/api/projects/p1/insights/decision", "/api/invites/i1", "/api/sessions/ses_1/export", "/api/something-new"]) {
       expect(pub(p), p).toBe(false);
     }
     expect(pub("/api/sessions/ses_1", "DELETE")).toBe(false);

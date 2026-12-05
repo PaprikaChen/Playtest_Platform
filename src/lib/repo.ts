@@ -1,10 +1,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { groupFeedback } from "./ai/insights";
 import { all, get, run, tx } from "./db";
 import { buildDir, safeJoin, sessionDir } from "./paths";
-import type { FramePin, Question, RecallPrompt, SessionRow, Utterance } from "./types";
-import { RETENTION_MS } from "./types";
+import type { FramePin, InsightDecision, InsightQuote, InsightsView, InsightTopic, Question, RecallPrompt, SessionRow, Utterance } from "./types";
+import { REPLAY_AFTER_MS, REPLAY_BEFORE_MS, RETENTION_MS } from "./types";
 import { DEFAULT_RECALL_MS, DEFAULT_TRANSCRIBE_RATIO, MAX_TRANSCRIBE_RATIO, median } from "./estimate";
 import { readEntryCapped, validateBuildZip, ZIP_LIMITS, ZipLimitError } from "./zip";
 
@@ -360,6 +361,167 @@ export function deleteSession(id: string) {
 export function purgeExpired() {
   const cutoff = now() - RETENTION_MS;
   for (const s of all<{ id: string }>("SELECT id FROM sessions WHERE created_at < ?", cutoff)) deleteSession(s.id);
+}
+
+// ---------- insights: topics across every session of a build (issue #27) ----------
+type InsightRunRow = { id: string; build_id: string; provider: string; model: string | null; topics_json: string; input_ids_json: string; error: string | null; created_at: number };
+type DecisionRow = { id: string; build_id: string; label: string; utterance_ids_json: string; text: string; created_at: number; updated_at: number };
+type StoredTopic = { label: string; utterance_ids: string[] };
+
+function requireProjectBuild(projectId: string, buildId: string): Build {
+  const b = getBuild(buildId);
+  if (!b || b.project_id !== projectId) throw new HttpError(404, "Build not found.");
+  return b;
+}
+
+/** Every comment of every session on this build, in play order. Quotes come from here only (invariant 1). */
+function buildQuotes(buildId: string): (InsightQuote & { language: string | null })[] {
+  return all<Omit<InsightQuote, "replay_start_ms" | "replay_end_ms" | "has_recording" | "audio_only"> & { language: string | null; recording_bytes: number | null; capture_mode: string }>(
+    `SELECT u.id utterance_id, u.session_id, s.tester_name, s.status session_status, s.language, s.recording_bytes, s.capture_mode,
+            u.source, u.text, u.start_ms, u.end_ms
+       FROM utterances u JOIN sessions s ON s.id=u.session_id
+      WHERE s.build_id=? AND TRIM(u.text)<>''
+      ORDER BY s.created_at, s.rowid, u.start_ms, u.id`, buildId,
+  ).map(({ recording_bytes, capture_mode, ...q }) => ({
+    ...q, has_recording: Boolean(recording_bytes), audio_only: capture_mode === "mic",
+    replay_start_ms: Math.max(0, q.start_ms - REPLAY_BEFORE_MS), replay_end_ms: q.end_ms + REPLAY_AFTER_MS,
+  }));
+}
+
+/** Alternate testers (A1 B1 C1 A2…) so a topic's first quotes, and its shuffling deck, show different people. */
+function interleave(quotes: InsightQuote[]): InsightQuote[] {
+  const bySession = new Map<string, InsightQuote[]>();
+  for (const q of quotes) bySession.set(q.session_id, [...(bySession.get(q.session_id) ?? []), q]);
+  const lanes = [...bySession.values()];
+  const out: InsightQuote[] = [];
+  for (let i = 0; out.length < quotes.length; i++) for (const l of lanes) if (l[i]) out.push(l[i]);
+  return out;
+}
+
+/**
+ * Attach each decision (oldest first) to the free topic sharing most comments with it, else the free topic with
+ * the same label. Used by both read and save, so a save always updates the decision the page showed.
+ */
+function matchDecisions(decisions: DecisionRow[], topics: StoredTopic[]) {
+  const byTopic = new Map<number, DecisionRow>();
+  const earlier: DecisionRow[] = [];
+  for (const d of decisions) {
+    const ids = new Set(JSON.parse(d.utterance_ids_json) as string[]);
+    let best = -1;
+    let bestOverlap = 0;
+    topics.forEach((t, i) => {
+      if (byTopic.has(i)) return;
+      const overlap = t.utterance_ids.filter((id) => ids.has(id)).length;
+      if (overlap > bestOverlap) { best = i; bestOverlap = overlap; }
+    });
+    if (best < 0) best = topics.findIndex((t, i) => !byTopic.has(i) && t.label.toLowerCase() === d.label.toLowerCase());
+    if (best < 0) earlier.push(d);
+    else byTopic.set(best, d);
+  }
+  return { byTopic, earlier };
+}
+const listDecisions = (buildId: string) => all<DecisionRow>("SELECT * FROM insight_decisions WHERE build_id=? ORDER BY created_at, id", buildId);
+const toDecision = (d: DecisionRow): InsightDecision => ({ id: d.id, label: d.label, text: d.text, updated_at: d.updated_at });
+
+export function getInsights(projectId: string, buildId: string): InsightsView {
+  requireProjectBuild(projectId, buildId);
+  const quotes = buildQuotes(buildId).map(({ language: _language, ...q }) => q); // eslint-disable-line @typescript-eslint/no-unused-vars
+  const byId = new Map(quotes.map((q) => [q.utterance_id, q]));
+  const r = get<InsightRunRow>("SELECT * FROM insight_runs WHERE build_id=?", buildId);
+  const stored: StoredTopic[] = r ? JSON.parse(r.topics_json) : [];
+  const grouped = new Set<string>(r ? JSON.parse(r.input_ids_json) : []);
+  const { byTopic, earlier } = matchDecisions(listDecisions(buildId), stored);
+
+  const topics: InsightTopic[] = stored
+    .map((t, index) => {
+      // Sessions deleted since (7-day retention, or on request) simply drop out of the topic.
+      const qs = t.utterance_ids.map((id) => byId.get(id)).filter((q): q is InsightQuote => Boolean(q));
+      const d = byTopic.get(index);
+      return { index, label: t.label, testers: new Set(qs.map((q) => q.session_id)).size, quotes: interleave(qs), decision: d ? toDecision(d) : null };
+    })
+    .filter((t) => t.quotes.length || t.decision)
+    .sort((a, b) => b.testers - a.testers || b.quotes.length - a.quotes.length || a.index - b.index);
+  const inTopic = new Set(topics.flatMap((t) => t.quotes.map((q) => q.utterance_id)));
+  const fresh = quotes.filter((q) => !grouped.has(q.utterance_id));
+  const groupedSessions = new Set(quotes.filter((q) => grouped.has(q.utterance_id)).map((q) => q.session_id));
+  return {
+    buildId,
+    run: r ? { id: r.id, provider: r.provider, model: r.model, error: r.error, created_at: r.created_at } : null,
+    testers: new Set(quotes.map((q) => q.session_id)).size,
+    comments: quotes.length,
+    newComments: r ? fresh.length : 0,
+    newTesters: r ? new Set(fresh.filter((q) => !groupedSessions.has(q.session_id)).map((q) => q.session_id)).size : 0,
+    topics,
+    ungrouped: quotes.filter((q) => !inTopic.has(q.utterance_id)),
+    earlierDecisions: earlier.map(toDecision),
+  };
+}
+
+const insightLocks = (globalThis as unknown as { __insightLocks?: Map<string, Promise<void>> }).__insightLocks ??= new Map();
+
+/**
+ * Regroup a build's comments: ONE model call (or the keyword fallback), replacing the previous grouping.
+ * Concurrent calls for the same build share one run (double click, two tabs). Decisions follow their topic.
+ */
+export async function regroupInsights(projectId: string, buildId: string): Promise<InsightsView> {
+  requireProjectBuild(projectId, buildId);
+  let job = insightLocks.get(buildId);
+  if (!job) {
+    job = (async () => {
+      const quotes = buildQuotes(buildId);
+      if (!quotes.length) { run("DELETE FROM insight_runs WHERE build_id=?", buildId); return; }
+      // Labels follow the language most testers declared (issue #40); unknown -> the comments' language.
+      const langs = new Map<string, number>();
+      for (const sid of new Set(quotes.map((q) => q.session_id))) {
+        const l = quotes.find((q) => q.session_id === sid)?.language;
+        if (l) langs.set(l, (langs.get(l) ?? 0) + 1);
+      }
+      const language = [...langs].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+      const g = await groupFeedback(quotes.map((q) => ({ id: q.utterance_id, session_id: q.session_id, text: q.text })), language);
+      tx(() => {
+        const decisions = listDecisions(buildId);
+        run(
+          `INSERT INTO insight_runs (id,build_id,provider,model,topics_json,input_ids_json,error,created_at) VALUES (?,?,?,?,?,?,?,?)
+           ON CONFLICT(build_id) DO UPDATE SET id=excluded.id, provider=excluded.provider, model=excluded.model,
+             topics_json=excluded.topics_json, input_ids_json=excluded.input_ids_json, error=excluded.error, created_at=excluded.created_at`,
+          newId("ins"), buildId, g.provider, g.model, JSON.stringify(g.topics), JSON.stringify(quotes.map((q) => q.utterance_id)), g.error, now(),
+        );
+        // Re-anchor each decision on its new topic so it keeps following it through later regroups.
+        for (const [i, d] of matchDecisions(decisions, g.topics).byTopic) {
+          run("UPDATE insight_decisions SET label=?, utterance_ids_json=? WHERE id=?", g.topics[i].label, JSON.stringify(g.topics[i].utterance_ids), d.id);
+        }
+      });
+    })().finally(() => insightLocks.delete(buildId));
+    insightLocks.set(buildId, job);
+  }
+  await job;
+  return getInsights(projectId, buildId);
+}
+
+export const MAX_DECISION = 2000;
+/** Save the developer's "what we'll change" for one topic of the current grouping. Empty text removes it. */
+export function saveInsightDecision(projectId: string, buildId: string, runId: string, topicIndex: number, text: string): InsightDecision | null {
+  requireProjectBuild(projectId, buildId);
+  const r = get<InsightRunRow>("SELECT * FROM insight_runs WHERE build_id=?", buildId);
+  if (!r || r.id !== runId) throw new HttpError(409, "The feedback was regrouped since this page loaded. Reload to see the new topics.");
+  const topics: StoredTopic[] = JSON.parse(r.topics_json);
+  const t = Number.isInteger(topicIndex) ? topics[topicIndex] : undefined;
+  if (!t) throw new HttpError(400, "Unknown topic.");
+  const clean = String(text ?? "").trim().slice(0, MAX_DECISION);
+  const existing = matchDecisions(listDecisions(buildId), topics).byTopic.get(topicIndex);
+  if (!clean) {
+    if (existing) run("DELETE FROM insight_decisions WHERE id=?", existing.id);
+    return null;
+  }
+  const t0 = now();
+  if (existing) {
+    run("UPDATE insight_decisions SET text=?, label=?, utterance_ids_json=?, updated_at=? WHERE id=?", clean, t.label, JSON.stringify(t.utterance_ids), t0, existing.id);
+    return { id: existing.id, label: t.label, text: clean, updated_at: t0 };
+  }
+  const id = newId("dec");
+  run("INSERT INTO insight_decisions (id,build_id,label,utterance_ids_json,text,created_at,updated_at) VALUES (?,?,?,?,?,?,?)",
+    id, buildId, t.label, JSON.stringify(t.utterance_ids), clean, t0, t0);
+  return { id, label: t.label, text: clean, updated_at: t0 };
 }
 
 export class HttpError extends Error {
