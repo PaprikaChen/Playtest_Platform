@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { all, get, run, tx } from "./db";
 import { buildDir, safeJoin, sessionDir } from "./paths";
-import type { Question, RecallPrompt, SessionRow, Utterance } from "./types";
+import type { FramePin, Question, RecallPrompt, SessionRow, Utterance } from "./types";
 import { RETENTION_MS } from "./types";
 import { DEFAULT_RECALL_MS, DEFAULT_TRANSCRIBE_RATIO, MAX_TRANSCRIBE_RATIO, median } from "./estimate";
 import { readEntryCapped, validateBuildZip, ZIP_LIMITS, ZipLimitError } from "./zip";
@@ -286,6 +286,52 @@ export function measuredSpeeds(): { transcribeRatio: number; recallMs: number; s
     samples: { transcribe: t.length, recall: r.length },
   };
 }
+
+// ---------- frame pins ("point at the frame", #57) ----------
+function requirePinsEditable(sessionId: string) {
+  const s = getSession(sessionId);
+  if (!s) throw new HttpError(404, "Session not found.");
+  if (s.status === "recording") throw new HttpError(409, "Finish the play session first.");
+  if (s.submitted_at) throw new HttpError(409, "Questionnaire already submitted.");
+}
+const finite = (v: unknown) => {
+  if (typeof v !== "number" || !Number.isFinite(v)) throw new HttpError(400, "Invalid pin position or time.");
+  return v;
+};
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/**
+ * Place or move the tester's one pin on a recall card. The question and utterance come from the stored card, never
+ * from the client; x/y are clamped to the picture and the time to the card's replay window.
+ */
+export function setPin(sessionId: string, promptId: string, v: { atMs: unknown; x: unknown; y: unknown }): FramePin {
+  requirePinsEditable(sessionId);
+  const atMs = finite(v.atMs), x = finite(v.x), y = finite(v.y);
+  const card = get<RecallPrompt>("SELECT * FROM recall_prompts WHERE id=? AND session_id=?", promptId, sessionId);
+  if (!card) throw new HttpError(404, "Reminder card not found.");
+  const t = now();
+  const round2 = (n: number) => Math.round(n * 100) / 100;
+  run(
+    `INSERT INTO frame_pins (id,session_id,prompt_id,question_id,utterance_id,at_ms,x_pct,y_pct,created_at,updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(prompt_id) DO UPDATE SET at_ms=excluded.at_ms, x_pct=excluded.x_pct, y_pct=excluded.y_pct, updated_at=excluded.updated_at`,
+    newId("pin"), sessionId, card.id, card.question_id, card.utterance_id,
+    Math.round(clamp(atMs, card.replay_start_ms, card.replay_end_ms)), round2(clamp(x, 0, 100)), round2(clamp(y, 0, 100)), t, t,
+  );
+  return get<FramePin>("SELECT * FROM frame_pins WHERE prompt_id=?", card.id)!;
+}
+export function removePin(sessionId: string, promptId: string) {
+  if (!getSession(sessionId)) return;
+  requirePinsEditable(sessionId);
+  run("DELETE FROM frame_pins WHERE session_id=? AND prompt_id=?", sessionId, promptId);
+}
+export const listPins = (sessionId: string) =>
+  all<FramePin>("SELECT * FROM frame_pins WHERE session_id=? ORDER BY at_ms, id", sessionId);
+/** For the developer: each pin with the tester's own words, always from `utterances` (invariant 1). */
+export const listPinsForReview = (sessionId: string) =>
+  all<FramePin & { quote: string; source: string }>(
+    `SELECT f.*, u.text quote, u.source source FROM frame_pins f JOIN utterances u ON u.id=f.utterance_id
+     WHERE f.session_id=? ORDER BY f.at_ms, f.id`, sessionId);
 
 export interface Answer { id: string; session_id: string; question_id: string; text: string; rating: number | null; prompt_ids_json: string; updated_at: number }
 export const listAnswers = (sessionId: string) => all<Answer>("SELECT * FROM answers WHERE session_id=?", sessionId);

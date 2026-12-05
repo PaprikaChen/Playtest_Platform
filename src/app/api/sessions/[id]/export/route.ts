@@ -2,7 +2,7 @@ import fs from "node:fs";
 import JSZip from "jszip";
 import { route } from "@/lib/http";
 import { recordingPath } from "@/lib/paths";
-import { getQuestionnaire, getSession, HttpError, listAnswers, listPrompts, listUtterances } from "@/lib/repo";
+import { getQuestionnaire, getSession, HttpError, listAnswers, listPins, listPrompts, listUtterances } from "@/lib/repo";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -16,6 +16,7 @@ export const GET = route(async (_req: Request, { params }: Ctx) => {
   zip.file("questionnaire.json", JSON.stringify(getQuestionnaire(s.questionnaire_id), null, 2));
   zip.file("answers.json", JSON.stringify(listAnswers(id), null, 2));
   zip.file("recall_prompts.json", JSON.stringify(listPrompts(id), null, 2));
+  zip.file("frame_pins.json", JSON.stringify(listPins(id), null, 2));
   zip.file("session.json", JSON.stringify(s, null, 2));
   const buf = await zip.generateAsync({ type: "uint8array" });
   return new Response(buf as unknown as BodyInit, {
