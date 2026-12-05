@@ -7,10 +7,14 @@ import { buildParticles, clampOrb, curl, type OrbPos, seeded, snapOrb } from "@/
  * on release it springs to the nearest side. While it moves, particles trail behind and drift back home.
  * Clicking (or Enter/Space) opens `children` in a small panel. With reduced motion it is drawn once, standing still.
  */
+// Issue #65: a little bigger on desktop so the mascot has presence (was 76); phones keep 60 so it never crowds the page.
+const DESKTOP_SIZE = 88;
+const PHONE_SIZE = 60;
+
 export function ParticleOrb({ label, title, badge, minBottom = 24, storageKey, children }: {
   label: string; title: string; badge?: number; minBottom?: number; storageKey: string; children: React.ReactNode;
 }) {
-  const [size, setSize] = useState(76);
+  const [size, setSize] = useState(DESKTOP_SIZE);
   const [pos, setPos] = useState<OrbPos>({ right: 24, bottom: minBottom });
   const [open, setOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -32,7 +36,7 @@ export function ParticleOrb({ label, title, badge, minBottom = 24, storageKey, c
     // keep it on the side it was on instead.
     let lastW = window.innerWidth;
     const fit = () => {
-      const s = window.innerWidth < 640 ? 60 : 76;
+      const s = window.innerWidth < 640 ? PHONE_SIZE : DESKTOP_SIZE;
       setSize(s);
       setPos((p) => {
         const wasLeft = lastW - p.right - s / 2 < lastW / 2;
