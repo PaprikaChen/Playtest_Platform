@@ -7,7 +7,7 @@ model: claude-opus-5-5
 type: docs
 commits: [51c4de5, 35ececc, 5e4d6f3]
 outcome: accepted-with-fixes
-human_corrections: 12
+human_corrections: 14
 caught_by: [browser-test, human]
 ---
 ## Requirement
@@ -30,6 +30,8 @@ act out each page's content, bigger islands, bubbles with specific vignettes; th
   Switch-like console charm; shown only on pages 1, 5, 7, 8, 12, 13. Page 12 gains "More features" and "A better UI".
 - Phone viewing and a UI proposal (5e4d6f3): tap left/right to navigate, a portrait hint, a single-file
   `deck-single.html`; `ui-proposal.html` plans three tiers for bringing the deck's look and Murmur into the app.
+- Talk script and layout fixes: `talk-script.md` gives spoken lines per page around one tester's moment; page 5's
+  Murmur floats bottom-left with a wand casting sparkles so the developer stays visible; page 3's lines sit mid-left.
 - Figures on the accomplishments page counted from the repo: 127 unit + 22 E2E tests, 19 merged PRs.
 
 ## Validation
@@ -41,4 +43,4 @@ act out each page's content, bigger islands, bubbles with specific vignettes; th
 Seven direction changes on the deck, then five on the mascot (sticker style instead of a generic model, rounded
 horns, droopy eyes, D-shaped ears twice, a bigger charm). Deck changes: font, a clearer problem page, scenes that show the content instead of decoration, bubbles that
 keep the background, a recall bubble with context instead of a bare timestamp, legible secondary text, and stronger
-storytelling on results. Lesson: a picture needs the audience's context, so draw the situation, not the data label.
+storytelling on results. Later: Murmur covered the developer on page 5, and page 3's text sat too high. Lesson: a picture needs the audience's context, so draw the situation, not the data label.
