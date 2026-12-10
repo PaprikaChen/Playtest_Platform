@@ -1,0 +1,39 @@
+---
+id: 039
+date: 2026-12-10
+issue: null
+agent: claude-code
+model: claude-opus-5-5
+type: docs
+commits: [c948d40]
+outcome: accepted-with-fixes
+human_corrections: 7
+caught_by: [browser-test, human]
+---
+## Requirement
+A 5–8 minute demo-day presentation that covers the course rubric (context, working demo, AI use, reflection), built
+as a striking animated deck rather than slides.
+
+## Prompt (translated from Chinese, faithful summary)
+Check the deck against the presentation requirements; build an animated version in a healing low-poly style; a heavier
+font; a page on why answers after the level fail, with puzzled little people; then a design draft per page, scenes that
+act out each page's content, bigger islands, bubbles with specific vignettes; then fix legibility, add more
+"time-consuming but useless" artefacts, an accomplishments page, bigger next-step islands.
+
+## What the AI did
+- `docs/demo-day/deck.html` + `world2.js`: a file:// three.js archipelago, one island per stop, camera flies along a
+  timeline ribbon; word-by-word reveals, speaker notes, presenter window, booth loop, D opens the live app.
+- Per-page scenes: a climber on the peak, testers with thought bubbles, a developer buried in tapes that tidy into a
+  timeline, testers' homes linked to one lantern, a living room, a quest board, a robot and an inspector, padlocks.
+- `storyboard-v3.html`: one wireframe and rationale per page. Nunito bundled under `vendor/fonts` (OFL).
+- Figures on the accomplishments page counted from the repo: 127 unit + 22 E2E tests, 19 merged PRs.
+
+## Validation
+- Playwright (real Chrome, `--use-gl=angle`): full 13-stop key-through, ~60 fps, `errors []`; per-stop screenshots
+  reviewed; storyboard page has no horizontal scroll at 375 and 1440 px.
+- Not verified: the projector at the venue; the live-site URL for the D key (not in the repo).
+
+## Human correction / what we learned
+Seven direction changes: font, a clearer problem page, scenes that show the content instead of decoration, bubbles that
+keep the background, a recall bubble with context instead of a bare timestamp, legible secondary text, and stronger
+storytelling on results. Lesson: a picture needs the audience's context, so draw the situation, not the data label.
