@@ -14,6 +14,7 @@ describe("creator password gate", () => {
     expect(pub("/api/sessions", "POST")).toBe(true);
     for (const p of ["answers", "comments", "complete", "recall-prompts", "recording-chunks"]) expect(pub(`/api/sessions/ses_1/${p}`, "POST")).toBe(true);
     expect(pub("/api/sessions/ses_1/voice-answer", "POST")).toBe(true);
+    for (const m of ["GET", "PUT", "DELETE"]) expect(pub("/api/sessions/ses_1/pins", m), `pins ${m}`).toBe(true); // frame pins (#72)
     expect(pub("/api/sessions/ses_1/recording?t=tok")).toBe(true);
     expect(pub("/api/sessions/ses_1/thumbnail?ms=0&t=tok")).toBe(true);
     expect(pub("/login")).toBe(true);
