@@ -29,6 +29,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1{margin:0;font-weight:800;font-size:calc(150*var(--u));letter-spacing:-.02em;line-height:1}
 h1.m{font-size:calc(96*var(--u))}
 .sub{margin-top:.45em;font-weight:700;font-size:calc(44*var(--u));letter-spacing:-.015em;line-height:1.1}
+.lk{pointer-events:auto;color:inherit;text-decoration:underline;text-decoration-color:rgba(74,40,50,.35);text-underline-offset:.18em}
 .line{margin-top:.8em;font-weight:650;font-size:calc(26*var(--u));line-height:1.45;color:#4a2832}
 .cta{position:absolute;right:5vw;bottom:6vh;font-weight:700;font-size:calc(26*var(--u));text-align:right}
 .cta small{display:block;font-size:calc(18*var(--u));color:var(--soft);margin-top:4px}
@@ -43,6 +44,18 @@ h1.m{font-size:calc(96*var(--u))}
 .steps{margin-top:1.4em;display:flex;gap:1.8em;font-weight:700;font-size:calc(22*var(--u))}
 .steps span{white-space:nowrap}
 .steps span b{display:block;font-weight:800;font-size:calc(54*var(--u));line-height:1;color:var(--blue)}
+.label.rv.gone{opacity:0;transition:opacity .4s}
+.phone{position:absolute;left:calc(6vw + 590*var(--u));bottom:7vh;width:calc(150*var(--u));padding:calc(9*var(--u));border-radius:calc(22*var(--u));background:#2b2430;box-shadow:0 22px 50px rgba(80,40,50,.25)}
+.phone div{background:#fffaf6;border-radius:calc(14*var(--u));padding:calc(12*var(--u)) calc(10*var(--u));font-size:calc(13*var(--u));font-weight:600;color:#5b4a4f;line-height:1.3}
+.phone b{display:block;font-size:calc(15*var(--u));color:var(--ink);font-weight:800;margin-bottom:.3em}
+.phone span{display:block;margin-top:.7em;background:var(--blue);color:#fff;text-align:center;border-radius:8px;padding:.45em 0;font-weight:800}
+.phone small{display:block;margin-top:.5em;text-align:center;font-weight:700;color:var(--blue)}
+.label .n{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:.4em;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;font-size:.9em;vertical-align:.05em}
+.tools{margin-top:1.2em;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em 1.6em;max-width:calc(640*var(--u));font-weight:600;font-size:calc(18*var(--u));color:var(--soft)}
+.tools b{display:block;color:var(--ink);font-weight:800;font-size:calc(22*var(--u))}
+.pt{position:absolute;right:4vw;top:16vh;width:calc(430*var(--u));display:grid;gap:.8em}
+.pt div{background:rgba(255,250,246,.95);border-radius:12px;padding:.7em .9em;box-shadow:0 12px 30px rgba(80,40,50,.14);font-weight:600;font-size:calc(17*var(--u));color:#5b4a4f;line-height:1.35}
+.pt h3{margin:0 0 .2em;font-size:calc(21*var(--u));font-weight:800;color:var(--ink)}
 .figs{position:absolute;left:6vw;bottom:7vh;display:flex;gap:3.2vw}
 .figs div{font-weight:700;font-size:calc(19*var(--u));color:var(--soft);max-width:11em}
 .figs b{display:block;font-weight:800;font-size:calc(88*var(--u));line-height:1;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -78,6 +91,7 @@ h1.l{font-size:calc(62*var(--u));line-height:1.08;letter-spacing:-.015em}
 .rai{margin-top:.8em;border:2px dashed var(--blue);border-radius:10px;padding:.5em .8em;color:#24539b;font-weight:700}
 .rai em{display:block;font-style:normal;font-size:.75em;color:var(--blue)}
 .probs{margin-top:1.1em;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2em 1.8em}
+.probs.low{margin-top:calc(150*var(--u));row-gap:2.2em}
 .probs h3{margin:0;font-weight:800;font-size:calc(27*var(--u));line-height:1.15}
 .probs .ans{margin-top:.5em;background:rgba(255,250,246,.95);border-radius:10px;padding:.5em .8em;font-weight:600;font-size:calc(19*var(--u));color:#5b4a4f;box-shadow:0 10px 26px rgba(80,40,50,.14);position:relative}
 .probs .ans:after{content:"";display:inline-block;width:2px;height:1em;background:var(--blue);vertical-align:-.15em;margin-left:3px;animation:blink 1s steps(1) infinite}
@@ -180,7 +194,7 @@ h1.l{font-size:calc(62*var(--u));line-height:1.08;letter-spacing:-.015em}
 <div id="notes"></div>
 <div id="help"><div>
 <kbd>Space</kbd>next (or <kbd>→</kbd>, click)<br><kbd>←</kbd>back<br><kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd> <kbd>-</kbd> <kbd>E</kbd>jump to stop 1–9, 10, 11, last<br>
-<kbd>B</kbd>booth loop on or off<br><kbd>N</kbd>speaker notes on this screen<br><kbd>P</kbd>notes in a separate window (for the laptop screen)<br><kbd>D</kbd>open the live app (?app=… sets the address)<br><kbd>F</kbd>full screen<br><kbd>H</kbd>this help
+<kbd>B</kbd>booth loop on or off<br><kbd>N</kbd>speaker notes on this screen<br><kbd>P</kbd>notes in a separate window (for the laptop screen)<br><kbd>D</kbd>open the Garden Puzzle tester invite (?app=… sets the address)<br><kbd>F</kbd>full screen<br><kbd>H</kbd>this help
 </div></div>
 <script>(function(){/**
  * @license
@@ -786,6 +800,93 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     { const dm = mat(0xfff6ee, { emissive: 0xffd27a, emissiveIntensity: .5 });
       for (let i = 0; i < nextPos.length - 1; i++) { const a = new T.Vector3(...nextPos[i]), b = new T.Vector3(...nextPos[i + 1]); for (let k = 1; k < 12; k++) { const d = new T.Mesh(new T.SphereGeometry(.28, 6, 4), dm); d.position.lerpVectors(a, b, k / 12); d.position.y += .4 + Math.sin(Math.PI * k / 12) * 3; scene.add(d); } } }
 
+    /* TODAY: a small satellite next to the block island. How teams playtest today: watch, record, survey. */
+    I.today = V(22, -2, -96);
+    const todaySpots = [], todayAnim = {};
+    { const c = I.today, ig = put(island(3.4, 3.2, 401, { debris: 2 }), c.x, c.y, c.z); flowers(ig, 2.8, 9, 402); rocks(ig, 2.6, 3, 403);
+      const g = new T.Group(); put(g, c.x, c.y, c.z);
+      const cd = [.64, .77], fc = face(cd[0], cd[1]), rx = [cd[1], -cd[0]];   // toward the camera; along the row (left → right on screen)
+      const spot = (t, d = 0) => [rx[0] * t + cd[0] * d, rx[1] * t + cd[1] * d];
+      // 1 watch over a shoulder: a player at a laptop, a watcher with a clipboard behind them
+      { const [x, z] = spot(-2.15, -.2), w = new T.Group(); w.position.set(x, .35, z); w.rotation.y = fc + 1.0; g.add(w);
+        const dk = desk(1); dk.position.set(0, 0, -.55); w.add(dk); const lp = laptop(TEX.game()); lp.position.set(0, .78, -.05); lp.rotation.y = Math.PI; dk.add(lp);
+        const st = stool(); st.position.set(0, 0, .15); w.add(st);
+        const pl = person(0x9fd3ff, 61, { seated: true, arms: 'forward' }); pl.position.set(0, .02, .15); pl.rotation.y = Math.PI; w.add(pl);
+        const wt = person(0xf6a6b8, 62, { clipboard: true }); wt.position.set(.8, 0, .65); wt.rotation.y = Math.PI * .8; w.add(wt);
+        todayAnim.player = pl; todayAnim.watcher = wt; todaySpots.push(w); }
+      // 2 record the session: a camera on a tripod pointed at a laptop on an empty desk
+      { const [x, z] = spot(0, -.1), w = new T.Group(); w.position.set(x, .35, z); w.rotation.y = fc; g.add(w);
+        const dk = desk(.9); dk.position.set(.55, 0, -.2); dk.rotation.y = -Math.PI / 2; w.add(dk); const lp = laptop(TEX.game()); lp.position.set(0, .78, 0); lp.rotation.y = 0; dk.add(lp);
+        const tri = new T.Group(); tri.position.set(-.75, 0, -.2); tri.rotation.y = Math.PI / 2; w.add(tri);
+        for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3, leg = mesh(new T.CylinderGeometry(.025, .03, 1.15, 5), C.ink); leg.position.set(Math.sin(a) * .2, .55, Math.cos(a) * .2); leg.rotation.set(Math.cos(a) * .32, 0, -Math.sin(a) * .32); tri.add(leg); }
+        const body = mesh(new T.BoxGeometry(.32, .26, .44), 0x2b2430); body.position.y = 1.22; tri.add(body);
+        const lens = mesh(new T.CylinderGeometry(.1, .12, .2, 10), 0x5a5f7a); lens.rotation.x = Math.PI / 2; lens.position.set(0, 1.22, .3); tri.add(lens);
+        const rec = new T.Mesh(new T.SphereGeometry(.045, 8, 6), mat(0xe8505b, { emissive: 0xe8505b, emissiveIntensity: 1.4 })); rec.position.set(.1, 1.39, .12); tri.add(rec);
+        todayAnim.rec = rec; todaySpots.push(w); }
+      // 3 a survey afterwards: the form on a stool, a gamepad dropped on the grass
+      { const [x, z] = spot(2.15, -.2), w = new T.Group(); w.position.set(x, .35, z); w.rotation.y = fc; g.add(w);
+        const st = stool(); st.scale.setScalar(1.25); w.add(st);
+        const form = canvasTex(160, 200, (x, ww, h) => { x.fillStyle = '#fffaf6'; x.fillRect(0, 0, ww, h); x.fillStyle = '#3575d4'; x.fillRect(0, 0, ww, 18); x.fillStyle = '#3a1f2b'; x.font = '800 15px Nunito, sans-serif'; x.fillText('Survey', 12, 42);
+          x.fillStyle = '#c9b6bd'; [[60, 120], [74, 96]].forEach(([y, l]) => x.fillRect(12, y, l, 6)); x.strokeStyle = '#c9b6bd'; x.lineWidth = 2; x.strokeRect(12, 92, 136, 26); x.strokeRect(12, 146, 136, 26);
+          x.fillStyle = '#5b4a4f'; x.font = '600 13px Nunito, sans-serif'; x.fillText('it was fine', 20, 110); x.fillText('no', 20, 164); });
+        const paper = new T.Mesh(new T.PlaneGeometry(.62, .78), new T.MeshStandardMaterial({ map: form, roughness: .8 })); paper.position.set(0, .66, 0); paper.rotation.x = -Math.PI / 2 + .55; paper.castShadow = true; w.add(paper);
+        const pad = gamepad(); pad.position.set(.6, .05, .35); pad.rotation.y = .7; pad.rotation.z = .15; w.add(pad);
+        todaySpots.push(w); }
+      const dm = mat(0xfff6ee, { emissive: 0xffd27a, emissiveIntensity: .5 }), a = new T.Vector3(I.block.x + 10, I.block.y + 1.5, I.block.z - 6), b = new T.Vector3(c.x - 4.5, c.y + .8, c.z + 1.5);
+      for (let k = 1; k < 10; k++) { const d = new T.Mesh(new T.SphereGeometry(.22, 6, 4), dm); d.position.lerpVectors(a, b, k / 10); d.position.y += Math.sin(Math.PI * k / 10) * 1.6; scene.add(d); }
+    }
+
+    /* RUNS: a second satellite, between the block island and the arena, for "How a playtest runs".
+       Four little stations in a row (upload, play and talk, recall card, developer review), each with a numbered flag. */
+    I.runs = new T.Vector3(-30, -3, -164);
+    const flags = [], routeDots = [], routeAt = [];
+    { const c = I.runs, ig = put(island(4.2, 3.4, 411, { debris: 2 }), c.x, c.y, c.z); flowers(ig, 3.6, 10, 412);
+      const g = new T.Group(); put(g, c.x, c.y, c.z);
+      const cd = [.34, .94], fc = face(cd[0], cd[1]), rx = [cd[1], -cd[0]];
+      const station = (t, d = 0) => { const w = new T.Group(); w.position.set(rx[0] * t + cd[0] * d, .35, rx[1] * t + cd[1] * d); w.rotation.y = fc; g.add(w); return w; };
+      // 1 upload: a crate with the ZIP and the questions on top
+      { const w = station(-3.3, -.3);
+        const zip = canvasTex(128, 128, (x, ww, h) => { x.fillStyle = '#e9c48f'; x.fillRect(0, 0, ww, h); x.strokeStyle = '#b98a5a'; x.lineWidth = 8; x.strokeRect(6, 6, ww - 12, h - 12); x.fillStyle = '#3a1f2b'; x.font = '900 40px Nunito, sans-serif'; x.textAlign = 'center'; x.fillText('ZIP', 64, 78); });
+        const crate = new T.Mesh(new T.BoxGeometry(.9, .75, .75), new T.MeshStandardMaterial({ map: zip, roughness: .8 })); crate.position.y = .38; crate.castShadow = true; w.add(crate);
+        const q = mesh(new T.BoxGeometry(.5, .02, .62), 0xffffff); q.position.set(.05, .77, 0); q.rotation.y = .3; w.add(q); }
+      // 2 play and talk: a tester on a beanbag with a laptop, a speech bubble over their head
+      { const w = station(-1.1, .1); w.add(beanbag(0xc9b8ff));
+        const pl = person(0xffc24b, 71, { seated: true, arms: 'forward' }); pl.position.set(0, .28, 0); w.add(pl);
+        const lp = laptop(TEX.game()); lp.position.set(0, .62, .55); lp.rotation.y = Math.PI; w.add(lp);
+        const bub = new T.Group(); bub.position.set(.55, 2.25, 0); w.add(bub);
+        const bb = mesh(new T.SphereGeometry(.42, 12, 8), 0xffffff); bb.scale.set(1.25, .8, .45); bub.add(bb);
+        [-.2, 0, .2].forEach(x => { const d = mesh(new T.SphereGeometry(.06, 6, 4), C.ink); d.position.set(x, 0, .2); bub.add(d); });
+        const tail = mesh(new T.ConeGeometry(.12, .3, 5), 0xffffff); tail.position.set(-.3, -.36, 0); tail.rotation.z = 2.5; bub.add(tail);
+        routeDots.bubble = bub; }
+      // 3 recall card: a card on an easel with the tester's own words and a replay
+      { const w = station(1.1, .1);
+        const card = canvasTex(220, 160, (x, ww, h) => { x.fillStyle = '#fffaf6'; x.fillRect(0, 0, ww, h); x.fillStyle = '#9fcbff'; rr(x, 12, 14, 76, 56, 6); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(42, 30); x.lineTo(62, 42); x.lineTo(42, 54); x.fill();
+          x.fillStyle = '#3575d4'; x.font = '900 18px Nunito, sans-serif'; x.fillText('0:12', 100, 34); x.fillStyle = '#3a1f2b'; x.font = '800 16px Nunito, sans-serif'; x.fillText('“wait, where', 100, 56); x.fillText('do I jump?”', 100, 76);
+          x.fillStyle = '#3575d4'; rr(x, 12, 110, 96, 30, 8); x.fillStyle = '#fff'; x.font = '800 14px Nunito, sans-serif'; x.fillText('Insert quote', 20, 130); x.fillStyle = '#e8dcdf'; rr(x, 118, 110, 90, 30, 8); x.fillStyle = '#5b4a4f'; x.fillText('Replay 10 s', 126, 130); });
+        [-.32, .32].forEach(x => { const l = mesh(new T.CylinderGeometry(.03, .04, 1.5, 5), C.wood); l.position.set(x, .72, -.1); l.rotation.x = -.15; w.add(l); });
+        const board = new T.Mesh(new T.PlaneGeometry(1.25, .9), new T.MeshStandardMaterial({ map: card, roughness: .8 })); board.position.set(0, 1.05, 0); board.rotation.x = -.12; board.castShadow = true; w.add(board); }
+      // 4 developer review: a desk with the timeline on the screen
+      { const w = station(3.3, -.3); const dk = desk(1.2); dk.rotation.y = Math.PI; w.add(dk);
+        const mon = monitor(TEX.timeline(), 1.05); mon.position.set(0, .76, .1); mon.rotation.y = Math.PI; dk.add(mon);
+        const dv = person(0xb7dd98, 72, { seated: true, arms: 'forward' }); dv.position.set(.65, .02, .55); dv.rotation.y = fc * 0 - .9; w.add(dv); }
+      // a numbered flag beside each station, and dotted steps between them
+      [-3.3, -1.1, 1.1, 3.3].forEach((t, i) => { const p = new T.Vector3(rx[0] * (t - .8) + cd[0] * -1.3, .35, rx[1] * (t - .8) + cd[1] * -1.3); routeAt.push(p.clone().multiplyScalar(K).add(c));
+        const f = new T.Group(); f.position.copy(p); g.add(f);
+        const pole = mesh(new T.CylinderGeometry(.04, .05, 2.2, 6), 0xfffaf6); pole.position.y = 1.1; f.add(pole);
+        const cloth = canvasTex(128, 96, (x, w, h) => { x.fillStyle = '#3575d4'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '900 70px Nunito, sans-serif'; x.textAlign = 'center'; x.fillText(String(i + 1), w / 2 - 6, 74); });
+        const fl = new T.Mesh(new T.PlaneGeometry(.8, .6), new T.MeshBasicMaterial({ map: cloth, side: T.DoubleSide, toneMapped: false })); fl.position.set(.42, 1.85, 0); f.add(fl);
+        const knob = new T.Mesh(new T.SphereGeometry(.07, 8, 6), mat(0xffc24b, { emissive: 0xffb020, emissiveIntensity: .8 })); knob.position.y = 2.22; f.add(knob);
+        f.rotation.y = fc; f.userData.cloth = fl; f.scale.setScalar(.001); flags.push(f); });
+      const dm = mat(0xffffff, { emissive: 0x9fcbff, emissiveIntensity: .9 });
+      for (let i = 0; i < 3; i++) { const seg = [], a = flags[i].position, b = flags[i + 1].position;
+        for (let k = 1; k < 9; k++) { const d = mesh(new T.SphereGeometry(.07, 6, 4), dm); d.position.lerpVectors(a, b, k / 9); d.position.y = .42 + Math.sin(Math.PI * k / 9) * .25; d.visible = false; g.add(d); seg.push(d); }
+        routeDots.push(seg); }
+      // stepping stones from the block island and on toward the arena
+      const sm = mat(0xfff6ee, { emissive: 0xffd27a, emissiveIntensity: .5 });
+      [[new T.Vector3(I.block.x - 10, I.block.y + 1.5, I.block.z - 2), new T.Vector3(c.x + 5, c.y + .8, c.z + 1)], [new T.Vector3(c.x - 4, c.y + .8, c.z + 3), new T.Vector3(I.arena.x + 8, I.arena.y + 1, I.arena.z - 10)]].forEach(([a, b]) => {
+        for (let k = 1; k < 12; k++) { const d = new T.Mesh(new T.SphereGeometry(.22, 6, 4), sm); d.position.lerpVectors(a, b, k / 12); d.position.y += Math.sin(Math.PI * k / 12) * 2; scene.add(d); } });
+    }
+
     /* MURMUR, the calf: our host, on five stops only. Placed on top of the existing scenes (nothing removed). */
     const MS = K * .85, murmurs = {};
     const addM = (key, c, x, z, dir, top = .35, k = K) => { const m = window.makeMurmur(); m.position.set(c.x + x * k, c.y + top * k, c.z + z * k); m.rotation.y = dir; m.scale.setScalar(MS); m.userData.home = m.position.clone(); scene.add(m); murmurs[key] = m; return m; };
@@ -794,6 +895,15 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     addM('nod', I.hub, 3.9, -2.5, face(.62, -.78));
     addM('come', I.hop, 3.1, 1.1, face(.47, .88), .35, 1);
     { const c = new T.Vector3(-12, 4, -326); const ig = put(island(2.6, 3, 333, { debris: 2 }), c.x, c.y, c.z, 1.5); flowers(ig, 2.2, 10, 334); addM('map', c, 0, 0, face(.45, .9), .35, 1.5).scale.multiplyScalar(2.2); }
+    // stop 5: Murmur floats in the lower-left of the view with a little wand and casts sparkles toward the timeline
+    const wand = new T.Group(); murmurs.point.add(wand);
+    { const stick = new T.Mesh(new T.CylinderGeometry(.025, .03, .62, 8), new T.MeshStandardMaterial({ color: 0x8a5a3c, roughness: .7 })); stick.position.y = .31; wand.add(stick);
+      const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .07 : .17, a = Math.PI / 2 + i * Math.PI / 5; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+      const star = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .06, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }), new T.MeshStandardMaterial({ color: 0xffd34d, emissive: 0xffb020, emissiveIntensity: .8, roughness: .4 }));
+      star.position.set(0, .7, -.03); wand.add(star); wand.userData.star = star; }
+    const sparkles = [];
+    { const sg = new T.OctahedronGeometry(1, 0); for (let i = 0; i < 14; i++) { const sp = new T.Mesh(sg, new T.MeshBasicMaterial({ color: [0xffc21a, 0xff7fae, 0x5aa8ff][i % 3], transparent: true, depthWrite: false, fog: false, toneMapped: false })); sp.visible = false; scene.add(sp); sparkles.push(sp); } }
+    murmurs.point.userData.armR.position.set(.6, 1.15, .2);
     if (murmurs.come) { const a = murmurs.come.userData.armR; a.position.set(.62, .95, .05); }
 
     /* the ribbon: one timeline that threads every island in order */
@@ -848,14 +958,33 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }
     function setMurmur(t) {
       const M = murmurs;
-      Object.values(M).forEach((m, i) => { m.position.y = m.userData.home.y + Math.abs(Math.sin(t * 2 + i)) * .05 * MS; m.userData.ears.forEach(e => e.rotation.z = e.userData.s * (.18 + Math.sin(t * 2.6 + i) * .07)); });
+      Object.values(M).forEach((m, i) => { if (m === M.point) return; m.position.y = m.userData.home.y + Math.abs(Math.sin(t * 2 + i)) * .05 * MS; m.userData.ears.forEach(e => e.rotation.z = e.userData.s * (.18 + Math.sin(t * 2.6 + i) * .07)); });
       // stop 1 and the finale: waving hi; bigger in the finale so it reads from far away
       Object.entries(M).forEach(([k, m]) => { m.visible = !!state.mOn[k]; });
       const h = M.hello, big = 1 + state.mBig * 4; h.scale.setScalar(MS * big); h.userData.armL.position.set(-.5 - Math.abs(Math.sin(t * 6)) * .04, 1.0 + Math.sin(t * 6) * .04 + state.mBig * .15, .3);
       h.userData.head.rotation.z = .12 + Math.sin(t * 1.2) * .05;
-      // stop 5: points at the developer's screen, hops when the timeline appears
-      const p = M.point; p.userData.armR.position.set(.62, 1.22 + Math.sin(t * 4) * .03, .25); p.userData.head.rotation.y = -.35;
-      p.position.y = p.userData.home.y + Math.abs(Math.sin(t * 5)) * .35 * MS * state.tidy;
+      // stop 5: pinned to the camera, floating in the empty lower-left, waving a wand toward the timeline
+      const p = M.point;
+      if (p.visible) {
+        const D = 13, hh = D * Math.tan(camera.fov * Math.PI / 360), hw = hh * camera.aspect;
+        const fwd = new T.Vector3(), up = new T.Vector3(), right = new T.Vector3();
+        camera.getWorldDirection(fwd); right.crossVectors(fwd, camera.up).normalize(); up.crossVectors(right, fwd).normalize();
+        const base = camera.position.clone().addScaledVector(fwd, D).addScaledVector(right, -.73 * hw).addScaledVector(up, -.54 * hh + Math.sin(t * 1.6) * .03 * hh);
+        p.position.copy(base); p.quaternion.copy(camera.quaternion); p.rotateY(.3); p.rotateZ(Math.sin(t * 1.3) * .06);
+        p.scale.setScalar(D * .065);
+        const sw = Math.sin(t * 3.2);
+        p.userData.armR.position.set(.66 + sw * .03, 1.05 + Math.cos(t * 3.2) * .04, .42);
+        wand.position.copy(p.userData.armR.position); wand.position.z += .08; wand.rotation.set(.35, 0, -1.05 + sw * .2);
+        wand.userData.star.rotation.z = t * 2;
+        p.userData.head.rotation.set(0, -.2, .12 + Math.sin(t * 1.2) * .05);
+        p.updateMatrixWorld(true);
+        const tip = wand.userData.star.getWorldPosition(new T.Vector3());
+        const goal = camera.position.clone().addScaledVector(fwd, D).addScaledVector(right, -.25 * hw).addScaledVector(up, -.42 * hh);
+        sparkles.forEach((sp, k) => { const u = ((t * .35 + k / sparkles.length) % 1); sp.visible = true;
+          sp.position.lerpVectors(tip, goal, u); sp.position.addScaledVector(up, Math.sin(Math.PI * u) * .12 * hh + Math.sin(k * 7.1 + t * 3) * .05 * hh);
+          sp.position.addScaledVector(right, Math.sin(k * 3.7) * .12 * hw * u);
+          const sc = D * .011 * Math.min(1, u * 5, (1 - u) * 4) * (.7 + .3 * Math.sin(t * 9 + k)); sp.scale.setScalar(Math.max(.001, sc)); sp.rotation.set(t * 2 + k, t * 3, 0); sp.material.opacity = Math.min(1, (1 - u) * 3); });
+      } else sparkles.forEach(sp => { sp.visible = false; });
       // stop 7: looks up at the thought bubble and nods
       const n = M.nod; n.userData.head.rotation.x = -.25 + Math.max(0, Math.sin(t * 3)) * .18; n.userData.head.rotation.z = .1;
       // stop 8: pats the empty chair, waves you over
@@ -868,7 +997,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }
     function resize(w, h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     function look(pos, target, fov) { camera.position.set(...pos); camera.lookAt(...target); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } }
-    const state = { gather: 1, ribbon: true, fog: [60, 260], lit: [0, 0, 0, 0, 0, 0, 0], climb: 6, tidy: 0, link: 1, stamps: 4, mBig: 0, mOn: {} };
+    const state = { gather: 1, ribbon: true, fog: [60, 260], lit: [0, 0, 0, 0, 0, 0, 0], climb: 6, tidy: 0, link: 1, stamps: 4, mBig: 0, mOn: {}, route: 0 };
     let tidyShown = -1;
     function frame(t, focus) {
       aimSun(focus || I.hub);
@@ -885,6 +1014,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       stamps.forEach((s, i) => { const k = Math.max(0, Math.min(1, state.stamps - i)); const pop = k < 1 ? k * (1 + Math.sin(Math.PI * k) * .5) : 1; s.scale.setScalar(Math.max(.001, pop)); });
       nextMats.forEach((ms, i) => { const k = state.lit[i]; ms.forEach(m => { m.opacity = .55 + .45 * k; m.transparent = k < .99; }); const L = nextLanterns[i]; L.userData.glow.material.emissiveIntensity = .4 + 2 * k; L.children.forEach(c => { if (c.isPointLight) c.intensity = 1 + 6 * k; if (c.material && c.material.opacity !== undefined && c !== L.userData.glow && c.material.transparent) c.material.opacity = .08 + .3 * k; });
         const lk = locks[i]; lk.userData.shackle.position.y = .86 + Math.min(1, k * 2) * .45; lk.userData.shackle.rotation.y = Math.min(1, k * 2) * 1.2; const g = Math.max(0, (k - .55) / .45); lk.scale.setScalar(Math.max(.001, 1.8 * (1 - g))); lk.position.y = .4 + g * 2; });
+      // today satellite: the watcher glances between the player and us, the camera's light blinks
+      todayAnim.watcher.userData.head.rotation.y = Math.sin(t * .9) * .5; todayAnim.player.userData.head.rotation.x = Math.sin(t * 4) * .04;
+      todayAnim.rec.visible = Math.floor(t * 1.6) % 2 === 0;
+      // route flags pop in one by one; the dots between them follow
+      flags.forEach((f, i) => { const k = Math.max(0, Math.min(1, state.route - i)); const pop = k < 1 ? k * (1 + Math.sin(Math.PI * k) * .35) : 1; f.scale.setScalar(Math.max(.001, pop)); f.userData.cloth.rotation.y = Math.sin(t * 2 + i) * .18; });
+      routeDots.forEach((seg, i) => seg.forEach((d, k) => { d.visible = state.route - 1 - i > k / seg.length; }));
+      routeDots.bubble.position.y = 2.25 + Math.sin(t * 2.2) * .08; routeDots.bubble.rotation.z = Math.sin(t * 1.4) * .06;
       ribbon.visible = state.ribbon; scene.fog.near = state.fog[0]; scene.fog.far = state.fog[1];
       renderer.render(scene, camera);
     }
@@ -894,7 +1030,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }
     const surveyHeads = () => surveyFolk.map(p => wpos(p.userData.head));
     const heads = { answerer: () => wpos(hubAnswerer.userData.head), climber: () => wpos(climber.userData.head), talker: () => wpos(hubTalker.userData.head), dev: () => wpos(hubDev.userData.head), peakTop: () => wpos(peakLedges[6]) };
-    return { renderer, scene, camera, curve, I, K, state, plats, player, look, frame, resize, project, peakLedges, nextPos, surveyHeads, heads };
+    const todayPos = i => wpos(todaySpots[i]); const routePos = i => routeAt[i].clone();
+    return { todayPos, routePos, renderer, scene, camera, curve, I, K, state, plats, player, look, frame, resize, project, peakLedges, nextPos, surveyHeads, heads };
   };
 })();
 </script>
@@ -902,7 +1039,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 const T = THREE, W = PlaymurWorld2(document.getElementById('c')), I = W.I;
 W.renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
 const ov = document.getElementById('ov'), flash = document.getElementById('flash'), notesEl = document.getElementById('notes'), hud = document.getElementById('hud');
-const Q = new URLSearchParams(location.search), APP = Q.get('app') || 'http://localhost:3000';
+const Q = new URLSearchParams(location.search), APP = Q.get('app') || 'https://playtestplatform-production.up.railway.app/t/S0EGfYq43JECTsIPyLpd_zFC',
+      REPORT = Q.get('report') || 'https://docs.google.com/document/d/187ZyeALKkXu0mEvNRq1jqnSK7jxMVKPAEhVD_lnrz_Q/edit?tab=t.0';
 function size() { W.resize(innerWidth, innerHeight); }
 size(); addEventListener('resize', size);
 
@@ -985,8 +1123,8 @@ const STOPS = [
     html: () => `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="sp">Playmur</h1><div class="sub sp">Helps game developers see where players got stuck, and hear what they said about it.</div>` +
       `<div class="line sp">Your testers play your web game in their browser and talk while they play. Every comment is kept at the second it was said.</div></div>` +
       `<div class="cta rv" data-delay="1.8">Come play a round<small>at this booth, about a minute</small></div>` +
-      `<div class="credit rv" data-delay="2.2">Hear what players murmur.<small>Paprika Chen and Amilia Liu, CS146S demo day</small></div>`,
-    notes: `<b>Open with:</b> Ever forgotten what you meant to say in a playtest survey?<br><b>Say:</b> We're Paprika and Amilia. Playmur is a playtesting tool for game developers. You upload a web build, write a few questions and send one link. Testers play in their browser while we record their screen and mic on one timeline. Afterwards, you see what they did and hear what they said, at the moment they said it.` },
+      `<div class="credit rv" data-delay="2.2">Hear what players murmur.<small>Amilia Liu and Paprika Chen, CS146S demo day</small></div>`,
+    notes: `<b>Say:</b> Imagine you just made a small game. Before you share it, you ask five friends to play it while you watch. That's a playtest: you find out where people get stuck. One of them, Sam, is playing, and twelve seconds in, Sam says: "wait, where do I jump?" Hold on to that sentence. This talk is about what happens to it. I'm Amilia, this is Paprika, and this is Playmur. It helps game developers see where players got stuck, and hear what they said about it.<br><i>Scene first, names second.</i>` },
   { name: 'Players forget', focus: I.peak, cam: orbit(I.peak, -20, 12, 54, -15, 10),
     html: () => { W.frame(now, cam.focus); const top = W.heads.peakTop(); return QUOTES.map(([t, s], i) => say(ledge(i * 2), t, s, 'fq')).join('') +
       `<div class="summit" id="summit" ${wp([top.x, top.y + 1, top.z])} style="opacity:0;margin-top:20px"><em>The survey, 10 minutes later</em><b>Was anything confusing?</b><div>I don’t remember exactly.</div></div>` + act(0) +
@@ -997,7 +1135,7 @@ const STOPS = [
       const done = CLIMB_END + .6;
       document.querySelectorAll('.fq').forEach((q, i) => { const start = .5 + 2 * i / CLIMB_V + .3, fade = start + 2.2; q.style.opacity = e < start || e > done ? 0 : Math.max(.14, Math.min(1, 1 - (e - fade) / 2.4)); });
       const sm = document.getElementById('summit'); if (sm && e > done) { sm.style.opacity = 1; sm.style.marginTop = '0px'; } },
-    notes: `<b>Say:</b> When you playtest, the most useful feedback comes out while people play: "wait, where do I jump?" But the survey comes ten minutes later. <b>(next)</b> Same tester, same moment: in the survey it's "I don't remember exactly". That gap is the problem we picked.<br><i>The quotes and 12.4 minutes are illustrative.</i>` },
+    notes: `<b>Say:</b> While Sam plays, the useful stuff comes out loud: "where do I jump?", "oh, that's annoying", "wait, what was that?" <b>(next)</b> Then the game ends, and ten minutes later Sam gets the survey. "Was anything confusing?" And Sam writes: "I don't remember exactly." That's the gap. The best feedback happens during play, and the survey comes too late to catch it.<br><i>Pause on "I don't remember exactly". The quotes and 12.4 minutes are illustrative.</i>` },
   { name: 'Answers after the level', focus: I.survey, cam: orbit(I.survey, 22, 22, 31, -10.5, 4), builds: 4,
     html: () => {
       const P4 = [['They forget it happened.', 'Hmm, I don’t really remember anything confusing.', 'At 0:12 they said “wait, where do I jump?”'],
@@ -1009,12 +1147,18 @@ const STOPS = [
       const BB = [['forget', 0, 'They forget'], ['where', 0, 'Which jump?'], ['type', 0, 'Too much to type'], ['smooth', 0, 'Too polite']];
       return heads.map((h, i) => `<div class="qm rv" data-b="${i}" ${wp([h.x, h.y + .55, h.z])}><span style="animation-delay:${i * .4}s">?</span></div>`).join('') +
         heads.map((h, i) => bubble([h.x, h.y + 1.6, h.z], VIG[BB[i][0]], 300, BUBX[i], i, '', BUBH[i], i + 1)).join('') + act(0) +
-        `<div class="words rv" style="max-width:calc(860*var(--u))"><h1 class="l sp">Ask after the level, and you get answers like these.</h1><div class="probs">` +
+        `<div class="words rv" style="max-width:calc(860*var(--u))"><h1 class="l sp">Ask after the level, and you get answers like these.</h1><div class="probs low">` +
         P4.map(([h, a, n], i) => `<div class="rv" data-b="${i}"><h3>${h}</h3><div class="ans">${a}</div><small>${n}</small></div>`).join('') + `</div></div>`; },
-    notes: `<b>Say</b> (one per press): When the survey comes after the level, four things go wrong. They forget: at 0:12 this tester said "wait, where do I jump?", and now they don't remember anything confusing. They can't say where: "the jumping part" could be any of fourteen jumps. It's too much to type, so the answer is "fine". And people are polite: "it was fun!", after getting stuck six times.<br><i>The first three come from our proposal's problem statement and what we saw in playtests; the answers and numbers are illustrative. Check "they smooth it over" matches what you saw before saying it.</i>` },
+    notes: `<b>Say</b> (one per press): And it's not only Sam, and not only forgetting. Ask after the level, and you get answers like these. They forget. They can't say where: "the jumping part", which of the fourteen jumps? It's too much to type, so they write "fine". And they're polite: "It was fun!", after getting stuck six times.<br><i>One sentence per press, under 25 seconds in total. The answers and numbers are illustrative.</i>` },
+  { name: 'How teams playtest today', focus: I.today, cam: orbit(I.today, 30, 24, 16.5, -5.4, 1.2), builds: 3, fog: [36, 150],
+    html: () => { const t = [['Watch over a shoulder', 'one tester at a time'], ['Record the session', 'hours of video to scrub'], ['Survey afterwards', '“it was fine”']], hy = [2.3, 2.9, 1.7];
+      return t.map(([a, b], i) => { const v = W.todayPos(i); return label([v.x, v.y + hy[i] * W.K, v.z], a, b, i); }).join('') + act(0) +
+        `<div class="words rv" style="max-width:calc(700*var(--u))"><h1 class="l sp">How teams playtest today.</h1><div class="line sp">Most teams mix three ways of finding out what went wrong.</div>` +
+        `<div class="line rv" data-b="2" style="margin-top:1.2em;font-weight:800;color:var(--ink)">Three sources, and none of them line up.</div></div>`; },
+    notes: `<b>Say</b> (one per press): So how do teams try to catch Sam's moment today? Usually a mix of three things. Someone watches over Sam's shoulder: you'd hear it, but only in person, one tester at a time. Or you record the session: Sam's sentence is in there, somewhere in an hour of video. Or you send a survey afterwards, and get "it was fine". (last press) Three sources, and none of them point at the same moment.<br><i>Point at the three scenes, left to right.</i>` },
   { name: 'Hours of video', focus: I.block, cam: orbit(I.block, 40, 22, 29, -8, 1.5),
     html: () => act(0) + `<div class="words rv" style="max-width:calc(800*var(--u))"><h1 class="l sp">So you scrub through hours of video to find one moment.</h1><div class="line sp">Close to an hour of footage per tester, a few notes, and survey answers that say it was fine.</div></div>` + mess(),
-    notes: `<b>Say:</b> Here's what a developer usually ends up with: close to an hour of video per tester, a few notes, and survey answers that don't point at anything. Finding the one moment that matters means scrubbing through all of it. Tools like PlaytestCloud and Antidote already record screen and voice; what they don't do is bring what the tester said back to them at the survey, with answers you can trace to the original moment.` },
+    notes: `<b>Say:</b> Now switch sides. You're the developer. Five friends, close to an hour of video each, some sticky notes, and survey answers that say "fine". To find Sam's twelve seconds, you scrub through all of it.<br><i>Say "Now switch sides" slowly; point at the "ask Sam what he meant" note.</i><br><b>If asked about PlaytestCloud or Antidote:</b> they also record screen and voice; what they don't do is bring the tester's own words back at the survey, with answers you can trace to the original moment.` },
   { name: 'One timeline', focus: I.block, cam: orbit(I.block, 40, 22, 29, -8, 0), seamless: true, builds: 2,
     html: () => mess() + track() + act(1) + `<div class="words rv" data-delay=".9" style="max-width:calc(820*var(--u))"><h1 class="l sp">Playmur puts every comment on one timeline, at the second it was said.</h1><div class="line sp">Spoken and typed comments sit on top of the screen recording. Click a pin to replay that moment.</div>` +
       `<div class="rules rv" data-b="1"><span>Their words are never rewritten</span><span>AI wording is always labeled</span><span>AI never blocks the survey</span></div></div>`,
@@ -1023,29 +1167,35 @@ const STOPS = [
       setTimeout(() => document.querySelector('.track')?.classList.add('on'), 500);
       document.querySelectorAll('.pin').forEach((p, i) => setTimeout(() => p.classList.add('on'), 1500 + i * 260));
     },
-    notes: `<b>Say:</b> Playmur puts screen, voice and typed comments on one timeline, to the second. Every time a tester says something, it becomes a pin you can replay: five seconds before, five after. Testers can type or just talk.<br><b>(next) Three rules:</b> the tester's words are never rewritten, because the model can only point at comment IDs; AI wording is always labeled, only the tester can insert it, and the developer sees it marked; if transcription or matching fails, the survey still works.` },
+    notes: `<b>Say:</b> Here's what Playmur does. It records the screen and the tester's voice together, and every comment lands on one timeline, at the second it was said. Sam's "where do I jump?" becomes this pin, at 0:12. Click it, and you replay that exact moment: five seconds before, five after.<br><b>(next) Three rules we never break:</b> the tester's words are never rewritten, because the model can only point at comment IDs; anything written by AI is labeled, and only the tester can insert it; if the AI fails, the survey still works.` },
+  { name: 'How a playtest runs', focus: I.runs, cam: orbit(I.runs, 20, 24, 20.5, -5.2, 1.2), builds: 4, route: true, fog: [36, 150],
+    html: () => { const r = [['Upload', 'ZIP, questions, one link'], ['Play and talk', 'just play and talk'], ['Recall cards', 'own words, 10 s replay'], ['Review', 'video, timeline, answers']];
+      return r.map(([a, b], i) => { const v = W.routePos(i); return label([v.x, v.y + (i % 2 ? 4.6 : 3.5), v.z], `<span class="n">${i + 1}</span>${a}`, b, i); }).join('') + act(1) +
+        `<div class="words rv" style="max-width:calc(560*var(--u))"><h1 class="l sp">How a playtest runs.</h1><div class="line sp">Four steps, from your upload to your review. Nothing is filled in automatically.</div></div>`; },
+    notes: `<b>Say</b> (one flag per press): Here's the whole thing in four steps, following Sam. One: you upload your game and write a few questions. Two: Sam opens your link, and just plays and talks. Three: when Sam answers your questions, Sam sees their own words again. Four: you see the video, the timeline and the answers together. Nothing is filled in automatically. Let's walk through it.` },
   { name: 'One link', focus: I.arena, cam: orbit(I.arena, 10, 30, 64, -19, 4), gather: true,
-    html: () => act(1) + `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="l sp">Testers join with one link and play in their browser.</h1><div class="line sp">We record their screen and microphone together. There’s nothing to install, whether you invite five people or fifty.</div>` +
+    html: () => act(1) + `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="l sp">Testers join with one link and play in their browser.</h1><div class="line sp">On a laptop we record their screen and microphone together; on a phone, their voice and notes. No install, no account.</div>` +
       `<div class="steps rv" data-delay="1.4"><span><b>1</b>Upload your game as a ZIP</span><span><b>2</b>Write your questions</span><span><b>3</b>Share the link</span></div></div>` +
-      `<div class="invite rv" data-delay="2.2"><div class="bar"><i></i><i></i><i></i><span class="url">playmur/t/lantern-hop-7fk2</span></div><div class="body"><b>You’re invited to playtest Lantern Hop</b><div>About 10 minutes. Play, talk, then answer 3 questions.</div>` +
-      `<div class="ppl">${['#f6a6b8', '#9fd3ff', '#ffc24b', '#b7dd98', '#c9b8ff'].map((c, i) => `<span style="background:${c};animation-delay:${2.8 + i * .45}s"></span>`).join('')}<em>5 testers joined</em></div></div></div>`,
-    notes: `<b>Say:</b> Setup is three steps: upload the ZIP of your web build, write your questions, share the link. Each tester plays in their own tab; screen and mic are recorded on the same timeline. No install for the tester.` },
+      `<div class="invite rv" data-delay="2.2"><div class="bar"><i></i><i></i><i></i><span class="url">playmur/t/lantern-hop-7fk2</span></div><div class="body"><b>You’re invited to playtest Lantern Hop</b><div>About 10 minutes. Just play and talk, then answer 3 questions.</div>` +
+      `<div class="ppl">${['#f6a6b8', '#9fd3ff', '#ffc24b', '#b7dd98', '#c9b8ff'].map((c, i) => `<span style="background:${c};animation-delay:${2.8 + i * .45}s"></span>`).join('')}<em>5 testers joined</em></div></div></div>` +
+      `<div class="phone rv" data-delay="3"><div><b>Lantern Hop</b>Just play and talk.<span>Start playtest</span><small>works on a phone</small></div></div>`,
+    notes: `<b>Say:</b> Setting it up is one link. Sam doesn't install anything or make an account. On a laptop we record the screen and microphone together; on a phone, Sam's voice and notes. Our slogan is the whole instruction: just play and talk.<br><b>If asked about phones:</b> phones can't record the screen, so we keep voice and typed notes; the questionnaire, replays and tap-to-point all work by touch.` },
   { name: 'Their own words', focus: I.hub, cam: orbit(I.hub, 150, 16, 31, -10.5, 3), builds: 2,
     html: () => { W.frame(now, cam.focus); const h = W.heads.answerer(); return bubble([h.x, h.y + .9, h.z], VIG.recall, 400, -40, 0, 'Earlier, while playing', 70) + act(1) + `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="l sp">When they answer your questions, they see their own words again.</h1><div class="line sp">Each question shows what they said about it, when, and a 10-second replay. They decide what goes into the answer.</div>` +
       `<div class="recall rv" data-delay="1.2"><div class="rq">Was anything confusing?</div><div class="rc"><div class="thumb"></div><div><div class="rs"><span class="time">0:12</span>You said “wait, where do I jump?”</div>` +
       `<div class="rh">You commented on this around 0:12. Want to say more about it?</div><div class="rb"><span class="b1">Insert quote</span><span>Replay 10 s</span><span>Dismiss</span></div>` +
       `<div class="rai rv" data-b="1"><em>One way to put it (AI)</em>I wasn’t sure where to jump next.</div></div></div></div></div>`; },
-    notes: `<b>Say:</b> After playing, each question shows the tester what they said about it, with the time and a 10-second replay. They can insert the quote, ignore it, or write their own. Nothing is filled in for them.<br><b>(next)</b> With a real model we also offer one rewording in their voice, labeled as AI. Only the tester can insert it, and the developer sees which answers include it.` },
+    notes: `<b>Say:</b> Now back to Sam. When Sam reaches "Was anything confusing?", Playmur shows Sam their own words: "At 0:12 you said, wait, where do I jump?", with a ten-second replay. Sam doesn't have to remember. Sam just has to recognize it.<br><b>(next)</b> Sam can put that quote in the answer, write something new, or ignore it. Nothing is filled in for them. If a real AI model is running, it can offer one rewording, and it's clearly labeled as AI; the developer sees which answers include it.<br><i>"Doesn't have to remember, just recognize it" is the line to land.</i>` },
   { name: 'Try it', focus: I.hop, cam: orbit(P(I.hop, 9, 5, -5), 28, 14, 22, -8, 0), builds: 2,
     html: () => `<div class="say" data-player="1"><i>0:12</i>wait, where do I jump?</div>` + act(1) +
-      `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="l sp">Try it: play Lantern Hop for a minute and say what you think.</h1><div class="line sp">Then answer three short questions, and find your own words next to each one.</div>` +
+      `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="l sp">Try it: play a game for a minute and say what you think.</h1><div class="line sp">Then answer three short questions, and find your own words next to each one.</div>` +
       `<div class="steps rv" data-delay="1.2"><span><b>1</b>Play a minute</span><span><b>2</b>Say what you think</span><span><b>3</b>Click Finish</span><span><b>4</b>Find your own words</span></div></div>`,
     build(k, replay) { if (k === 1 && !replay) pushIntoPlayer(); },
-    notes: `<b>Say:</b> Want to try? Play for a minute and just say what you think. … Now here are the questions. See this card? That's what you said at 0:42, with a ten-second replay. You can insert your own quote, use the AI's wording, or ignore it. … And here's what the developer sees: the video, the pins, and your answers side by side. This answer says "Includes AI wording", so they know which part the AI helped with.<br><b>Show:</b> 10 s replay on a pin, the "Includes AI wording" label, the Insights tab.<br><b>Next</b> pushes into the player; <b>D</b> opens the app (run <b>npm run dev</b> first, or start the deck with ?app=your live URL).` },
+    notes: `<b>Say:</b> That's the idea. The easiest way to get it is to see it. So for one minute, I'll be Sam. <b>(press D)</b><br><b>Demo, about 90 s:</b> start, share the screen, allow the mic: "Just like Sam, I just play and talk." Play 30 to 40 s and say one clear confusion out loud early ("hmm, where does this piece go?"). Click Finish, point at the recall card: "Here's what I said, with the time and a replay." Click the 10 s replay. Switch to the developer tab, refresh, open the newest session, click a pin: "And this is what the developer sees."<br><b>If the card isn't ready:</b> "The cards appear once the recording is processed; the survey never waits for AI." Show an earlier session. <b>If offline:</b> skip to the next page, "come try it at the booth".<br><b>Hand-off:</b> "Paprika will tell you what happened when real people used it."<br><b>D</b> opens the Garden Puzzle tester invite on the live site; ?app=URL opens another one.` },
   { name: 'What testers said', focus: I.farm, cam: orbit(I.farm, 24, 22, 25, -8, 1.8), builds: 2,
     html: () => act(2) + `<div class="words" style="max-width:calc(780*var(--u))"><div class="rv"><div class="q sp">“I forgot I said that.”</div><div class="who">Emma Keiko Wong, LDT graduate student, seeing a recall card</div></div>` +
       `<div class="rv" data-b="1"><div class="q2 sp">“As a student studying game design, we need lots of playtests.”</div><div class="who">Saharat Laksanasut, game design student</div></div></div>`,
-    notes: `<b>Say:</b> We ran it with real testers. One of them saw their own recall card and said "I forgot I said that", which is exactly the gap from the snowy peak. A game design student told us they need lots of playtests and this is the tool they were waiting for. Another tester said, "So I don't have to type much on my own."` },
+    notes: `<b>Say:</b> We ran it with real testers. One of them saw their own recall card and said: "I forgot I said that." That's Sam's gap from the start, happening for real. <b>(next)</b> And a game design student told us: "As a student studying game design, we need lots of playtests."<br><i>Only read what's on screen.</i>` },
   { name: 'What we accomplished', focus: I.farm, cam: orbit(I.farm, -30, 30, 29, -13.5, 1.5), builds: 4, stamps: true,
     html: () => {
       const g = [['Upload to developer review, end to end', 'tested in real Chrome'], ['Words line up with the video within 1 s', 'tested in English and Mandarin'], ['Every quote traces back to the tester', 'the model can only point at comment IDs'], ['Real developers ran their own playtests on the live site', 'with their own testers; one session caught a bug our tests missed']];
@@ -1053,24 +1203,27 @@ const STOPS = [
       return act(2) + `<div class="words" style="max-width:calc(800*var(--u))"><h1 class="l sp rv">What we have accomplished.</h1><div class="line sp rv">In five weeks we took Playmur from an empty repo to a live site that real developers used.</div>` +
         `<div class="big rv">${f.map(([n, t]) => `<div><b data-count="${n}">0</b>${t}</div>`).join('')}</div>` +
         `<div class="goals" style="margin-top:1.3em">` + g.map(([a, b], i) => `<div class="rv" data-b="${i}"><i>Done</i>${a}<small>${b}</small></div>`).join('') + `</div></div>`; },
-    notes: `<b>Say:</b> In five weeks we went from an empty repo to a live site. Four real games were playtested on it by their own developers. We have 149 automated tests, 22 of them drive real Chrome with a fake screen and mic. Then the targets we set in October: The full loop, from upload to developer review, works, and an end-to-end test runs it in real Chrome. Speech lines up with the video within one second; we test that in English and Mandarin. Every quote traces back to the tester, because the model only returns IDs. And real game developers ran their own playtests on the live site, with testers they brought themselves; one session caught a replay bug our automated tests had missed.<br><b>If asked about AI evaluation or a with-and-without comparison:</b> we compared answers informally, not in a structured study yet, and a longer answer alone isn't proof. A labeled eval and a proper study are the first two next levels.` },
+    notes: `<b>Say:</b> In five weeks we went from an empty repo to a live site. Four real games were playtested on it by the people who made them. (one per press) The whole loop works, from upload to developer review. What people say lines up with the video within a second, in English and Mandarin. Every quote traces back to the tester who said it. And one real playtest caught a replay bug that our automated tests had missed.<br><i>Let them read 149 tests (22 in real Chrome) and 19 PRs; stress "real developers used it".</i><br><b>If asked about AI evaluation or a with-and-without comparison:</b> we compared answers informally, not in a structured study yet, and a longer answer alone isn't proof. A labeled eval and a proper study are the first two next levels.` },
   { name: 'How we built it', focus: I.shop, cam: orbit(I.shop, 0, 17, 37, -12, 2), builds: 2,
     html: () => { const g = [['Issue', 'acceptance criteria'], ['Failing test', 'written first'], ['Code', 'Claude Code'], ['Check', 'lint, types, real Chrome'], ['AI log', 'every commit']];
-      return [-7, -4, -1, 2, 5].map((x, i) => label(P(I.shop, x * W.K, (i % 2 ? 2.4 : 4.2) * W.K, W.K), g[i][0], g[i][1])).join('') + act(2) +
-        `<div class="words rv" style="max-width:calc(660*var(--u))"><h1 class="l sp">We built it with Claude Code, one checked task at a time.</h1><div class="line sp">Every change went through the same loop. Tests caught most of the AI’s mistakes; one real playtest caught what seven green test runs missed.</div></div>` +
-        `<div class="figs rv" data-b="1"><div><b data-count="35">0</b>AI tasks logged</div><div><b data-count="11">0</b>accepted only after fixes</div><div><b data-count="19">0</b>problems caught by browser tests</div></div>`; },
-    notes: `<b>Tools:</b> Claude Code on Opus 5.5 wrote most of the code; Claude Haiku 5.5 matches tester words to questions; Whisper runs locally for transcripts; Playwright drives real Chrome with a fake screen and mic, on GitHub CI.<br><b>Setup:</b> CLAUDE.md handbook with eight invariants and hard-learned gotchas; decision records; a shift-handoff file; issue template with acceptance criteria; pre-push hook (lint, types, tests); a Stop hook that blocks until every commit is in the AI log.<br><b>(next) Reflection:</b> 35 AI tasks, 24 accepted as is, 11 after fixes, 13 human corrections. Caught by browser tests 19, review 12, unit tests 7, humans 5, real playtests 4, types 3. Least effective: a replay bug passed seven green E2E runs; early wording sounded machine-made.<br><b>How we adapted:</b> design review before code; check the real file, not just the return value; real playtests in the loop; a flaky test is a bug until proven otherwise; E2E pinned to the mock after a real key changed what it tested.` },
+      return [-7, -4, -1, 2, 5].map((x, i) => label(P(I.shop, x * W.K, (i % 2 ? 2.4 : 4.2) * W.K, W.K), g[i][0], g[i][1]).replace('class="label rv"', 'data-until="1" class="label rv"')).join('') + act(2) +
+        `<div class="words rv" style="max-width:calc(660*var(--u))"><h1 class="l sp">We built it with Claude Code, one checked task at a time.</h1><div class="line sp">Every change went through the same loop. Tests caught most of the AI’s mistakes; one real playtest caught what seven green test runs missed.</div>` +
+        `<div class="tools rv" data-delay="1.2"><span><b>Claude Code</b>Opus 5.5 writes the code</span><span><b>Claude Haiku 5.5</b>matches words to questions</span><span><b>Whisper</b>local speech to text</span><span><b>Playwright + CI</b>real Chrome, fake mic</span></div></div>` +
+        `<div class="pt rv" data-b="1"><div><h3>Where AI helped most</h3>Scaffolding, tests and CI. Diagnosing a cloud crash loop from memory graphs. Fast UI passes checked with screenshots.</div><div><h3>Where it fell short</h3>Green tests, broken replay: only a human playtest caught it. A real API key leaked into the test server.</div><div><h3>What we changed</h3>A handbook for the agent, tests written first, and a real playtest every round.</div></div>` +
+        `<div class="figs rv" data-b="1"><div><b data-count="39">0</b>AI tasks logged</div><div><b data-count="13">0</b>accepted only after fixes</div><div><b data-count="23">0</b>tasks where a browser test caught a problem</div></div>`; },
+    notes: `<b>Say:</b> We built it with Claude Code, one task at a time: an issue, a failing test first, the code, checks in real Chrome, and an entry in our AI log. <b>(next)</b> The honest part: AI was great at scaffolding, tests and CI. But tests didn't catch everything. A real person playing caught a replay bug that seven green test runs missed. So we kept real playtests in the loop.<br><b>Tools:</b> Claude Code on Opus 5.5 wrote most of the code; Claude Haiku 5.5 matches tester words to questions; Whisper runs locally for transcripts; Playwright drives real Chrome with a fake screen and mic, on GitHub CI.<br><b>Setup:</b> CLAUDE.md handbook with eight invariants and hard-learned gotchas; decision records; a shift-handoff file; issue template with acceptance criteria; pre-push hook (lint, types, tests); a Stop hook that blocks until every commit is in the AI log.<br><b>Reflection:</b> 39 AI tasks in docs/ai-log: 25 accepted as is, 13 after fixes, 1 partial, 27 human corrections. Tasks where the problem was caught by: browser tests 23, review 13, unit tests 7, humans 7, real playtests 4, types 3. Least effective: a replay bug passed seven green E2E runs; early wording sounded machine-made.<br><b>How we adapted:</b> design review before code; check the real file, not just the return value; real playtests in the loop; a flaky test is a bug until proven otherwise; E2E pinned to the mock after a real key changed what it tested.` },
   { name: 'What’s next', focus: I.fog, cam: [[15, 24, -280], [15, 6, -400], 52], builds: 8, lights: true,
     html: () => { const n = [['Reminders study', 'with and without recall cards'], ['Labeled AI eval', 'then choose the model'], ['Isolated game origin', 'safer hosting'], ['Real accounts', 'Supabase and login'], ['Godot builds', 'threaded exports'], ['More features', 'found with developers'], ['A better UI', 'screen by screen']];
       return W.nextPos.map(([x, y, z], i) => label([x, y + 6.6, z], n[i][0], n[i][1], i + 1)).join('') + act(2) + `<div class="words rv"><h1 class="l sp">What we’d build next.</h1></div>`; },
-    notes: `<b>Say</b> (one island per press): a proper study, with and without recall cards; a labeled set to evaluate the AI matching before picking a model; hosting games on an isolated origin; real accounts on Supabase; Godot exports. And beyond the list: we'll keep finding what else Playmur should do, with the developers who use it, and keep polishing the UI.` },
+    notes: `<b>Say</b> (one island per press, quickly): Next: a proper study, with and without recall cards, so we can measure whether they help. A labeled test set before we choose the AI model. Safer game hosting, real accounts, Godot games. And we'll keep finding what else Playmur should do, with the developers who use it, and keep polishing the UI.` },
   { name: 'Come play a round', focus: P(I.block, 0, 0, 0), cam: [[90, 95, 70], [-60, -14, -170], 48], fog: [220, 700], ribbon: true, dur: 4.2,
-    html: () => `<div class="words rv" data-delay="1"><h1 class="m sp">Come play a round.</h1><div class="line sp">Code and report: github.com/PaprikaChen/Playtest_Platform</div></div>`,
-    notes: `<b>Say:</b> That's Playmur. The code and our report are on GitHub. Come play a round.` },
+    html: () => `<div class="words rv" data-delay="1"><h1 class="m sp">Come play a round.</h1><div class="line sp" style="font-weight:800;color:var(--ink)">Just play and talk.</div><div class="line sp">Code: <a class="lk" href="https://github.com/amilialiu25/Playtest_Platform" target="_blank">github.com/amilialiu25/Playtest_Platform</a></div>${REPORT ? `<div class="line sp">Report: <a class="lk" href="${REPORT}" target="_blank">our Google Doc</a></div>` : ''}</div>`,
+    notes: `<b>Say:</b> So next time Sam says "wait, where do I jump?", it doesn't get lost. That's Playmur. Just play and talk. The code and our report are linked here. Come play a round.<br><i>Close on the opening sentence.</i>` },
 ];
 STOPS.forEach(s => { s.builds = s.builds || 1; s.cam = s.cam.map(v => Array.isArray(v) ? new T.Vector3(...v) : v); s.focusV = Array.isArray(s.focus) ? new T.Vector3(...s.focus) : s.focus.clone(); });
 
 /* ---------- camera ---------- */
+const on = n => STOPS[idx].name === n;
 const cam = { pos: STOPS[0].cam[0].clone(), tgt: STOPS[0].cam[1].clone(), fov: 42, focus: STOPS[0].focusV.clone() };
 let flight = null, idx = 0, build = 0, arrivedAt = 0, now = 0;
 const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -1114,7 +1267,7 @@ function applyBuild(first) {
 }
 function showOverlay() {
   const s = STOPS[idx];
-  W.state.mOn = { hello: idx === 0 || idx === STOPS.length - 1, point: idx === 4, nod: idx === 6, come: idx === 7, map: idx === 11 };
+  W.state.mOn = { hello: idx === 0 || idx === STOPS.length - 1, point: on('One timeline'), nod: on('Their own words'), come: on('Try it'), map: on('What’s next') };
   ov.innerHTML = s.html(); splitWords(ov); ov.classList.remove('out');
   arrivedAt = now; applyBuild(true); s.enter && s.enter();
   for (let k = 1; k <= build; k++) s.build && s.build(k, true);
@@ -1168,7 +1321,7 @@ function openPresenter() {
 /* ---------- booth loop ---------- */
 let booth = false, boothT = 0;
 function setBooth(on) { booth = on; boothT = now; hud.textContent = on ? 'booth loop' : `${idx + 1} / ${STOPS.length}`; }
-const BOOTH = [0, 1, 2, 4, 5, 6, 7, 12];
+const BOOTH = ['Playmur', 'Players forget', 'Answers after the level', 'How teams playtest today', 'Hours of video', 'One timeline', 'How a playtest runs', 'One link', 'Their own words', 'Try it', 'Come play a round'].map(n => STOPS.findIndex(s => s.name === n));
 
 /* ---------- frame loop ---------- */
 const tmp = new T.Vector3();
@@ -1190,8 +1343,9 @@ function loop(ms) {
   W.state.gather += (g - W.state.gather) * Math.min(1, dt * 3);
   const stT = s.stamps ? (flight ? 0 : build + 1) : 4; W.state.stamps += (stT - W.state.stamps) * Math.min(1, dt * 3);
   W.state.climb = s.climb ? (flight ? 0 : Math.max(0, Math.min(6, (e - .5) * CLIMB_V))) : 6;
-  const tdT = idx === 4 && !flight ? 1 : 0; W.state.tidy += (tdT - W.state.tidy) * Math.min(1, dt * (tdT ? .9 : 4));
+  const tdT = on('One timeline') && !flight ? 1 : 0; W.state.tidy += (tdT - W.state.tidy) * Math.min(1, dt * (tdT ? .9 : 4));
   W.state.link = s.gather ? (flight ? 0 : Math.max(0, Math.min(1, (e - .8) / 3))) : 1;
+  { const rT = s.route && !flight ? build + 1 : (s.route ? W.state.route : 0); W.state.route += (rT - W.state.route) * Math.min(1, dt * (rT ? 2.2 : 5)); }
   W.state.mBig += ((idx === STOPS.length - 1 && !flight ? 1 : 0) - W.state.mBig) * Math.min(1, dt * 2);
   W.state.lit = W.state.lit.map((v, i) => v + (((s.lights && i < build) || idx === STOPS.length - 1 ? 1 : 0) - v) * Math.min(1, dt * 2.5));
   if (s.fog) W.state.fog = s.fog; else W.state.fog = [60, 260];
@@ -1220,7 +1374,7 @@ addEventListener('keydown', ev => {
   else if (k === 'd' || k === 'D') window.open(APP, '_blank');
   else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
 });
-addEventListener('click', ev => { if (ev.target.closest('#notes,#help,#rot')) return; if (booth) setBooth(false); if (matchMedia('(pointer:coarse)').matches && ev.clientX < innerWidth * .3) back(); else next(); });
+addEventListener('click', ev => { if (ev.target.closest('#notes,#help,#rot,a')) return; if (booth) setBooth(false); if (matchMedia('(pointer:coarse)').matches && ev.clientX < innerWidth * .3) back(); else next(); });
 
 /* start: #stop.build jumps straight there; ?booth=1 starts the loop */
 const m = location.hash.match(/^#(\d+)(?:\.(\d+))?/);

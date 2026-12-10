@@ -510,6 +510,93 @@
     { const dm = mat(0xfff6ee, { emissive: 0xffd27a, emissiveIntensity: .5 });
       for (let i = 0; i < nextPos.length - 1; i++) { const a = new T.Vector3(...nextPos[i]), b = new T.Vector3(...nextPos[i + 1]); for (let k = 1; k < 12; k++) { const d = new T.Mesh(new T.SphereGeometry(.28, 6, 4), dm); d.position.lerpVectors(a, b, k / 12); d.position.y += .4 + Math.sin(Math.PI * k / 12) * 3; scene.add(d); } } }
 
+    /* TODAY: a small satellite next to the block island. How teams playtest today: watch, record, survey. */
+    I.today = V(22, -2, -96);
+    const todaySpots = [], todayAnim = {};
+    { const c = I.today, ig = put(island(3.4, 3.2, 401, { debris: 2 }), c.x, c.y, c.z); flowers(ig, 2.8, 9, 402); rocks(ig, 2.6, 3, 403);
+      const g = new T.Group(); put(g, c.x, c.y, c.z);
+      const cd = [.64, .77], fc = face(cd[0], cd[1]), rx = [cd[1], -cd[0]];   // toward the camera; along the row (left → right on screen)
+      const spot = (t, d = 0) => [rx[0] * t + cd[0] * d, rx[1] * t + cd[1] * d];
+      // 1 watch over a shoulder: a player at a laptop, a watcher with a clipboard behind them
+      { const [x, z] = spot(-2.15, -.2), w = new T.Group(); w.position.set(x, .35, z); w.rotation.y = fc + 1.0; g.add(w);
+        const dk = desk(1); dk.position.set(0, 0, -.55); w.add(dk); const lp = laptop(TEX.game()); lp.position.set(0, .78, -.05); lp.rotation.y = Math.PI; dk.add(lp);
+        const st = stool(); st.position.set(0, 0, .15); w.add(st);
+        const pl = person(0x9fd3ff, 61, { seated: true, arms: 'forward' }); pl.position.set(0, .02, .15); pl.rotation.y = Math.PI; w.add(pl);
+        const wt = person(0xf6a6b8, 62, { clipboard: true }); wt.position.set(.8, 0, .65); wt.rotation.y = Math.PI * .8; w.add(wt);
+        todayAnim.player = pl; todayAnim.watcher = wt; todaySpots.push(w); }
+      // 2 record the session: a camera on a tripod pointed at a laptop on an empty desk
+      { const [x, z] = spot(0, -.1), w = new T.Group(); w.position.set(x, .35, z); w.rotation.y = fc; g.add(w);
+        const dk = desk(.9); dk.position.set(.55, 0, -.2); dk.rotation.y = -Math.PI / 2; w.add(dk); const lp = laptop(TEX.game()); lp.position.set(0, .78, 0); lp.rotation.y = 0; dk.add(lp);
+        const tri = new T.Group(); tri.position.set(-.75, 0, -.2); tri.rotation.y = Math.PI / 2; w.add(tri);
+        for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3, leg = mesh(new T.CylinderGeometry(.025, .03, 1.15, 5), C.ink); leg.position.set(Math.sin(a) * .2, .55, Math.cos(a) * .2); leg.rotation.set(Math.cos(a) * .32, 0, -Math.sin(a) * .32); tri.add(leg); }
+        const body = mesh(new T.BoxGeometry(.32, .26, .44), 0x2b2430); body.position.y = 1.22; tri.add(body);
+        const lens = mesh(new T.CylinderGeometry(.1, .12, .2, 10), 0x5a5f7a); lens.rotation.x = Math.PI / 2; lens.position.set(0, 1.22, .3); tri.add(lens);
+        const rec = new T.Mesh(new T.SphereGeometry(.045, 8, 6), mat(0xe8505b, { emissive: 0xe8505b, emissiveIntensity: 1.4 })); rec.position.set(.1, 1.39, .12); tri.add(rec);
+        todayAnim.rec = rec; todaySpots.push(w); }
+      // 3 a survey afterwards: the form on a stool, a gamepad dropped on the grass
+      { const [x, z] = spot(2.15, -.2), w = new T.Group(); w.position.set(x, .35, z); w.rotation.y = fc; g.add(w);
+        const st = stool(); st.scale.setScalar(1.25); w.add(st);
+        const form = canvasTex(160, 200, (x, ww, h) => { x.fillStyle = '#fffaf6'; x.fillRect(0, 0, ww, h); x.fillStyle = '#3575d4'; x.fillRect(0, 0, ww, 18); x.fillStyle = '#3a1f2b'; x.font = '800 15px Nunito, sans-serif'; x.fillText('Survey', 12, 42);
+          x.fillStyle = '#c9b6bd'; [[60, 120], [74, 96]].forEach(([y, l]) => x.fillRect(12, y, l, 6)); x.strokeStyle = '#c9b6bd'; x.lineWidth = 2; x.strokeRect(12, 92, 136, 26); x.strokeRect(12, 146, 136, 26);
+          x.fillStyle = '#5b4a4f'; x.font = '600 13px Nunito, sans-serif'; x.fillText('it was fine', 20, 110); x.fillText('no', 20, 164); });
+        const paper = new T.Mesh(new T.PlaneGeometry(.62, .78), new T.MeshStandardMaterial({ map: form, roughness: .8 })); paper.position.set(0, .66, 0); paper.rotation.x = -Math.PI / 2 + .55; paper.castShadow = true; w.add(paper);
+        const pad = gamepad(); pad.position.set(.6, .05, .35); pad.rotation.y = .7; pad.rotation.z = .15; w.add(pad);
+        todaySpots.push(w); }
+      const dm = mat(0xfff6ee, { emissive: 0xffd27a, emissiveIntensity: .5 }), a = new T.Vector3(I.block.x + 10, I.block.y + 1.5, I.block.z - 6), b = new T.Vector3(c.x - 4.5, c.y + .8, c.z + 1.5);
+      for (let k = 1; k < 10; k++) { const d = new T.Mesh(new T.SphereGeometry(.22, 6, 4), dm); d.position.lerpVectors(a, b, k / 10); d.position.y += Math.sin(Math.PI * k / 10) * 1.6; scene.add(d); }
+    }
+
+    /* RUNS: a second satellite, between the block island and the arena, for "How a playtest runs".
+       Four little stations in a row (upload, play and talk, recall card, developer review), each with a numbered flag. */
+    I.runs = new T.Vector3(-30, -3, -164);
+    const flags = [], routeDots = [], routeAt = [];
+    { const c = I.runs, ig = put(island(4.2, 3.4, 411, { debris: 2 }), c.x, c.y, c.z); flowers(ig, 3.6, 10, 412);
+      const g = new T.Group(); put(g, c.x, c.y, c.z);
+      const cd = [.34, .94], fc = face(cd[0], cd[1]), rx = [cd[1], -cd[0]];
+      const station = (t, d = 0) => { const w = new T.Group(); w.position.set(rx[0] * t + cd[0] * d, .35, rx[1] * t + cd[1] * d); w.rotation.y = fc; g.add(w); return w; };
+      // 1 upload: a crate with the ZIP and the questions on top
+      { const w = station(-3.3, -.3);
+        const zip = canvasTex(128, 128, (x, ww, h) => { x.fillStyle = '#e9c48f'; x.fillRect(0, 0, ww, h); x.strokeStyle = '#b98a5a'; x.lineWidth = 8; x.strokeRect(6, 6, ww - 12, h - 12); x.fillStyle = '#3a1f2b'; x.font = '900 40px Nunito, sans-serif'; x.textAlign = 'center'; x.fillText('ZIP', 64, 78); });
+        const crate = new T.Mesh(new T.BoxGeometry(.9, .75, .75), new T.MeshStandardMaterial({ map: zip, roughness: .8 })); crate.position.y = .38; crate.castShadow = true; w.add(crate);
+        const q = mesh(new T.BoxGeometry(.5, .02, .62), 0xffffff); q.position.set(.05, .77, 0); q.rotation.y = .3; w.add(q); }
+      // 2 play and talk: a tester on a beanbag with a laptop, a speech bubble over their head
+      { const w = station(-1.1, .1); w.add(beanbag(0xc9b8ff));
+        const pl = person(0xffc24b, 71, { seated: true, arms: 'forward' }); pl.position.set(0, .28, 0); w.add(pl);
+        const lp = laptop(TEX.game()); lp.position.set(0, .62, .55); lp.rotation.y = Math.PI; w.add(lp);
+        const bub = new T.Group(); bub.position.set(.55, 2.25, 0); w.add(bub);
+        const bb = mesh(new T.SphereGeometry(.42, 12, 8), 0xffffff); bb.scale.set(1.25, .8, .45); bub.add(bb);
+        [-.2, 0, .2].forEach(x => { const d = mesh(new T.SphereGeometry(.06, 6, 4), C.ink); d.position.set(x, 0, .2); bub.add(d); });
+        const tail = mesh(new T.ConeGeometry(.12, .3, 5), 0xffffff); tail.position.set(-.3, -.36, 0); tail.rotation.z = 2.5; bub.add(tail);
+        routeDots.bubble = bub; }
+      // 3 recall card: a card on an easel with the tester's own words and a replay
+      { const w = station(1.1, .1);
+        const card = canvasTex(220, 160, (x, ww, h) => { x.fillStyle = '#fffaf6'; x.fillRect(0, 0, ww, h); x.fillStyle = '#9fcbff'; rr(x, 12, 14, 76, 56, 6); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(42, 30); x.lineTo(62, 42); x.lineTo(42, 54); x.fill();
+          x.fillStyle = '#3575d4'; x.font = '900 18px Nunito, sans-serif'; x.fillText('0:12', 100, 34); x.fillStyle = '#3a1f2b'; x.font = '800 16px Nunito, sans-serif'; x.fillText('“wait, where', 100, 56); x.fillText('do I jump?”', 100, 76);
+          x.fillStyle = '#3575d4'; rr(x, 12, 110, 96, 30, 8); x.fillStyle = '#fff'; x.font = '800 14px Nunito, sans-serif'; x.fillText('Insert quote', 20, 130); x.fillStyle = '#e8dcdf'; rr(x, 118, 110, 90, 30, 8); x.fillStyle = '#5b4a4f'; x.fillText('Replay 10 s', 126, 130); });
+        [-.32, .32].forEach(x => { const l = mesh(new T.CylinderGeometry(.03, .04, 1.5, 5), C.wood); l.position.set(x, .72, -.1); l.rotation.x = -.15; w.add(l); });
+        const board = new T.Mesh(new T.PlaneGeometry(1.25, .9), new T.MeshStandardMaterial({ map: card, roughness: .8 })); board.position.set(0, 1.05, 0); board.rotation.x = -.12; board.castShadow = true; w.add(board); }
+      // 4 developer review: a desk with the timeline on the screen
+      { const w = station(3.3, -.3); const dk = desk(1.2); dk.rotation.y = Math.PI; w.add(dk);
+        const mon = monitor(TEX.timeline(), 1.05); mon.position.set(0, .76, .1); mon.rotation.y = Math.PI; dk.add(mon);
+        const dv = person(0xb7dd98, 72, { seated: true, arms: 'forward' }); dv.position.set(.65, .02, .55); dv.rotation.y = fc * 0 - .9; w.add(dv); }
+      // a numbered flag beside each station, and dotted steps between them
+      [-3.3, -1.1, 1.1, 3.3].forEach((t, i) => { const p = new T.Vector3(rx[0] * (t - .8) + cd[0] * -1.3, .35, rx[1] * (t - .8) + cd[1] * -1.3); routeAt.push(p.clone().multiplyScalar(K).add(c));
+        const f = new T.Group(); f.position.copy(p); g.add(f);
+        const pole = mesh(new T.CylinderGeometry(.04, .05, 2.2, 6), 0xfffaf6); pole.position.y = 1.1; f.add(pole);
+        const cloth = canvasTex(128, 96, (x, w, h) => { x.fillStyle = '#3575d4'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '900 70px Nunito, sans-serif'; x.textAlign = 'center'; x.fillText(String(i + 1), w / 2 - 6, 74); });
+        const fl = new T.Mesh(new T.PlaneGeometry(.8, .6), new T.MeshBasicMaterial({ map: cloth, side: T.DoubleSide, toneMapped: false })); fl.position.set(.42, 1.85, 0); f.add(fl);
+        const knob = new T.Mesh(new T.SphereGeometry(.07, 8, 6), mat(0xffc24b, { emissive: 0xffb020, emissiveIntensity: .8 })); knob.position.y = 2.22; f.add(knob);
+        f.rotation.y = fc; f.userData.cloth = fl; f.scale.setScalar(.001); flags.push(f); });
+      const dm = mat(0xffffff, { emissive: 0x9fcbff, emissiveIntensity: .9 });
+      for (let i = 0; i < 3; i++) { const seg = [], a = flags[i].position, b = flags[i + 1].position;
+        for (let k = 1; k < 9; k++) { const d = mesh(new T.SphereGeometry(.07, 6, 4), dm); d.position.lerpVectors(a, b, k / 9); d.position.y = .42 + Math.sin(Math.PI * k / 9) * .25; d.visible = false; g.add(d); seg.push(d); }
+        routeDots.push(seg); }
+      // stepping stones from the block island and on toward the arena
+      const sm = mat(0xfff6ee, { emissive: 0xffd27a, emissiveIntensity: .5 });
+      [[new T.Vector3(I.block.x - 10, I.block.y + 1.5, I.block.z - 2), new T.Vector3(c.x + 5, c.y + .8, c.z + 1)], [new T.Vector3(c.x - 4, c.y + .8, c.z + 3), new T.Vector3(I.arena.x + 8, I.arena.y + 1, I.arena.z - 10)]].forEach(([a, b]) => {
+        for (let k = 1; k < 12; k++) { const d = new T.Mesh(new T.SphereGeometry(.22, 6, 4), sm); d.position.lerpVectors(a, b, k / 12); d.position.y += Math.sin(Math.PI * k / 12) * 2; scene.add(d); } });
+    }
+
     /* MURMUR, the calf: our host, on five stops only. Placed on top of the existing scenes (nothing removed). */
     const MS = K * .85, murmurs = {};
     const addM = (key, c, x, z, dir, top = .35, k = K) => { const m = window.makeMurmur(); m.position.set(c.x + x * k, c.y + top * k, c.z + z * k); m.rotation.y = dir; m.scale.setScalar(MS); m.userData.home = m.position.clone(); scene.add(m); murmurs[key] = m; return m; };
@@ -518,6 +605,15 @@
     addM('nod', I.hub, 3.9, -2.5, face(.62, -.78));
     addM('come', I.hop, 3.1, 1.1, face(.47, .88), .35, 1);
     { const c = new T.Vector3(-12, 4, -326); const ig = put(island(2.6, 3, 333, { debris: 2 }), c.x, c.y, c.z, 1.5); flowers(ig, 2.2, 10, 334); addM('map', c, 0, 0, face(.45, .9), .35, 1.5).scale.multiplyScalar(2.2); }
+    // stop 5: Murmur floats in the lower-left of the view with a little wand and casts sparkles toward the timeline
+    const wand = new T.Group(); murmurs.point.add(wand);
+    { const stick = new T.Mesh(new T.CylinderGeometry(.025, .03, .62, 8), new T.MeshStandardMaterial({ color: 0x8a5a3c, roughness: .7 })); stick.position.y = .31; wand.add(stick);
+      const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .07 : .17, a = Math.PI / 2 + i * Math.PI / 5; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+      const star = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .06, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }), new T.MeshStandardMaterial({ color: 0xffd34d, emissive: 0xffb020, emissiveIntensity: .8, roughness: .4 }));
+      star.position.set(0, .7, -.03); wand.add(star); wand.userData.star = star; }
+    const sparkles = [];
+    { const sg = new T.OctahedronGeometry(1, 0); for (let i = 0; i < 14; i++) { const sp = new T.Mesh(sg, new T.MeshBasicMaterial({ color: [0xffc21a, 0xff7fae, 0x5aa8ff][i % 3], transparent: true, depthWrite: false, fog: false, toneMapped: false })); sp.visible = false; scene.add(sp); sparkles.push(sp); } }
+    murmurs.point.userData.armR.position.set(.6, 1.15, .2);
     if (murmurs.come) { const a = murmurs.come.userData.armR; a.position.set(.62, .95, .05); }
 
     /* the ribbon: one timeline that threads every island in order */
@@ -572,14 +668,33 @@
     }
     function setMurmur(t) {
       const M = murmurs;
-      Object.values(M).forEach((m, i) => { m.position.y = m.userData.home.y + Math.abs(Math.sin(t * 2 + i)) * .05 * MS; m.userData.ears.forEach(e => e.rotation.z = e.userData.s * (.18 + Math.sin(t * 2.6 + i) * .07)); });
+      Object.values(M).forEach((m, i) => { if (m === M.point) return; m.position.y = m.userData.home.y + Math.abs(Math.sin(t * 2 + i)) * .05 * MS; m.userData.ears.forEach(e => e.rotation.z = e.userData.s * (.18 + Math.sin(t * 2.6 + i) * .07)); });
       // stop 1 and the finale: waving hi; bigger in the finale so it reads from far away
       Object.entries(M).forEach(([k, m]) => { m.visible = !!state.mOn[k]; });
       const h = M.hello, big = 1 + state.mBig * 4; h.scale.setScalar(MS * big); h.userData.armL.position.set(-.5 - Math.abs(Math.sin(t * 6)) * .04, 1.0 + Math.sin(t * 6) * .04 + state.mBig * .15, .3);
       h.userData.head.rotation.z = .12 + Math.sin(t * 1.2) * .05;
-      // stop 5: points at the developer's screen, hops when the timeline appears
-      const p = M.point; p.userData.armR.position.set(.62, 1.22 + Math.sin(t * 4) * .03, .25); p.userData.head.rotation.y = -.35;
-      p.position.y = p.userData.home.y + Math.abs(Math.sin(t * 5)) * .35 * MS * state.tidy;
+      // stop 5: pinned to the camera, floating in the empty lower-left, waving a wand toward the timeline
+      const p = M.point;
+      if (p.visible) {
+        const D = 13, hh = D * Math.tan(camera.fov * Math.PI / 360), hw = hh * camera.aspect;
+        const fwd = new T.Vector3(), up = new T.Vector3(), right = new T.Vector3();
+        camera.getWorldDirection(fwd); right.crossVectors(fwd, camera.up).normalize(); up.crossVectors(right, fwd).normalize();
+        const base = camera.position.clone().addScaledVector(fwd, D).addScaledVector(right, -.73 * hw).addScaledVector(up, -.54 * hh + Math.sin(t * 1.6) * .03 * hh);
+        p.position.copy(base); p.quaternion.copy(camera.quaternion); p.rotateY(.3); p.rotateZ(Math.sin(t * 1.3) * .06);
+        p.scale.setScalar(D * .065);
+        const sw = Math.sin(t * 3.2);
+        p.userData.armR.position.set(.66 + sw * .03, 1.05 + Math.cos(t * 3.2) * .04, .42);
+        wand.position.copy(p.userData.armR.position); wand.position.z += .08; wand.rotation.set(.35, 0, -1.05 + sw * .2);
+        wand.userData.star.rotation.z = t * 2;
+        p.userData.head.rotation.set(0, -.2, .12 + Math.sin(t * 1.2) * .05);
+        p.updateMatrixWorld(true);
+        const tip = wand.userData.star.getWorldPosition(new T.Vector3());
+        const goal = camera.position.clone().addScaledVector(fwd, D).addScaledVector(right, -.25 * hw).addScaledVector(up, -.42 * hh);
+        sparkles.forEach((sp, k) => { const u = ((t * .35 + k / sparkles.length) % 1); sp.visible = true;
+          sp.position.lerpVectors(tip, goal, u); sp.position.addScaledVector(up, Math.sin(Math.PI * u) * .12 * hh + Math.sin(k * 7.1 + t * 3) * .05 * hh);
+          sp.position.addScaledVector(right, Math.sin(k * 3.7) * .12 * hw * u);
+          const sc = D * .011 * Math.min(1, u * 5, (1 - u) * 4) * (.7 + .3 * Math.sin(t * 9 + k)); sp.scale.setScalar(Math.max(.001, sc)); sp.rotation.set(t * 2 + k, t * 3, 0); sp.material.opacity = Math.min(1, (1 - u) * 3); });
+      } else sparkles.forEach(sp => { sp.visible = false; });
       // stop 7: looks up at the thought bubble and nods
       const n = M.nod; n.userData.head.rotation.x = -.25 + Math.max(0, Math.sin(t * 3)) * .18; n.userData.head.rotation.z = .1;
       // stop 8: pats the empty chair, waves you over
@@ -592,7 +707,7 @@
     }
     function resize(w, h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     function look(pos, target, fov) { camera.position.set(...pos); camera.lookAt(...target); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } }
-    const state = { gather: 1, ribbon: true, fog: [60, 260], lit: [0, 0, 0, 0, 0, 0, 0], climb: 6, tidy: 0, link: 1, stamps: 4, mBig: 0, mOn: {} };
+    const state = { gather: 1, ribbon: true, fog: [60, 260], lit: [0, 0, 0, 0, 0, 0, 0], climb: 6, tidy: 0, link: 1, stamps: 4, mBig: 0, mOn: {}, route: 0 };
     let tidyShown = -1;
     function frame(t, focus) {
       aimSun(focus || I.hub);
@@ -609,6 +724,13 @@
       stamps.forEach((s, i) => { const k = Math.max(0, Math.min(1, state.stamps - i)); const pop = k < 1 ? k * (1 + Math.sin(Math.PI * k) * .5) : 1; s.scale.setScalar(Math.max(.001, pop)); });
       nextMats.forEach((ms, i) => { const k = state.lit[i]; ms.forEach(m => { m.opacity = .55 + .45 * k; m.transparent = k < .99; }); const L = nextLanterns[i]; L.userData.glow.material.emissiveIntensity = .4 + 2 * k; L.children.forEach(c => { if (c.isPointLight) c.intensity = 1 + 6 * k; if (c.material && c.material.opacity !== undefined && c !== L.userData.glow && c.material.transparent) c.material.opacity = .08 + .3 * k; });
         const lk = locks[i]; lk.userData.shackle.position.y = .86 + Math.min(1, k * 2) * .45; lk.userData.shackle.rotation.y = Math.min(1, k * 2) * 1.2; const g = Math.max(0, (k - .55) / .45); lk.scale.setScalar(Math.max(.001, 1.8 * (1 - g))); lk.position.y = .4 + g * 2; });
+      // today satellite: the watcher glances between the player and us, the camera's light blinks
+      todayAnim.watcher.userData.head.rotation.y = Math.sin(t * .9) * .5; todayAnim.player.userData.head.rotation.x = Math.sin(t * 4) * .04;
+      todayAnim.rec.visible = Math.floor(t * 1.6) % 2 === 0;
+      // route flags pop in one by one; the dots between them follow
+      flags.forEach((f, i) => { const k = Math.max(0, Math.min(1, state.route - i)); const pop = k < 1 ? k * (1 + Math.sin(Math.PI * k) * .35) : 1; f.scale.setScalar(Math.max(.001, pop)); f.userData.cloth.rotation.y = Math.sin(t * 2 + i) * .18; });
+      routeDots.forEach((seg, i) => seg.forEach((d, k) => { d.visible = state.route - 1 - i > k / seg.length; }));
+      routeDots.bubble.position.y = 2.25 + Math.sin(t * 2.2) * .08; routeDots.bubble.rotation.z = Math.sin(t * 1.4) * .06;
       ribbon.visible = state.ribbon; scene.fog.near = state.fog[0]; scene.fog.far = state.fog[1];
       renderer.render(scene, camera);
     }
@@ -618,6 +740,7 @@
     }
     const surveyHeads = () => surveyFolk.map(p => wpos(p.userData.head));
     const heads = { answerer: () => wpos(hubAnswerer.userData.head), climber: () => wpos(climber.userData.head), talker: () => wpos(hubTalker.userData.head), dev: () => wpos(hubDev.userData.head), peakTop: () => wpos(peakLedges[6]) };
-    return { renderer, scene, camera, curve, I, K, state, plats, player, look, frame, resize, project, peakLedges, nextPos, surveyHeads, heads };
+    const todayPos = i => wpos(todaySpots[i]); const routePos = i => routeAt[i].clone();
+    return { todayPos, routePos, renderer, scene, camera, curve, I, K, state, plats, player, look, frame, resize, project, peakLedges, nextPos, surveyHeads, heads };
   };
 })();
