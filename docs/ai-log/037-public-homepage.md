@@ -5,10 +5,10 @@ issue: null
 agent: claude-code
 model: claude-opus-5-5
 type: feature
-commits: [514d10e]
+commits: [514d10e, 4634cdc]
 outcome: accepted-with-fixes
 human_corrections: 1
-caught_by: [browser-test, human]
+caught_by: [browser-test, review, human]
 ---
 ## Requirement
 One public front door for the site. `/` was the creator dashboard, so invited players who reached the root had no way in.
@@ -36,6 +36,9 @@ login → `/projects`. Screenshots at 1440/375 px checked: they caught a wrapped
 clipped at 375 px, both fixed.
 **Not verified:** a Next dev-overlay "1 Issue" badge appeared on 2 cold-start runs and never in 9 instrumented reruns, with
 no console errors. Its cause is unknown (dev-only).
+
+Self-review afterwards (`4634cdc`) found that links copied with trailing punctuation ("…/t/TOKEN.", "(…)", "。") were
+rejected, and that `HEAD /` still hit the login gate. Both are fixed with unit tests.
 
 ## Human correction / what we learned
 The first wireframe used the chat widget's theme variables and rendered dark; the human asked for it to match our light
