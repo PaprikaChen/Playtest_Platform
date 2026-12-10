@@ -36,6 +36,7 @@ const TOKEN_MEDIA_API = /^\/api\/sessions\/[^/]+\/(recording|thumbnail)$/;
  * protected by default.
  */
 export function isPublicPath(pathname: string, method: string, search: URLSearchParams): boolean {
+  if ((pathname === "/" || pathname === "/join") && method === "GET") return true; // public homepage and its join box
   if (pathname === "/login" || pathname === "/api/auth/login") return true;
   if (pathname.startsWith("/t/") || pathname.startsWith("/g/")) return true; // tester page, game files (token-gated)
   if (pathname.startsWith("/_next/") || pathname === "/favicon.ico") return true;
@@ -45,8 +46,11 @@ export function isPublicPath(pathname: string, method: string, search: URLSearch
   return false;
 }
 
+/** The creator dashboard (the list of games). `/` is the public homepage. */
+export const DASHBOARD_PATH = "/projects";
+
 /** Where to go after login: same-site paths only ("/x", not "//evil.example" or "/\evil.example"). */
 export function safeNext(next: unknown): string {
   const s = typeof next === "string" ? next : "";
-  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : "/";
+  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : DASHBOARD_PATH;
 }

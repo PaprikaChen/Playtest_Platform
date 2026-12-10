@@ -7,7 +7,7 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 const ZIP = path.resolve(__dirname, "../samples/lantern-hop.zip");
 
 async function gameWithInvite(page: Page, name: string) {
-  await page.goto("/");
+  await page.goto("/projects");
   await page.getByLabel("Game name").fill(name);
   await page.getByRole("button", { name: "Create game" }).click();
   await page.waitForURL(/\/projects\/.+\?tab=share/);
@@ -39,7 +39,7 @@ async function surveyWithOneCard(context: BrowserContext, invite: string) {
 }
 
 test("creator: actions that refresh the page keep you on the same tab", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/projects");
   await page.getByLabel("Game name").fill("Tab Stays");
   await page.getByRole("button", { name: "Create game" }).click();
   await page.waitForURL(/\?tab=share/);
@@ -73,7 +73,7 @@ test("survey: 'Add to my answer' then an immediate reload keeps both the text an
 });
 
 test("creator: double-clicking create/save buttons does the action once", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/projects");
   const name = `Double Click ${Date.now()}`; // unique per run: tests share one database across repeats
   await page.getByLabel("Game name").fill(name);
   await page.getByRole("button", { name: "Create game" }).dblclick();

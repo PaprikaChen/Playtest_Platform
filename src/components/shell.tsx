@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { creatorPassword } from "@/lib/creator-auth";
 import { listProjects } from "@/lib/repo";
+import { REPO_URL } from "@/lib/site";
 import { ParticleOrb } from "./particle-orb";
 import { ProjectSwitcher } from "./project-switcher";
 import { Logo } from "./ui";
 
-const REPO_URL = "https://github.com/PaprikaChen/Playtest_Platform";
 
 /** Creator app shell: logo, game switcher, alpha notice, and the floating "say hi" mascot. */
 export function Shell({ children, projectId }: { children: React.ReactNode; projectId?: string }) {
@@ -14,7 +14,7 @@ export function Shell({ children, projectId }: { children: React.ReactNode; proj
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5 font-display text-[18px] font-semibold tracking-tight">
+          <Link href="/projects" className="flex shrink-0 items-center gap-2.5 font-display text-[18px] font-semibold tracking-tight">
             <Logo /> Playmur
           </Link>
           <span className="hidden shrink-0 text-sm text-muted lg:block">Hear what players murmur.</span>

@@ -6,7 +6,7 @@ const shot = (page: Page, name: string) => page.screenshot({ path: path.join(SHO
 
 // Issue #53: the floating particle mascot on creator pages.
 test("creator mascot: opens the contact panel, drags, snaps to a side, fits a phone", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/projects");
   const orb = page.getByRole("button", { name: "Say hi to the team" });
   await expect(orb).toBeVisible();
 
@@ -67,7 +67,7 @@ test("reduced motion: the orb is drawn once and does not animate", async ({ brow
     const raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) => raf((t) => { (window as unknown as { __countFrame: () => void }).__countFrame(); cb(t); });
   });
-  await page.goto("/");
+  await page.goto("/projects");
   await expect(page.getByRole("button", { name: "Say hi to the team" })).toBeVisible();
   const before = frames;
   await page.waitForTimeout(1500);
