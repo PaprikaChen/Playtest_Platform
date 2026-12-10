@@ -92,6 +92,13 @@ body {
   .num { font-variant-numeric: tabular-nums; }
 }
 
+/* Headings use Nunito at the deck's weight. Unlayered on purpose: it must win over the font-semibold utility. */
+.font-display { font-weight: 800; letter-spacing: -0.015em; }
+
+/* Murmur (components/murmur.tsx) bobs gently while something is loading; still under reduced motion. */
+@keyframes murmur-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1.5deg); } }
+@media (prefers-reduced-motion: no-preference) { .murmur-bob { animation: murmur-bob 2.4s ease-in-out infinite; } }
+
 /* Logo: the moment dot slides along the timeline on hover (components/ui.tsx). */
 .logo .logo-dot, .logo .logo-play { transform-box: fill-box; transform-origin: center; transition: transform .45s cubic-bezier(.2,.9,.3,1.2); }
 a:hover > .logo .logo-dot { transform: translateX(4px); }

@@ -29,6 +29,11 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   await expect(link).toBeVisible();
   const invitePath = (await link.getAttribute("href"))!;
   await shot(page, "e2e-1-creator-setup");
+  // Empty feedback tab: Murmur points at the next step.
+  await page.getByRole("link", { name: /^Feedback/ }).click();
+  await expect(page.getByText("No feedback yet")).toBeVisible();
+  await shot(page, "e2e-1b-no-feedback");
+  await page.getByRole("link", { name: /^Share & builds/ }).click();
 
   // ---------- tester: consent ----------
   const tester = await context.newPage();
@@ -50,6 +55,8 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   await expect(tester.getByText("Recording", { exact: true })).toBeVisible({ timeout: 60_000 });
   const game = tester.frameLocator('iframe[title="Game"]');
   await expect(game.locator("canvas")).toBeVisible();
+  await expect(tester.getByText("Nothing yet")).toBeVisible(); // empty notes, with Murmur
+  await shot(tester, "e2e-3a-notes-empty");
   await game.locator("canvas").click();
   const t0 = Date.now();
   // Move right and jump for a few seconds so the recording has real gameplay.
@@ -86,6 +93,7 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   await expect(tester.getByTestId("particle-orb")).toHaveCount(0);
   await tester.getByRole("button", { name: "Finish and answer questions" }).click();
   await expect(tester.getByRole("dialog", { name: "Wrapping up your playtest" })).toBeVisible();
+  await shot(tester, "e2e-3b-wrapping-up");
   await tester.waitForURL(/\/survey\//, { timeout: 60_000 });
   const sessionId = tester.url().split("/").pop()!;
 
@@ -228,6 +236,7 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
 
   await tester.getByRole("button", { name: "Submit feedback" }).click();
   await expect(tester.getByRole("heading", { name: /Thanks for playtesting/ })).toBeVisible();
+  await shot(tester, "e2e-5a-thanks");
 
   // ---------- developer review ----------
   await page.goto(`/sessions/${sessionId}`);
