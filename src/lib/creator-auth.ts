@@ -36,7 +36,7 @@ const TOKEN_MEDIA_API = /^\/api\/sessions\/[^/]+\/(recording|thumbnail)$/;
  * protected by default.
  */
 export function isPublicPath(pathname: string, method: string, search: URLSearchParams): boolean {
-  if ((pathname === "/" || pathname === "/join") && method === "GET") return true; // public homepage and its join box
+  if ((pathname === "/" || pathname === "/join") && (method === "GET" || method === "HEAD")) return true; // public homepage and its join box
   if (pathname === "/login" || pathname === "/api/auth/login") return true;
   if (pathname.startsWith("/t/") || pathname.startsWith("/g/")) return true; // tester page, game files (token-gated)
   if (pathname.startsWith("/_next/") || pathname === "/favicon.ico") return true;
