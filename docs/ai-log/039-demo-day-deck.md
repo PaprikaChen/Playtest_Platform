@@ -5,7 +5,7 @@ issue: null
 agent: claude-code
 model: claude-opus-5-5
 type: docs
-commits: [c948d40, f65e738]
+commits: [51c4de5, 35ececc, 5e4d6f3]
 outcome: accepted-with-fixes
 human_corrections: 12
 caught_by: [browser-test, human]
@@ -26,14 +26,16 @@ act out each page's content, bigger islands, bubbles with specific vignettes; th
 - Per-page scenes: a climber on the peak, testers with thought bubbles, a developer buried in tapes that tidy into a
   timeline, testers' homes linked to one lantern, a living room, a quest board, a robot and an inspector, padlocks.
 - `storyboard-v3.html`: one wireframe and rationale per page. Nunito bundled under `vendor/fonts` (OFL).
-- Mascot Murmur (`murmur.js`, `mascot.html`, f65e738): toon cow sticker after the human's reference, with a
+- Mascot Murmur (`murmur.js`, `mascot.html`, 35ececc): toon cow sticker after the human's reference, with a
   Switch-like console charm; shown only on pages 1, 5, 7, 8, 12, 13. Page 12 gains "More features" and "A better UI".
+- Phone viewing and a UI proposal (5e4d6f3): tap left/right to navigate, a portrait hint, a single-file
+  `deck-single.html`; `ui-proposal.html` plans three tiers for bringing the deck's look and Murmur into the app.
 - Figures on the accomplishments page counted from the repo: 127 unit + 22 E2E tests, 19 merged PRs.
 
 ## Validation
 - Playwright (real Chrome, `--use-gl=angle`): full 13-stop key-through, ~60 fps, `errors []`; per-stop screenshots
   reviewed; storyboard page has no horizontal scroll at 375 and 1440 px.
-- Not verified: the projector at the venue; the live-site URL for the D key (not in the repo).
+- Not verified: the projector at the venue; opening deck-single.html on an iPhone; the live-site URL for the D key (not in the repo).
 
 ## Human correction / what we learned
 Seven direction changes on the deck, then five on the mascot (sticker style instead of a generic model, rounded
