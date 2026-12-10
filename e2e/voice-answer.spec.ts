@@ -6,7 +6,7 @@ const ZIP = path.resolve(__dirname, "../samples/lantern-hop.zip");
 const SHOTS = path.resolve(__dirname, "../docs/screenshots");
 
 async function surveyUrl(page: Page, tester: Page) {
-  await page.goto("/");
+  await page.goto("/projects");
   await page.getByLabel("Game name").fill(`Voice ${Date.now()}`);
   await page.getByRole("button", { name: "Create game" }).click();
   await page.waitForURL(/\/projects\//);

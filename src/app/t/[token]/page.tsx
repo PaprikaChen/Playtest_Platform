@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Logo } from "@/components/ui";
 import { getBuild, getProject, getQuestionnaire, inviteByToken } from "@/lib/repo";
 import { TesterApp } from "./tester-app";
 
@@ -18,7 +20,8 @@ export default async function TesterPage({ params }: { params: Promise<{ token: 
       <main className="min-h-screen grid place-items-center p-6">
         <div className="card max-w-md text-center">
           <h1 className="font-semibold">This playtest link isn&apos;t active</h1>
-          <p className="text-sm text-muted mt-2">Ask the developer for a new link.</p>
+          <p className="text-sm text-muted mt-2">The developer may have turned it off. Ask them for a new link.</p>
+          <Link href="/" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline"><Logo size={20} /> Go to Playmur home</Link>
         </div>
       </main>
     );

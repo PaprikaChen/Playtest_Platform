@@ -39,7 +39,7 @@ export function ProjectSwitcher({ projects, currentId }: { projects: { id: strin
           ))}
           <div className="my-1 h-px bg-line" />
           <Link href="/#new-game" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-sm text-accent-strong hover:bg-accent-soft">+ New game</Link>
-          <Link href="/" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-sm hover:bg-background">All games</Link>
+          <Link href="/projects" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-sm hover:bg-background">All games</Link>
         </div>
       )}
     </div>
