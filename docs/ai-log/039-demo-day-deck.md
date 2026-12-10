@@ -5,9 +5,9 @@ issue: null
 agent: claude-code
 model: claude-opus-5-5
 type: docs
-commits: [c948d40]
+commits: [c948d40, f65e738]
 outcome: accepted-with-fixes
-human_corrections: 7
+human_corrections: 12
 caught_by: [browser-test, human]
 ---
 ## Requirement
@@ -26,6 +26,8 @@ act out each page's content, bigger islands, bubbles with specific vignettes; th
 - Per-page scenes: a climber on the peak, testers with thought bubbles, a developer buried in tapes that tidy into a
   timeline, testers' homes linked to one lantern, a living room, a quest board, a robot and an inspector, padlocks.
 - `storyboard-v3.html`: one wireframe and rationale per page. Nunito bundled under `vendor/fonts` (OFL).
+- Mascot Murmur (`murmur.js`, `mascot.html`, f65e738): toon cow sticker after the human's reference, with a
+  Switch-like console charm; shown only on pages 1, 5, 7, 8, 12, 13. Page 12 gains "More features" and "A better UI".
 - Figures on the accomplishments page counted from the repo: 127 unit + 22 E2E tests, 19 merged PRs.
 
 ## Validation
@@ -34,6 +36,7 @@ act out each page's content, bigger islands, bubbles with specific vignettes; th
 - Not verified: the projector at the venue; the live-site URL for the D key (not in the repo).
 
 ## Human correction / what we learned
-Seven direction changes: font, a clearer problem page, scenes that show the content instead of decoration, bubbles that
+Seven direction changes on the deck, then five on the mascot (sticker style instead of a generic model, rounded
+horns, droopy eyes, D-shaped ears twice, a bigger charm). Deck changes: font, a clearer problem page, scenes that show the content instead of decoration, bubbles that
 keep the background, a recall bubble with context instead of a bare timestamp, legible secondary text, and stronger
 storytelling on results. Lesson: a picture needs the audience's context, so draw the situation, not the data label.
