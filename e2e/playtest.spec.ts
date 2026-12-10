@@ -11,7 +11,7 @@ test("creator setup → tester plays with screen + mic → recall questionnaire 
   const log: Record<string, unknown> = {};
 
   // ---------- creator ----------
-  await page.goto("/");
+  await page.goto("/projects");
   await page.getByLabel("Game name").fill("Lantern Hop");
   await page.getByLabel("What are you testing?").fill("Levels 1–2, new jump tuning");
   await page.getByRole("button", { name: "Create game" }).click();
