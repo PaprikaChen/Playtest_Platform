@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playmur Storyboard</title>
+<style>
+:root{--ink:#3b2620;--sky:#eaf3ff;--blue:#3575d4;--lantern:#ffc24b;--mute:#7c6c65;--line:#e3d9d4;
+  --sans:"SF Pro Rounded","SF Pro Display",-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(var(--sky),#fff 420px);color:var(--ink);font-family:var(--sans);padding:40px 16px 80px}
+main{max-width:1240px;margin:0 auto}
+h1{font-size:36px;margin:0}
+.lead{font-size:18px;color:#5d4b44;line-height:1.6;max-width:900px;margin:10px 0 26px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:34px}
+.legend div{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.45;flex:1;min-width:220px}
+.legend b{display:block;font-size:16px}
+.stop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;background:#fff;border:2.5px solid var(--ink);border-radius:26px;padding:22px;margin-bottom:18px}
+@media (max-width:900px){.stop{grid-template-columns:1fr}}
+.stop img{width:100%;display:block;border-radius:16px;border:2px solid var(--ink)}
+.hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hd h2{margin:0;font-size:26px}
+.pill{font-size:14px;font-weight:700;border-radius:999px;padding:3px 11px;background:var(--sky);border:1.5px solid var(--ink)}
+.pill.y{background:#fff3d6}
+.sec{margin-top:12px}
+.sec h3{font-size:14px;margin:0 0 4px;color:var(--blue)}
+.sec p,.sec li{font-size:15.5px;line-height:1.55;margin:0}
+.sec ul{margin:0;padding-left:18px}
+.notes{margin-top:14px;background:#fbf7f4;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.55;font-style:italic;color:#4e3b34}
+.notes b{font-style:normal;display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.trans{display:flex;align-items:center;gap:14px;margin:-4px 0 18px 40px;font-size:15px;color:#4e3b34}
+.trans span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--lantern);border:2px solid var(--ink);display:grid;place-items:center;font-weight:800}
+.tracks{background:#fff;border:2.5px solid var(--ink);border-radius:22px;padding:20px 24px;margin-top:28px}
+.tracks h2{margin:0 0 10px;font-size:24px}
+.tracks table{border-collapse:collapse;width:100%;font-size:15.5px}
+.tracks td,.tracks th{border-top:1.5px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<main>
+  <h1>Playmur 展位演示：分镜</h1>
+  <p class="lead">整个演示是<b>一座低多边形浮空岛</b>（Lantern Hop 关卡就在岛上），所有“页”都是同一个 3D 世界里的不同镜头位置。屏幕上的字很少，只放观众需要一眼看到的东西；信息主要靠你讲（每站下面的讲稿）。下面的图是用真实 3D 场景渲染的静帧。</p>
+  <div class="legend">
+    <div><b>两层画面</b>后面是 3D 世界（镜头一直在动），前面是 2D 卡片（文字清晰，棕色描边，和小牛的画风一致）。</div>
+    <div><b>转场方式</b>不翻页。按空格时镜头飞到下一个位置，2 到 3 秒，卡片从场景里升起或沉下去。</div>
+    <div><b>颜色含义</b>黄色高亮 = 测试者的原话；蓝色虚线框 = AI 改写；蓝色按钮 = 能点的东西。</div>
+    <div><b>展位模式</b>没人按键就一直循环第 1 站；数字键 1 到 7 随时跳到任意一站。</div>
+  </div>
+
+  <section class="stop">
+    <img src="storyboard/k1.jpg" alt="Stop 1 keyframe">
+    <div>
+      <div class="hd"><h2>1. 展位循环</h2><span class="pill">一直循环</span><span class="pill y">吸引路人</span></div>
+      <div class="sec"><h3>屏幕上</h3><p>浮空岛、Lantern Hop 平台、跳来跳去的小角色、飘走的对话气泡；左下 Playmur 标题，右下“Come play a round”。</p></div>
+      <div class="sec"><h3>动画</h3><ul><li>镜头绕岛慢慢转，约 40 秒一圈</li><li>每 3 秒左右角色头上冒出一句话（中英都有），往上飘，越飘越淡，最后消失</li><li>灯笼轻轻上下浮动，云海缓慢漂移</li></ul></div>
+      <div class="notes"><b>讲稿（有人停下来时）</b>“Every bubble you see is something a player said out loud while playing. Watch them float away. That's what happens to most playtest feedback.”</div>
+    </div>
+  </section>
+  <div class="trans"><span>→</span>按空格：镜头停止旋转，锁定刚冒出的那句话，跟着它往上仰拍进天空（约 2 秒），标题卡沉下去。</div>
+
+  <section class="stop">
+    <img src="storyboard/k2.jpg" alt="Stop 2 keyframe">
+    <div>
+      <div class="hd"><h2>2. 那一刻没了</h2><span class="pill">约 25 秒</span><span class="pill y">问题</span></div>
+      <div class="sec"><h3>屏幕上</h3><p>天空里那句话快看不见了；一张问卷卡片落下来：“Was anything confusing?”，答案只打出了“it was hard… somewhere?”。右上角计数器。</p></div>
+      <div class="sec"><h3>动画</h3><ul><li>答案一个字一个字打出来，光标在闪</li><li>计数器是真的：数刚才循环里角色说了几句，对比“made it into the survey: 0”</li></ul></div>
+      <div class="notes"><b>讲稿</b>“Ten minutes later the survey asks: was anything confusing? And they write: it was hard… somewhere. The developer can't tell where, or why. Players forget, and recalling takes effort.”</div>
+    </div>
+  </section>
+  <div class="trans"><span>→</span>问卷卡片翻转消失，镜头俯冲回岛上；一条发光的蓝色时间线沿着关卡从起点“画”到终点门口（约 1.5 秒），天上的话一句句落回线上，变成黄色的钉子。</div>
+
+  <section class="stop">
+    <img src="storyboard/k3.jpg" alt="Stop 3 keyframe">
+    <div>
+      <div class="hd"><h2>3. Playmur 接住它</h2><span class="pill">约 30 秒</span><span class="pill y">解决方案</span></div>
+      <div class="sec"><h3>屏幕上</h3><p>时间线穿过关卡，每个钉子挂着时间和原话；底部一句“Every word stays where it was said.”</p></div>
+      <div class="sec"><h3>动画</h3><ul><li>镜头贴着时间线低角度缓慢推进（最有空间感的一个镜头）</li><li>角色每经过一个钉子，钉子亮一下</li></ul></div>
+      <div class="notes"><b>讲稿</b>“With Playmur, testers play right in the browser. Screen and mic are recorded on one timeline, and anything they say or type is pinned to the exact moment.”</div>
+    </div>
+  </section>
+  <div class="trans"><span>→</span>镜头沿时间线“坐过山车”往前飞到尽头（约 2.5 秒），时间线尽头往上翘进天空，卡片从线上一张张升起。</div>
+
+  <section class="stop">
+    <img src="storyboard/k4.jpg" alt="Stop 4 keyframe">
+    <div>
+      <div class="hd"><h2>4. 你的话，还给你</h2><span class="pill">约 40 秒，之后接现场 demo</span><span class="pill y">核心功能</span></div>
+      <div class="sec"><h3>屏幕上</h3><p>三张 recall card：时间、原话（黄色高亮）、10 秒回放缩略图、中性提示；中间那张展开 AI 改写（蓝色虚线框）。底部：“Nothing is filled in automatically.”</p></div>
+      <div class="sec"><h3>动画</h3><ul><li>卡片依次升起；第二张展开“One way to put it (AI)”</li><li>点“Insert quote”时，原话飞进问卷答案框</li><li>按 D 切到真实 app 演示，或者直接让观众玩一局</li></ul></div>
+      <div class="notes"><b>讲稿</b>“After playing, each question shows recall cards: your own words, when you said them, and a 10-second replay. The AI can only point at comment IDs, so it can't put words in your mouth. Any AI rewording is labeled, and the questionnaire never waits for AI. Want to try it?”</div>
+    </div>
+  </section>
+  <div class="trans"><span>→</span>（给助教的 5 分钟版本）镜头从天空拉远、横摇到旁边的工坊小岛（约 2.5 秒）。</div>
+
+  <section class="stop">
+    <img src="storyboard/k5.jpg" alt="Stop 5 keyframe">
+    <div>
+      <div class="hd"><h2>5. 我们怎么用 AI 做的</h2><span class="pill">约 60 秒</span><span class="pill y">AI 使用</span></div>
+      <div class="sec"><h3>屏幕上</h3><p>传送带穿过 5 道拱门：Issue、Failing test、Code、Check、AI log；每个方块是一个 AI 任务，最后堆成 35 块（蓝色 = 直接接受，黄色 = 改过才接受）。</p></div>
+      <div class="sec"><h3>动画</h3><ul><li>方块经过每道拱门时拱门亮一下</li><li>有一块在 AI log 门前被拦住，盖上“logged”章才放行（Stop hook）</li><li>右下卡片：“7 green E2E runs missed a replay bug. One real playtest caught it.”</li></ul></div>
+      <div class="notes"><b>讲稿</b>“Claude Code wrote the code, but inside a harness we built: a CLAUDE.md handbook with eight invariants, failing tests first, real-Chrome end-to-end tests with a fake screen and mic, and a hook that won't let the agent stop until every commit is logged. 35 tasks, 13 human corrections. AI was great at reproducing bugs from traces; it was weakest when it guessed, so unproven fixes get reverted.”</div>
+    </div>
+  </section>
+  <div class="trans"><span>→</span>镜头一路往后、往上拉，雾慢慢散开，远处的岛一座座亮起灯笼（约 3 秒）。</div>
+
+  <section class="stop">
+    <img src="storyboard/k6.jpg" alt="Stop 6 keyframe">
+    <div>
+      <div class="hd"><h2>6. 下一关</h2><span class="pill">约 30 秒</span><span class="pill y">反思与路线图</span></div>
+      <div class="sec"><h3>屏幕上</h3><p>远处五座还没建好的岛：Reminders study、Labeled AI eval、Isolated game origin、Real accounts、Godot builds（来自你们初版的 Next levels）。</p></div>
+      <div class="sec"><h3>动画</h3><ul><li>每座岛的灯笼依次亮起，标签升起</li></ul></div>
+      <div class="notes"><b>讲稿</b>“Against our proposal: the upload-to-review workflow works, and every quote keeps its source. What we haven't proven yet is whether recall cards actually make feedback better. That's the first next level: a study with versus without reminders.”</div>
+    </div>
+  </section>
+  <div class="trans"><span>→</span>镜头继续拉到能看到整个世界，然后重新开始慢慢绕圈，20 秒后自动回到第 1 站。</div>
+
+  <section class="stop">
+    <img src="storyboard/k7.jpg" alt="Stop 7 keyframe">
+    <div>
+      <div class="hd"><h2>7. 回到循环</h2><span class="pill">约 10 秒</span><span class="pill y">邀请试玩</span></div>
+      <div class="sec"><h3>屏幕上</h3><p>全景，加一张卡片：“Come play a round. 60 seconds: play, talk out loud, then meet your own words.” 加上 GitHub 地址。</p></div>
+      <div class="sec"><h3>可选</h3><p>如果小牛定稿了，可以放在这里挥手说“Hi”，全场只出现这一次。</p></div>
+      <div class="notes"><b>讲稿</b>“Want to see your own words come back? It takes a minute.”</div>
+    </div>
+  </section>
+
+  <section class="tracks">
+    <h2>按观众停留时间选讲法</h2>
+    <table>
+      <tr><th>停留时间</th><th>走哪几站</th><th>重点</th></tr>
+      <tr><td>30 秒</td><td>1 → 2 → 3 → 4</td><td>每站一句话，然后邀请试玩</td></tr>
+      <tr><td>2 分钟</td><td>1 到 4，然后现场 demo</td><td>让对方玩一局，看到自己的话出现在 recall card 上</td></tr>
+      <tr><td>5 分钟（助教）</td><td>1 到 7，加 demo</td><td>第 5 站讲 AI 使用，第 6 站讲目标和反思</td></tr>
+    </table>
+  </section>
+</main>
+</body>
+</html>

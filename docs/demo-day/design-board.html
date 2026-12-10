@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck Design Board</title>
+<style>
+:root{--ink:#3b2620;--sky:#eaf3ff;--blue:#3575d4;--lantern:#ffc24b;--blush:#f6b0b3;--spot:#7f5a4f;--sans:"SF Pro Rounded","SF Pro Display",-apple-system,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(var(--sky),#fff 60%);color:var(--ink);font-family:var(--sans);padding:40px 16px}
+main{max-width:1180px;margin:0 auto}
+h1{font-size:34px;margin:0 0 6px}
+.sub{color:#7a6a63;font-size:18px;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:28px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:#fff;border-radius:24px;padding:26px;border:2.5px solid var(--ink)}
+.panel h2{font-size:20px;margin:0 0 4px}
+.panel .t{font-size:15px;color:#8a7a73;margin-bottom:16px}
+.cow{width:100%;height:auto;display:block}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.sw div{font-size:14px;line-height:1.35}
+.sw i{display:block;height:56px;border-radius:14px;border:2.5px solid var(--ink);margin-bottom:8px}
+.sw b{display:block}
+.rules{margin:22px 0 0;padding:0 0 0 18px;font-size:15px;line-height:1.6;color:#5d4b44}
+</style>
+</head>
+<body>
+<main>
+  <h1>Design board: cow mascot + palette A</h1>
+  <div class="sub">Draft for review. Same sticker style as the reference; the playtest touch is the gamepad in one hoof.</div>
+  <div class="grid">
+    <div class="panel">
+      <h2>Cow, v2</h2>
+      <div class="t">Shows up twice: the opening "moo… murmur" and the ending wave</div>
+      <img class="cow" src="cow.svg" alt="Cow mascot waving hi, holding a gamepad">
+    </div>
+    <div class="panel">
+      <h2>Palette A: Milk &amp; Sky</h2>
+      <div class="t">White page with a sky wash, brown ink lines from the cow</div>
+      <div class="sw">
+        <div><i style="background:#ffffff"></i><b>Milk</b>#FFFFFF, page</div>
+        <div><i style="background:#eaf3ff"></i><b>Sky</b>#EAF3FF, wash</div>
+        <div><i style="background:#3575d4"></i><b>Playmur blue</b>#3575D4, buttons</div>
+        <div><i style="background:#ffc24b"></i><b>Lantern</b>#FFC24B, highlights</div>
+        <div><i style="background:#f6b0b3"></i><b>Blush</b>#F6B0B3, warmth</div>
+        <div><i style="background:#7f5a4f"></i><b>Cow spot</b>#7F5A4F, accents</div>
+        <div><i style="background:#3b2620"></i><b>Ink</b>#3B2620, lines and text</div>
+      </div>
+      <ul class="rules">
+        <li>Everything drawn gets the same wobbly brown outline as the cow, so slides and mascot look like one sketchbook.</li>
+        <li>Tester quotes are in lantern yellow highlight; AI wording stays visibly separate (a dashed outline).</li>
+        <li>Blue only on things you can act on, like in the app.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+</body>
+</html>

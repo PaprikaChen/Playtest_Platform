@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playmur Scene Designs</title>
+<style>
+/* VOICE work doc for two presenters: one design per page before anything is built
+   IDEA a director's shot list: each page gets a wireframe of the frame plus what the island shows and why
+   PICTURE the 16:9 wireframes themselves, drawn in the deck's colours
+   COLOUR golden-hour sky in the frames, ink #3d1c26, product blue for bubbles, gold for what's new
+   TYPE Nunito (bundled with the deck)
+   LAYOUT one row per page: frame left, notes right; stacks on phones */
+@font-face{font-family:"Nunito";src:url(vendor/fonts/nunito-latin.woff2) format("woff2");font-weight:200 1000}
+:root{--ink:#3d1c26;--soft:#7a6168;--line:#eadfe1;--blue:#3575d4;--gold:#c98a00;--bg:#fff;--tint:#fbf5f2;--f:"Nunito","PingFang SC",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f4e9ea;--soft:#c2aeb3;--line:#3b2f33;--bg:#1b1517;--tint:#251d20;--blue:#7fa9ff;--gold:#ffc24b}}
+:root[data-theme="dark"]{--ink:#f4e9ea;--soft:#c2aeb3;--line:#3b2f33;--bg:#1b1517;--tint:#251d20;--blue:#7fa9ff;--gold:#ffc24b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f);padding:40px max(5vw,16px) 80px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:44px;line-height:1.1;margin:0}
+.lead{color:var(--soft);font-size:18px;max-width:54em;margin:.6em 0 0}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:26px 0 8px}
+.rules div{background:var(--tint);border-radius:12px;padding:14px 16px}
+.rules b{display:block;font-size:17px;font-weight:800}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;padding:30px 0;border-top:1px solid var(--line)}
+.row svg{width:100%;height:auto;display:block;border-radius:10px}
+h2{font-weight:800;font-size:24px;margin:0 0 2px;line-height:1.2}
+.part{font-size:14px;font-weight:700;color:var(--gold)}
+.k{font-size:14px;color:var(--soft);font-weight:800;margin:12px 0 2px}
+p{margin:0}
+.new{color:var(--blue);font-weight:700}
+ul{margin:4px 0 0;padding-left:1.2em}
+@media (max-width:760px){.row,.rules{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Playmur 每页场景设计稿</h1>
+<p class="lead">已按这份设计稿改进 deck.html（第 2、3、7、8、9 页按你的反馈调整过）。每页一张线框：左上是字，右边是岛。岛上的东西要直接演出这一页讲的事，不能只是摆设。岛整体放大约 1.4 倍，能放下一个小场景。第 3、7 页用<span class="new">泡泡</span>：泡泡里是一个很具体的小场景，不用和背景联动。</p>
+<div class="rules">
+<div><b>场景演内容</b>每个岛就是这一页那句话的画面版：看图就能猜到在讲什么。</div>
+<div><b>泡泡讲细节</b>需要讲“具体发生了什么”的页面用泡泡。一个泡泡只讲一个瞬间，跟着那一条文字一起出现。</div>
+<div><b>同一套画风</b>低多边形，黄昏光。小人还是胶囊身体加圆头，不做任何游戏 IP 的角色。</div>
+</div>
+<div id="rows"></div>
+</div>
+<script>
+/* wireframe vocabulary, drawn in a 640×360 frame:
+   T title lines (the real copy), I island [x, y, w, label], B bubble [x, y, r, lines, tail], L label [x, y, text], A arrow [x1,y1,x2,y2] */
+const PAGES = [
+  { n: 1, part: '开场', title: 'Playmur', lines: ['Helps game developers see where players', 'got stuck, and hear what they said about it.'],
+    islands: [[470, 205, 260, '主岛：开发者小屋 + 测试者']], labels: [[395, 165, '测试者在笔记本上玩'], [545, 150, '开发者的屏幕'], [470, 120, '说话泡泡沿丝带飘向开发者']], arrows: [[420, 160, 525, 140]],
+    what: '一个岛上同时有两个人：左边一个测试者坐在豆袋上用笔记本玩，边玩边冒出说话泡泡；右边是开发者的小木屋，窗里一块屏幕上是时间线。泡泡沿着蓝色丝带飘进开发者的屏幕，变成一个个金色的点。远处雾里是其他游戏的岛。',
+    why: '第一眼就讲清楚：谁在用（开发者）、发生了什么（测试者边玩边说）、Playmur 做了什么（把话带回给开发者）。' },
+  { n: 2, part: '第一部分：问题', title: 'Players tell you what’s wrong', lines: ['while they play.'],
+    islands: [[480, 215, 210, '雪峰：一个小人在往上爬']], labels: [[420, 250, '0:12 “wait, where do I jump?”'], [500, 175, '0:48 “oh, that lantern…”'], [540, 110, '山顶：问卷“I don’t remember exactly.”']],
+    what: '雪峰上有一个小人真的在往上爬（平台跳跃）。他每爬上一层台阶，就冒出一句话。爬得越高，下面的话越淡，最后消失在雾里。到山顶，弹出一张问卷卡，标着“The survey, 10 minutes later”，问题是“Was anything confusing?”，回答只有“I don’t remember exactly.”。',
+    why: '把“边玩边说 → 到问卷时忘了”演成一次爬山。左下角的分钟数照旧往上涨。' },
+  { n: 3, part: '第一部分：问题', title: 'Ask after the level, and you get', lines: ['answers like these.'], bubbles: true,
+    islands: [[505, 270, 200, '问卷岛（放大）']], bubbleList: [[420, 120, 46, ['脑袋里', '一片空白']], [530, 95, 46, ['对着14个跳点', '满头问号']], [600, 175, 44, ['长长的表格', '只写了 fine']], [430, 205, 42, ['竖大拇指', '身后摔了6次']]],
+    what: '问卷岛和头上的问号都保留。每说一条，对应的小人头上冒出一个泡泡（一次只显示一个，上一个会收起），泡泡里是那一刻：<ul><li><b>忘了：</b>小人的思考泡泡里只有一团灰雾，飘着一个问号。</li><li><b>说不清在哪：</b>泡泡里是关卡的缩略图，14 个跳点每个都亮着一个问号。</li><li><b>懒得打字：</b>泡泡里是一张拉得很长的空白表格，小人打了个哈欠，只写了“fine”。</li><li><b>说得太轻：</b>小人笑着竖大拇指；泡泡里同时在回放他在第 2 关掉下去 6 次。</li></ul>',
+    why: '这一页的四条都很抽象，泡泡把每一条变成一个看得懂的瞬间。左边的列表保持不变。' },
+  { n: 4, part: '第一部分：问题', title: 'So you scrub through hours of video', lines: ['to find one moment.'],
+    islands: [[490, 230, 230, '开发者的小屋']], labels: [[440, 185, '录像带和文件堆成山'], [545, 175, '屏幕：47:12 来回拖'], [500, 135, '咖啡杯越摞越高'], [590, 120, '墙上的钟在转']],
+    what: '开发者的小屋。桌上和地上堆满录像带和视频文件（session_03.mp4、session_04_final2.mp4），屏幕上的进度条在 47:12 附近来回拖。旁边的咖啡杯一个个摞起来，墙上的钟转得很快。现在飘在天上的卡片会落到这堆东西里。',
+    why: '这一页讲开发者的痛点，所以场景换到开发者身上，不再是方块岛。' },
+  { n: 5, part: '第二部分：Playmur 做什么', title: 'Playmur puts every comment on one', lines: ['timeline, at the second it was said.'],
+    islands: [[490, 215, 230, '同一个小屋']], labels: [[400, 300, '底部：时间线和 4 个 pin'], [500, 160, '那堆东西飞起来，压成一条发光的丝带'], [580, 205, '开发者向后一靠']], arrows: [[500, 175, 470, 290]],
+    what: '镜头不动。那堆录像带和文件飞起来，压扁成一条发光的蓝色丝带，丝带上亮起四盏小灯笼（pin）。开发者向后一靠，咖啡杯也不摞了。',
+    why: '第 4、5 页是同一个画面的“之前”和“之后”，变化本身就是卖点。' },
+  { n: 6, part: '第二部分：Playmur 做什么', title: 'Testers join with one link and play', lines: ['in their browser.'],
+    islands: [[500, 210, 140, '中间：灯笼 = 邀请链接']], small: [[380, 140, '沙发+笔记本'], [610, 130, '书桌+电脑'], [400, 290, '宿舍床上'], [620, 290, '咖啡店']], arrows: [[400, 150, 470, 195], [590, 140, 530, 195], [420, 280, 470, 225], [600, 280, 535, 225]],
+    what: '中间一个岛上立着一盏大灯笼，代表那条链接。周围漂着四个小岛，是测试者各自的地方：沙发上抱着笔记本、书桌前、宿舍床上、咖啡店。每个小岛上的屏幕都亮起同一个游戏，一道光从小岛连到中间的灯笼。',
+    why: '比现在的竞技场光点更具体：一条链接，不同的人在不同的地方，都在浏览器里玩。' },
+  { n: 7, part: '第二部分：Playmur 做什么', title: 'When they answer your questions,', lines: ['they see their own words again.'], bubbles: true,
+    islands: [[520, 265, 180, '测试者在填问卷']], bubbleList: [[520, 120, 70, ['Earlier, while playing', '小方块站在跳台边', '“wait, where do I jump?”']]], card: true,
+    what: '一个测试者坐在桌前填问卷，头上冒出一个回忆泡泡，上方写着“Earlier, while playing”。泡泡里是之前玩 Lantern Hop 的画面：小方块站在跳台边，下一个平台看不清，旁边飘着问号，他说“wait, where do I jump?”。左边是 recall card 的界面。',
+    why: '不写时间码，直接画“他在回想刚才玩的时候哪里不对”，观众不需要背景也能看懂。' },
+  { n: 8, part: '第二部分：Playmur 做什么', title: 'Try it: play Lantern Hop for a minute', lines: ['and say what you think.'],
+    islands: [[490, 230, 220, 'Lantern Hop（保留）']], labels: [[560, 150, '灯笼平台和小方块'], [430, 190, '空椅子 + 笔记本 + 手柄']],
+    what: '保留现在的 Lantern Hop（这一页你喜欢）。背景全部保留，只在岛边加一张空椅子、一张桌子，桌上是亮着游戏画面的笔记本和一个手柄，像是“这个位置留给你”。',
+    why: '邀请观众坐下来玩：空椅子就是邀请。' },
+  { n: 9, part: '第三部分：结果', title: '“I forgot I said that.”', lines: [],
+    islands: [[490, 225, 230, '试玩客厅']], labels: [[430, 185, '三个人挤在沙发上打游戏'], [550, 165, '中间那个举手欢呼'], [500, 130, '电视上是游戏画面']],
+    what: '一个露天的小客厅：地毯、沙发、电视、落地灯、一碗零食。三个圆脑袋小人挤在沙发上一起打游戏，跟着节奏轻轻晃，中间那个举手欢呼。镜头从沙发后面看过去，能看到电视上的游戏画面。',
+    why: '比农场更贴近“和朋友一起玩游戏”。小人加了腮红和手臂，动作更软，不画真实的人。' },
+  { n: 10, part: '第三部分：结果', title: 'What we have accomplished.', lines: [],
+    islands: [[500, 240, 220, '任务板（游戏里的 quest board）']], labels: [[500, 160, '四张任务卷轴，逐张盖上 Done 章']],
+    what: '标题下先写“五周从空仓库做到真实开发者在用的线上平台”，再放三个大数字：4 个真实游戏、149 个自动化测试、19 个 PR，然后是四条 Done。右边是游戏里常见的任务板（quest board）：木头告示板上钉着四张任务卷轴，每说一条，就“啪”地盖上一个金色的 Done 章，旁边飘出一点金币。',
+    why: '游戏开发者一看就懂“任务完成”，比农场长庄稼更贴切。' },
+  { n: 11, part: '第三部分：结果', title: 'We built it with Claude Code,', lines: ['one checked task at a time.'],
+    islands: [[490, 230, 240, '工坊（加强）']], labels: [[420, 185, '小机器人往传送带上放方块'], [540, 170, '“Check”门口有个拿放大镜的小人'], [600, 215, '被拦下的方块变金色'], [480, 135, '三块计分板：35 / 11 / 19']],
+    what: '保留传送带和五道门，加两个角色：起点有个小机器人（代表 Claude Code）往传送带上放任务方块；“Check”那道门口站着一个拿放大镜的小人，拦下有问题的方块，方块变成金色，被扔进旁边的筐。三个数字做成岛上的计分板。',
+    why: '把“AI 写、测试和人来检查”演出来，正好对应课程要求里的 AI 工具和工作流程。' },
+  { n: 12, part: '第三部分：结果', title: 'What we’d build next.', lines: [],
+    islands: [[500, 230, 120, '下一关地图']], small: [[390, 170, '🔒 study'], [460, 140, '🔒 AI eval'], [540, 150, '🔒 isolated origin'], [610, 185, '🔒 accounts'], [580, 270, '🔒 Godot']],
+    what: '做成游戏的选关地图：五个岛之间连着虚线小路，每个岛上挂着一把锁。每说一个，锁“咔”地打开，岛从雾里亮起来。',
+    why: '“下一关”本来就是游戏的语言。' },
+  { n: 13, part: '结尾', title: 'Come play a round.', lines: [],
+    islands: [[470, 235, 300, '整个群岛']], labels: [[470, 150, '所有小人都抬头挥手'], [470, 300, '丝带把每个岛串起来']],
+    what: '拉高看到整个群岛。前面出现过的小人（爬山的、填问卷的、开发者、机器人）都抬头朝镜头挥手，丝带把每个岛串起来。',
+    why: '收尾时把前面每一页的角色都带回来，观众会认出他们。' },
+];
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function svg(p) {
+  let o = `<svg viewBox="0 0 640 360" role="img" aria-label="Wireframe of page ${p.n}"><defs><linearGradient id="g${p.n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb2df"/><stop offset=".35" stop-color="#d9b9c4"/><stop offset=".62" stop-color="#f6cfa8"/><stop offset="1" stop-color="#ffe9cc"/></linearGradient></defs>`;
+  o += `<rect width="640" height="360" fill="url(#g${p.n})"/>`;
+  for (let i = 0; i < 9; i++) o += `<ellipse cx="${30 + i * 75}" cy="${330 + (i % 2) * 12}" rx="48" ry="12" fill="#fff" opacity=".5"/>`;
+  // words
+  o += `<text x="36" y="56" font-family="Nunito" font-weight="800" font-size="19" fill="#3d1c26">${esc(p.title)}</text>`;
+  p.lines.forEach((l, i) => o += `<text x="36" y="${80 + i * 22}" font-family="Nunito" font-weight="800" font-size="19" fill="#3d1c26">${esc(l)}</text>`);
+  const y0 = 92 + p.lines.length * 22;
+  o += `<rect x="36" y="${y0}" width="200" height="6" rx="3" fill="#3d1c26" opacity=".25"/><rect x="36" y="${y0 + 12}" width="160" height="6" rx="3" fill="#3d1c26" opacity=".25"/>`;
+  if (p.n === 3) [0, 1, 2, 3].forEach(i => o += `<rect x="${36 + (i % 2) * 118}" y="${y0 + 30 + Math.floor(i / 2) * 44}" width="108" height="34" rx="6" fill="#fffaf6"/><text x="${44 + (i % 2) * 118}" y="${y0 + 52 + Math.floor(i / 2) * 44}" font-family="Nunito" font-weight="700" font-size="10" fill="#3d1c26">${['忘了', '说不清在哪', '懒得打字', '说得太轻'][i]}</text>`);
+  if (p.card) o += `<rect x="36" y="${y0 + 30}" width="230" height="96" rx="10" fill="#fffaf6"/><rect x="48" y="${y0 + 46}" width="60" height="36" rx="5" fill="#bcd6fb"/><text x="116" y="${y0 + 60}" font-family="Nunito" font-weight="700" font-size="10" fill="#3d1c26">recall card</text><rect x="116" y="${y0 + 70}" width="120" height="5" rx="2" fill="#3d1c26" opacity=".25"/><rect x="48" y="${y0 + 96}" width="56" height="14" rx="7" fill="#3575d4"/>`;
+  if (p.n === 10) [0, 1, 2, 3].forEach(i => o += `<text x="36" y="${y0 + 40 + i * 20}" font-family="Nunito" font-weight="800" font-size="10" fill="#3575d4">Done</text><rect x="70" y="${y0 + 33 + i * 20}" width="170" height="6" rx="3" fill="#3d1c26" opacity=".3"/>`);
+  // islands
+  (p.islands || []).forEach(([x, y, w, lab]) => {
+    o += `<path d="M${x - w / 2} ${y} Q${x} ${y + w * .5} ${x} ${y + w * .55} Q${x} ${y + w * .5} ${x + w / 2} ${y} Z" fill="#c48b84"/>`;
+    o += `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${w * .16}" fill="#cfe7b4"/><ellipse cx="${x}" cy="${y + 4}" rx="${w / 2}" ry="${w * .16}" fill="none" stroke="#b5d896" stroke-width="3"/>`;
+    o += `<text x="${x}" y="${y + w * .3}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#fff">${esc(lab)}</text>`;
+  });
+  (p.small || []).forEach(([x, y, lab]) => { o += `<path d="M${x - 34} ${y} Q${x} ${y + 30} ${x} ${y + 32} Q${x} ${y + 30} ${x + 34} ${y} Z" fill="#c48b84"/><ellipse cx="${x}" cy="${y}" rx="34" ry="9" fill="#cfe7b4"/><text x="${x}" y="${y - 14}" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="10" fill="#3d1c26">${esc(lab)}</text>`; });
+  (p.arrows || []).forEach(([a, b, c, d]) => o += `<path d="M${a} ${b} L${c} ${d}" stroke="#3575d4" stroke-width="2" stroke-dasharray="4 4" fill="none" marker-end="url(#ar${p.n})"/>`);
+  o += `<defs><marker id="ar${p.n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3575d4"/></marker></defs>`;
+  (p.labels || []).forEach(([x, y, t]) => o += `<circle cx="${x}" cy="${y}" r="3.5" fill="#ffc24b" stroke="#3d1c26" stroke-width="1"/><text x="${x > 520 ? x - 7 : x + 7}" y="${y + 4}" text-anchor="${x > 520 ? 'end' : 'start'}" font-family="Nunito" font-weight="700" font-size="10.5" fill="#3d1c26" paint-order="stroke" stroke="#fff6ee" stroke-width="3">${esc(t)}</text>`);
+  (p.bubbleList || []).forEach(([x, y, r, ls]) => {
+    o += `<circle cx="${x - r * .55}" cy="${y + r + 10}" r="4" fill="#fff" stroke="#3575d4" stroke-width="1.5"/><circle cx="${x - r * .4}" cy="${y + r + 1}" r="6" fill="#fff" stroke="#3575d4" stroke-width="1.5"/>`;
+    o += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#3575d4" stroke-width="2"/>`;
+    ls.forEach((l, i) => o += `<text x="${x}" y="${y - (ls.length - 1) * 7 + i * 14 + 4}" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="10.5" fill="#24539b">${esc(l)}</text>`);
+  });
+  return o + '</svg>';
+}
+document.getElementById('rows').innerHTML = PAGES.map(p => `<section class="row">${svg(p)}<div><div class="part">${p.part}${p.bubbles ? '，用泡泡' : ''}</div><h2>${p.n}. ${esc(p.title)} ${esc(p.lines.join(' '))}</h2><div class="k">画面</div><div>${p.what}</div><div class="k">为什么这样画</div><p>${p.why}</p></div></section>`).join('');
+</script>
+</body>
+</html>
