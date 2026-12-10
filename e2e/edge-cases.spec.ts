@@ -240,6 +240,11 @@ test("game switcher lists games and switches between them", async ({ page }) => 
   await expect(list.getByRole("option", { name: `Switch A ${id}` })).toBeVisible();
   await list.getByRole("option", { name: `Switch A ${id}` }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Switch A ${id}` })).toBeVisible();
+  // "+ New game" opens the dashboard's form, not the public homepage.
+  await page.getByRole("button", { name: /Game/ }).first().click();
+  await page.getByRole("link", { name: "+ New game" }).click();
+  await expect(page).toHaveURL(/\/projects#new-game$/);
+  await expect(page.getByRole("heading", { name: "New game" })).toBeVisible();
 });
 
 test("game files: nested folder, Unicode names, pre-compressed .br", async ({ page }) => {
