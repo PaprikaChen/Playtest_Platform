@@ -3,6 +3,7 @@ import { assembleRecording, processSession } from "@/lib/processing";
 import { getSession, requireTesterSession, updateSession } from "@/lib/repo";
 
 type Ctx = { params: Promise<{ id: string }> };
+const MAX_CHUNKS = 100_001; // seq 0…100000, see recording-chunks
 
 // Idempotent: calling twice returns the current processing status.
 export const POST = route(async (req: Request, { params }: Ctx) => {
@@ -11,7 +12,8 @@ export const POST = route(async (req: Request, { params }: Ctx) => {
   if (s.status !== "recording") return json({ status: s.status, alreadyCompleted: true });
 
   const body = await readJson(req);
-  const chunkCount = Math.max(0, Number(body.chunkCount) || 0);
+  // Chunk seqs are capped at 100000 on upload, so a larger count is bogus; clamping keeps one request from stalling the server.
+  const chunkCount = Math.min(MAX_CHUNKS, Math.max(0, Math.floor(Number(body.chunkCount) || 0)));
   const { bytes, missing } = await assembleRecording(id, chunkCount, Math.round(Number(body.durationMs) || 0));
   updateSession(id, {
     status: "processing",
@@ -23,5 +25,5 @@ export const POST = route(async (req: Request, { params }: Ctx) => {
   });
   // Fire and forget: the questionnaire polls for prompts and works without them.
   void processSession(id);
-  return json({ status: getSession(id)!.status, missingChunks: missing }, 202);
+  return json({ status: getSession(id)!.status, missingCount: missing.length, missingChunks: missing.slice(0, 10) }, 202);
 });
