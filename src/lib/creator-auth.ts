@@ -27,7 +27,7 @@ export function sameString(a: string, b: string): boolean {
 }
 
 /** Tester session APIs; each one checks the invite token itself (requireTesterSession). */
-const TESTER_SESSION_API = /^\/api\/sessions\/[^/]+\/(answers|comments|complete|recall-prompts|recording-chunks)$/;
+const TESTER_SESSION_API = /^\/api\/sessions\/[^/]+\/(answers|comments|complete|recall-prompts|recording-chunks|voice-answer)$/;
 /** Media APIs that check the invite token when ?t= is present; without it they serve creators. */
 const TOKEN_MEDIA_API = /^\/api\/sessions\/[^/]+\/(recording|thumbnail)$/;
 
