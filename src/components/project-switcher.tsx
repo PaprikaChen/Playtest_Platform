@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { DASHBOARD_PATH } from "@/lib/creator-auth";
 
 /** Header dropdown: which game you're looking at, and a way to switch or add one. */
 export function ProjectSwitcher({ projects, currentId }: { projects: { id: string; name: string }[]; currentId?: string }) {
@@ -30,6 +31,8 @@ export function ProjectSwitcher({ projects, currentId }: { projects: { id: strin
         <div role="listbox" aria-label="Switch game" className="absolute left-0 top-full z-30 mt-1.5 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-[0_8px_30px_rgba(18,24,38,.12)]">
           <p className="px-2.5 pb-1 pt-1.5 text-xs text-muted">Your games</p>
           {projects.length === 0 && <p className="px-2.5 py-2 text-sm text-muted">None yet</p>}
+          {/* The game list scrolls so "+ New game" and "All games" stay reachable with many games. */}
+          <div className="max-h-[min(18rem,50vh)] overflow-y-auto">
           {projects.map((p) => (
             <Link key={p.id} href={`/projects/${p.id}`} role="option" aria-selected={p.id === currentId} onClick={() => setOpen(false)}
               className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-sm hover:bg-background ${p.id === currentId ? "font-medium text-accent-strong" : ""}`}>
@@ -37,8 +40,9 @@ export function ProjectSwitcher({ projects, currentId }: { projects: { id: strin
               {p.id === currentId && <span aria-hidden>✓</span>}
             </Link>
           ))}
+          </div>
           <div className="my-1 h-px bg-line" />
-          <Link href="/#new-game" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-sm text-accent-strong hover:bg-accent-soft">+ New game</Link>
+          <Link href={`${DASHBOARD_PATH}#new-game`} onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-sm text-accent-strong hover:bg-accent-soft">+ New game</Link>
           <Link href="/projects" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-sm hover:bg-background">All games</Link>
         </div>
       )}
