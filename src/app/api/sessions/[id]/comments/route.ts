@@ -1,5 +1,5 @@
 import { json, route, testerToken, readJson } from "@/lib/http";
-import { addUtterances, HttpError, requireTesterSession } from "@/lib/repo";
+import { addUtterances, HttpError, requireTesterSession, updateSession } from "@/lib/repo";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -16,5 +16,7 @@ export const POST = route(async (req: Request, { params }: Ctx) => {
     end_ms: Number(i.end_ms ?? i.start_ms),
   }));
   addUtterances(id, items);
+  // A comment is activity: comments-only sessions upload nothing else, and must not be closed as abandoned mid-play.
+  updateSession(id, { last_activity_at: Date.now() });
   return json({ ok: true, added: items.length });
 });

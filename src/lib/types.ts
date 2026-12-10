@@ -52,6 +52,8 @@ export interface SessionRow {
   recording_bytes: number | null;
   duration_ms: number | null;
   consent_at: number;
+  /** Last typed comment or live caption; with chunk uploads, what keeps a session from counting as abandoned. */
+  last_activity_at: number | null;
   ended_at: number | null;
   submitted_at: number | null;
   completed_at: number | null;

@@ -247,6 +247,29 @@ describe("abandoned sessions", () => {
   });
 });
 
+describe("active comments-only sessions stay open", () => {
+  it("a typed comment counts as activity, so the session is not closed while the tester is still writing", async () => {
+    const comments = await import("@/app/api/sessions/[id]/comments/route");
+    const p = repo.createProject("Long Notes");
+    const b = await repo.createBuild(p.id, "", "a.zip", await sampleZip());
+    const q = repo.saveQuestionnaire(p.id, "", [{ type: "text", prompt: "Anything confusing?" }]);
+    const inv = repo.createInvite(p.id, b.id, q.id);
+    const s = repo.createSession(inv.token, "Writer", "comments-only", null);
+    repo.updateSession(s.id, { consent_at: Date.now() - 29 * 60 * 1000 }); // started 29 min ago, no uploads (no capture)
+    const res = await comments.POST(new Request(`http://x/api/sessions/${s.id}/comments`, {
+      method: "POST", headers: { "content-type": "application/json", "x-invite-token": inv.token },
+      body: JSON.stringify({ items: [{ text: "still going", start_ms: 29 * 60 * 1000 }] }),
+    }), { params: Promise.resolve({ id: s.id }) });
+    expect(res.status).toBe(200);
+    // Two minutes later: 31 min since consent, but only 2 since the last comment.
+    expect(await proc.finalizeStaleSessions(Date.now() + 2 * 60 * 1000)).toBe(0);
+    expect(repo.getSession(s.id)!.status).toBe("recording");
+    // With no further activity it still closes after 30 min.
+    expect(await proc.finalizeStaleSessions(Date.now() + 31 * 60 * 1000)).toBeGreaterThanOrEqual(1);
+    expect(repo.getSession(s.id)!.status).toBe("abandoned");
+  });
+});
+
 describe("questionnaire versions and limits", () => {
   it("existing invites keep the questions they were created with", async () => {
     const p = repo.createProject("Versions");

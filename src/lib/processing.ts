@@ -54,7 +54,7 @@ export async function finalizeStaleSessions(now = Date.now()) {
   const cutoff = now - STALE_RECORDING_MS;
   const stale = all<{ id: string }>(
     `SELECT s.id FROM sessions s WHERE s.status='recording'
-       AND MAX(s.consent_at, COALESCE((SELECT MAX(c.created_at) FROM chunks c WHERE c.session_id=s.id), 0)) < ?`,
+       AND MAX(s.consent_at, COALESCE(s.last_activity_at, 0), COALESCE((SELECT MAX(c.created_at) FROM chunks c WHERE c.session_id=s.id), 0)) < ?`,
     cutoff,
   );
   for (const { id } of stale) {
