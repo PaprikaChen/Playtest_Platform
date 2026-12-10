@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Playmur Demo Day</title>
+<meta name="claude:search" content="An animated 13-page presentation for a game playtesting tool, drawn as floating low-poly sky islands at golden hour. Tap or press keys to fly from island to island while the words build in. A slide deck made of a 3D scene, with a small cow mascot.">
 <style>
 /* VOICE occasion: a booth talk at a science fair
    IDEA an archipelago of game islands; the camera flies along one timeline ribbon, one island per stop
@@ -164,9 +165,14 @@ h1.l{font-size:calc(62*var(--u));line-height:1.08;letter-spacing:-.015em}
 #help.on{display:flex}
 #help div{background:#fffaf6;border-radius:14px;padding:24px 30px;font:16px/1.9 var(--f);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.3)}
 #help kbd{display:inline-block;min-width:1.8em;text-align:center;border:1px solid #d8cfd2;border-radius:5px;padding:0 6px;margin-right:8px;font:600 13px var(--f)}
+#rot{display:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:flex;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:linear-gradient(#9fcbff,#ffe6c8);color:#3a1f2b;font:800 22px/1.25 Nunito,system-ui,sans-serif}
+#rot small{font-weight:600;font-size:15px;color:#5b3843}#rot svg{width:64px;height:64px;animation:tilt 2.4s ease-in-out infinite}}
+@keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 </style>
 </head>
 <body>
+<div id="rot"><svg viewBox="0 0 64 64" fill="none" stroke="#3a1f2b" stroke-width="4"><rect x="20" y="6" width="24" height="52" rx="5"/><circle cx="32" cy="50" r="2" fill="#3a1f2b"/></svg>Turn your phone sideways<small>The deck is drawn for a wide screen. Tap the right side to go forward, the left side to go back.</small></div>
 <canvas id="c"></canvas>
 <div id="ov"></div>
 <div id="flash"><h1>Over to the real thing.</h1><p>Press D to open Playmur</p></div>
@@ -501,7 +507,7 @@ addEventListener('keydown', ev => {
   else if (k === 'd' || k === 'D') window.open(APP, '_blank');
   else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
 });
-addEventListener('click', ev => { if (ev.target.closest('#notes,#help')) return; if (booth) setBooth(false); next(); });
+addEventListener('click', ev => { if (ev.target.closest('#notes,#help,#rot')) return; if (booth) setBooth(false); if (matchMedia('(pointer:coarse)').matches && ev.clientX < innerWidth * .3) back(); else next(); });
 
 /* start: #stop.build jumps straight there; ?booth=1 starts the loop */
 const m = location.hash.match(/^#(\d+)(?:\.(\d+))?/);
