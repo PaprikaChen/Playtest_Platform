@@ -1,7 +1,7 @@
 ---
 id: 040
 date: 2026-12-10
-issue: null
+issue: 70
 agent: claude-code
 model: claude-opus-5-5
 type: feature
