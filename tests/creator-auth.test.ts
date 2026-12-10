@@ -23,6 +23,7 @@ describe("creator password gate", () => {
   it("serves the public homepage to everyone, and only the exact path", () => {
     expect(pub("/")).toBe(true);
     expect(pub("/?ref=x")).toBe(true);
+    expect(pub("/", "HEAD")).toBe(true); // link previews and uptime checks
     expect(pub("/", "POST")).toBe(false);
     expect(pub("/projects")).toBe(false);
     expect(pub("/join?link=x")).toBe(true); // the homepage join box

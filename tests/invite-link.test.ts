@@ -18,9 +18,17 @@ describe("homepage join box: reading an invite from what the player pasted", () 
     expect(inviteTokenFrom(`\t<https://playmur.app/t/${TOKEN}>`)).toBe(TOKEN);
   });
 
+  it("finds the link inside a copied sentence, ignoring punctuation around it", () => {
+    expect(inviteTokenFrom(`Here's the link: https://playmur.app/t/${TOKEN}.`)).toBe(TOKEN);
+    expect(inviteTokenFrom(`(https://playmur.app/t/${TOKEN})`)).toBe(TOKEN);
+    expect(inviteTokenFrom(`试玩链接：https://playmur.app/t/${TOKEN}。谢谢！`)).toBe(TOKEN);
+    expect(inviteTokenFrom(`Hi! Play my game https://playmur.app/t/${TOKEN} and tell me what you think`)).toBe(TOKEN);
+    expect(inviteTokenFrom(`"${TOKEN}",`)).toBe(TOKEN);
+  });
+
   it("returns null for anything that isn't an invite", () => {
     for (const bad of ["", "   ", "hello", "https://playmur.app/", "https://playmur.app/t/", "https://playmur.app/projects/p1",
-      "游戏邀请", `https://playmur.app/t/${TOKEN.slice(0, 6)}`, "../../etc/passwd", `/t/${TOKEN}%2F..`, "x".repeat(500)]) {
+      "游戏邀请", `https://playmur.app/t/${TOKEN.slice(0, 6)}`, "../../etc/passwd", `/t/${TOKEN.slice(0, 10)}%2F..`, "x".repeat(500)]) {
       expect(inviteTokenFrom(bad), JSON.stringify(bad)).toBeNull();
     }
   });
