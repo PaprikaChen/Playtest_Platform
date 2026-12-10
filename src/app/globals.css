@@ -92,6 +92,20 @@ body {
   .num { font-variant-numeric: tabular-nums; }
 }
 
+/* Headings use Nunito at the deck's weight. Unlayered on purpose: it must win over the font-semibold utility. */
+.font-display { font-weight: 800; letter-spacing: -0.015em; }
+
+/* Murmur (components/murmur.tsx) bobs gently while something is loading; still under reduced motion. */
+@keyframes murmur-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1.5deg); } }
+@media (prefers-reduced-motion: no-preference) { .murmur-bob { animation: murmur-bob 2.4s ease-in-out infinite; } }
+
+/* Homepage hero sky (app/page.tsx), the deck's golden hour. Ends in the page ground so the next section joins it. */
+.hero-sky { background: linear-gradient(180deg, #b9d8ff 0%, #cfe0f6 38%, #f6dccd 78%, var(--background) 100%); }
+/* On the sky, muted text and the accent word need darker shades to keep AA (#4a5366 ≥ 5.2:1, #2c66bd ≥ 3.8:1 large text). */
+.hero-sky .text-muted, .hero-sky .tag { color: #4a5366; }
+.hero-sky h1 .text-accent { color: var(--accent-strong); }
+.hero-sky .cloud { position: absolute; border-radius: 999px; background: #fff; opacity: .8; box-shadow: 18px -8px 0 2px #fff, -16px -4px 0 0 #fff; }
+
 /* Logo: the moment dot slides along the timeline on hover (components/ui.tsx). */
 .logo .logo-dot, .logo .logo-play { transform-box: fill-box; transform-origin: center; transition: transform .45s cubic-bezier(.2,.9,.3,1.2); }
 a:hover > .logo .logo-dot { transform: translateX(4px); }
