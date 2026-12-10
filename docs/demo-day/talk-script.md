@@ -136,27 +136,75 @@ The spoken lines are in English; the notes around them are in Chinese.
 
 ---
 
-## 现场演示（第 10 页，约 90 秒）
+## 现场演示（第 10 页，约 90 秒；展台可以讲完整的 3 分钟版）
 
-按 D 打开 Garden Puzzle 的测试者邀请链接（线上平台，已经设好）。观众看到的是测试者视角，就是刚才讲的 Sam。
+按 D 打开 Garden Puzzle 的测试者邀请链接（线上平台，已经设好）。台上只演**测试者 → 开发者**这一条线，
+观众刚听完 Sam 的故事，你现在就是 Sam。
 
-**前一天晚上和开场前：**
+**一句话定位，演示开头先说：**
+> I'm going to be Sam for a minute. The game is Garden Puzzle, a small puzzle game.
+> Watch two screens: what the tester sees, and then what the developer sees.
+
+*Garden Puzzle 的具体玩法我这边看不到，下面的台词按"摆植物/拼块"写的，彩排时换成游戏里真实会卡住的地方。*
+
+### 台上 90 秒版
+
+| 时间 | 你在做什么 | 你说的话 | 观众看到 |
+|---|---|---|---|
+| 0:00 | 邀请页：填名字、选语言、勾同意，点 **Start playtest**，选这个标签页，允许麦克风 | "One link. No install, no account. It tells me exactly what gets recorded." | "What gets recorded" 说明、开始按钮 |
+| 0:15 | 玩游戏，边玩边**大声说** | "Okay, I drag the seeds here… hmm, why won't this flower go in that square?" | 顶部的录音状态、麦克风音量条 |
+| 0:30 | 在下面的框里打一条备注，按 Enter | *（打字）* "not sure what the blue tiles do" | 备注出现在列表里，带时间 |
+| 0:45 | 点 **Finish and answer questions** | "When I'm done, I go straight to the questions." | "Wrapping up your playtest" 等待页 |
+| 0:55 | 问卷：指着回忆卡片，点一下 10 秒回放 | "Here's the question: was anything confusing? And here's what I said at 0:18, with the replay. I don't have to remember. I just recognize it." | 回忆卡片：时间、原话、中性提示、回放 |
+| 1:10 | 点 **Add to my answer**，再补一句，提交 | "I can use my own words, change them, or ignore them. Nothing is filled in for me." | 原话进了回答框 |
+| 1:20 | 切到开发者标签页，刷新，打开刚才这个 session | "And this is the developer. Video, voice, and every comment on one timeline. Click a pin, and you're at that second." | 录像 + 时间线钉子 + 回答 |
+
+*说话要早：转写和回忆卡片要等录音处理完，第一句困惑最好在 20 秒之前说出来。*
+*如果台下大多不做游戏，回忆卡片那一步多停两秒，这是全场的主角。*
+
+### 展台 3 分钟版（有人感兴趣、想多看时）
+在 90 秒版后面接开发者视角的完整一圈，按开发者真实的使用顺序走：
+
+1. **Your games（主页）**："Every game is a project. Here's Garden Puzzle, with its sessions and builds."
+   右侧 **New game** 就是新建项目。
+2. **Share & builds**："I upload my game as a ZIP. It runs in the tester's browser, sandboxed, nothing to install.
+   Then I make an invite link for a build and a version of my questions. I can turn a link off anytime."
+3. **Questions**："I write my own questions. Saving makes a new version, so links I already sent don't change under testers."
+4. **Feedback**："Every tester is a row. Open one." → 进 session 页：
+   - **Recording**：屏幕和声音在一条时间线上。
+   - **Timeline**：每句话、每条备注，带时间，点哪里跳哪里；"Pointed at the screen" 是测试者在回放里点出的画面位置。
+   - **Answers**：每个回答旁边标着它用了哪句原话、有没有用 AI 改写（"Used quote" / "Includes AI wording"）。
+   - **Data**：下载这个 session 的 ZIP，或者马上删除。
+5. **Insights**："With five testers, I don't want to open five videos first. Insights groups what everyone said
+   into topics, most mentioned first, each quote with a ten-second replay. Then I write down what we'll change."
+   *强调：话题只是分组，引用的永远是测试者原话。*
+6. 收尾："So the developer goes from five hours of video to one list of moments. Want to try being the tester?"
+
+### 前一天晚上和开场前
 - 在 demo 用的电脑上完整走一遍，提前在 Chrome 里允许麦克风和屏幕共享，现场就不会卡在权限弹窗上。
-- 另开一个标签页，登录好开发者后台，停在 garden puzzle 的 Feedback 页。
-- 不要在后台点 "Turn off" 这个链接。彩排产生的 session 可以之后删掉。
+- 另开一个标签页，登录好开发者后台（Creator login），停在 Garden Puzzle 的 **Feedback** 页。
+- 提前准备一个彩排 session，里面有清楚的困惑原话，Insights 里至少有两三个话题。现场来不及处理时就打开它。
+- 不要在后台点邀请链接的 "Turn off"。彩排产生的 session 可以之后删掉（它们 7 天后也会自动删除）。
+- 屏幕分辨率调到投影上看得清：浏览器缩放 125% 左右。
 
-**台上：**
-1. 同意页，点开始，选整个屏幕或这个标签页，允许麦克风。*一句话："Just like Sam, I just play and talk."*
-2. 玩 30–40 秒，**大声说出想法**，最好有一句明显的困惑，比如 "hmm, where does this piece go?"。
-   早点说，后面转写和回忆卡片才来得及出来。
-3. 点 Finish，进问卷。指着回忆卡片："Here's what I said, with the time and a replay." 点一下 10 秒回放。
-4. 切到开发者标签页，刷新，打开最新的 session：录像 + 时间线上的钉子，点一个钉子跳过去。
-   "And this is what the developer sees."
+### 出问题时
+- **回忆卡片还没出来：**说 "the cards appear once the recording is processed; the survey never waits for AI"，
+  直接切到彩排 session 看。
+- **权限弹窗卡住：**点拒绝，平台会变成 "Comments only"（只打字不录），照样能走完问卷，开发者页切到彩排 session。
+- **断网或页面打不开：**直接翻到下一页，说 "come try it at the booth"，展台用本地版 `npm run dev`。
 
-**出问题时：**
-- 回忆卡片还没出来：说 "the cards appear once the recording is processed; the survey never waits for AI"，
-  直接切开发者页看刚才那个 session，或者看之前已经有的 session。
-- 断网或页面打不开：直接翻到第 11 页，口头说 "come try it at the booth"。
+---
+
+## 不同听众，不同角度
+台下的人大概三类。正式讲时用 Sam 的故事就够了；展台上先问一句 "Do you make games, or play them?"，再挑对应的说法。
+
+| 听众 | 他们在意什么 | 先给他们看 | 一句话 |
+|---|---|---|---|
+| **独立开发者 / 学生做游戏** | 找人难、没时间看录像、问卷全是 "fine" | 主页 → Share & builds（一个链接）→ session 时间线 | "Upload a ZIP, send one link, and get every comment pinned to the second it happened." |
+| **游戏公司 / 有 QA 或用研的团队** | 测试者多、要汇总、要可追溯、隐私合规 | Insights（话题 + 计数 + 决定）→ 回答上的 "Used quote / AI wording" 标记 → 7 天删除、下载/删除 | "Insights groups many testers' comments into topics, and every answer traces back to the exact moment and words." |
+| **测试者 / 玩家** | 麻烦不麻烦、录了什么、会不会被改话 | 邀请页的 "What gets recorded" → 回忆卡片 → Your moments 水滴 | "You just play and talk. Afterwards it shows you your own words, so you don't have to remember. Nobody rewrites them." |
+
+*对公司要诚实：现在是 alpha，一个共享密码登录，还没有团队账号，这在 What's next 里。*
 
 ---
 
@@ -232,3 +280,69 @@ The spoken lines are in English; the notes around them are in Chinese.
 - **有没有证明它让回答变好？** 还没有正式研究，我们只是非正式地比较过。这就是下一步的第一项。
 - **隐私？** 只有这个游戏的开发者能看，7 天后自动删除，也可以马上删。
 - **手机能用吗？** 能。手机不能录屏，所以只录声音和打字的备注，问卷、回放都能用手指点。
+
+---
+
+## 附录：全部功能一览（备查，不用念）
+
+按页面列，名字和平台上显示的文字一致，方便现场找。
+
+### 测试者这边
+
+| 页面 | 功能 | 作用 |
+|---|---|---|
+| 邀请页 | 名字、口语语言、同意 | 一个链接就进来，不装软件、不注册；"What gets recorded" 写清楚录什么 |
+| 游玩页 Step 1: Play | 屏幕 + 麦克风录在同一条时间线 | 电脑上录屏和声音；手机上只录声音和备注 |
+| 游玩页 | 没给权限也能继续 | 屏幕或麦克风被拒绝时变成 "Comments only"（只录屏或只打字），照样能走完 |
+| 游玩页 | 麦克风音量条、录音状态 | 让测试者知道"它听得到我" |
+| 游玩页 | Add a note（打字备注，Enter 提交） | 不方便说话时打字，也带时间戳 |
+| 游玩页 | 安静提醒 "It's been quiet for a bit…" | 一段时间没说话时轻轻提示，鼓励 think aloud |
+| 游玩页 | Live captions（可选） | 边玩边显示字幕；会用浏览器的语音服务，所以默认关 |
+| 游玩页 | 上传断了会重试 | 网络不好时录音分段上传，不会全丢 |
+| 等待页 | Wrapping up your playtest | 保存录音、转写；问卷不等 AI |
+| 问卷 Step 2: Answer | 回忆卡片 | 每题旁边：自己的原话 + 时间 + 中性提示 + 10 秒回放 |
+| 问卷 | Add to my answer | 把原话放进回答，可以再改；不点就不会自动填 |
+| 问卷 | One way to put it / Help me put this in words | 有真实模型时，AI 用第一人称改写测试者的意思，明确标成 AI，点了才插入 |
+| 问卷 | Point at the frame | 在回放画面上点出"就是这里"，开发者能看到位置 |
+| 问卷 | Hold to answer by voice | 按住说话回答，转成文字后可以编辑 |
+| 问卷 | Other things you mentioned | 没对应到问题的话也列出来，可以加到某个问题 |
+| 问卷 | 自动保存草稿 | 刷新页面不会丢答案 |
+| 问卷 | **Your moments 水滴**（见下表） | 随时看自己玩时说过、打过的所有话 |
+
+### 开发者这边
+
+| 页面 | 功能 | 作用 |
+|---|---|---|
+| Creator login | 一个共享密码 | alpha 阶段的保护；测试者不需要，只用邀请链接 |
+| 主页 Your games | 游戏列表 | 每个游戏一张卡片：sessions、builds、创建日期 |
+| 主页 | New game | 新建一个测试项目 |
+| 顶栏 | 游戏切换器 | 在不同游戏之间切换 |
+| 游戏页 | Get started 四步 | 还没有测试者时，提示上传 build、写问题、建链接、第一个测试者 |
+| Share & builds | Upload web build (.zip) | 上传网页游戏；只当静态文件，在沙盒 iframe 里跑，检查路径、文件数和大小 |
+| Share & builds | Invite links（Create link / Turn off） | 一个 build + 一版问题 = 一个链接，可以随时关掉 |
+| Questions | 问题编辑器、预设问题、版本 | 保存就是新版本，已经发出去的链接保持原来那版 |
+| Feedback | Tester sessions 表 | 每个测试者一行，状态、build、时间；7 天后自动删除 |
+| Session 页 Recording | 录像 + 时间线钉子 | 点钉子跳到那一秒；"Pointed at the screen" 显示测试者点的位置 |
+| Session 页 Timeline | 所有说过和打过的话 | 按时间排，点哪句跳哪里 |
+| Session 页 Answers | 回答 + 来源标记 | "Used quote"、"Includes AI wording"、"Reminders shown"：知道回答受了什么影响 |
+| Session 页 Data | Download session (.zip) / Delete session now | 导出或立即删除 |
+| Insights | Most mentioned / Other topics / Not in a topic | 把所有测试者的话按话题分组，计数，每条引用带 10 秒回放；没有模型时按关键词分组 |
+| Insights | What we'll change（决定） | 在话题下写下要改什么；重新分组后旧决定保留在 Earlier decisions |
+
+### 水滴粒子吉祥物（ParticleOrb）在哪、做什么
+
+和 deck 里的小牛 Murmur 不是同一个：平台上现在的吉祥物是这颗由粒子组成、会晃动的水滴。
+
+| 出现在 | 鼠标悬停显示 | 点开后 | 细节 |
+|---|---|---|---|
+| 所有开发者页面（主页、游戏页、session 页），右下角 | Say hi to the team | "Hi, we're the Playmur team"：一句团队介绍、发邮件给团队（配置了邮箱时）、去 GitHub 看代码和设计文档 | 只有链接，不调用 AI、不收集数据 |
+| 测试者问卷页，底部提交栏上方 | Your moments | 测试者玩时说过、打过的所有话，按时间排，圆点是说的、方块是打的；处理中时显示 "show up here once they are ready" | 角标显示条数；不会挡住 Submit feedback 按钮 |
+
+两颗都可以：
+- 拖到任何位置，松手时粒子会拖尾再弹回，位置会记住（下次打开还在那里）。
+- 面板在水滴那一侧打开，Esc 关闭，键盘焦点会回到水滴上。
+- 手机上问卷页的水滴固定在底栏左边，不能拖，免得挡住答案。
+
+不在的地方：测试者的邀请页和游玩页（不打扰玩游戏）、登录页。
+
+**演示时怎么提：**展台上拖一下水滴，粒子拖尾很吸引人。一句话："Even the little helper is there to give testers their own words back."

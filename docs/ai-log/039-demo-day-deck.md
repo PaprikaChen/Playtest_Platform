@@ -31,7 +31,8 @@ act out each page's content, bigger islands, bubbles with specific vignettes; th
 - Phone viewing and a UI proposal (b03c508): tap left/right to navigate, a portrait hint, a single-file
   `deck-single.html`; `ui-proposal.html` plans three tiers for bringing the deck's look and Murmur into the app.
 - Talk script and layout fixes: `talk-script.md` gives spoken lines per page around one tester's moment; page 5's
-  Murmur floats bottom-left with a wand casting sparkles so the developer stays visible; page 3's lines sit mid-left.
+  Murmur floats bottom-left with a wand casting sparkles so the developer stays visible; page 3's lines sit mid-left. The script then gained a Garden Puzzle demo table, angles per
+  audience (indie developer, studio, tester) and an appendix listing every feature and the particle orb's two roles.
 - Figures on the accomplishments page counted from the repo: 127 unit + 22 E2E tests, 19 merged PRs.
 
 ## Validation
