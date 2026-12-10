@@ -167,12 +167,14 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
   async function submit() {
     setBusy(true);
     setError("");
+    // A network failure or a non-JSON error page must not leave the button stuck on "Submitting…".
     const res = await fetch(`/api/sessions/${sessionId}/answers`, {
       method: "POST", headers,
       body: JSON.stringify({ submit: true, answers: questions.map((q) => ({ questionId: q.id, ...ans(q.id) })) }),
-    });
+    }).catch(() => null);
     setBusy(false);
-    if (!res.ok) return setError((await res.json()).error);
+    if (!res) return setError("Couldn't reach the server. Your answers are kept; try again.");
+    if (!res.ok) return setError(((await res.json().catch(() => ({}))).error as string | undefined) ?? "Could not submit. Please try again.");
     onSubmitted();
   }
 
@@ -350,7 +352,7 @@ export function Survey({ token, sessionId, projectName, audioOnly, initial, onSu
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">{answeredCount} of {questions.length} answered</p>
-            <p className="text-xs text-muted truncate">{error ? <span className="text-bad">{error}</span> : saved === "saving" ? "Saving draft…" : saved === "saved" ? "Draft saved. You can safely reload this page." : saved === "error" ? "Couldn't save draft; check your connection." : "Answers save automatically."}</p>
+            <p className="text-xs text-muted truncate">{error ? <span role="alert" className="text-bad">{error}</span> : saved === "saving" ? "Saving draft…" : saved === "saved" ? "Draft saved. You can safely reload this page." : saved === "error" ? "Couldn't save draft; check your connection." : "Answers save automatically."}</p>
           </div>
           <div className="hidden h-1.5 w-32 overflow-hidden rounded-full bg-background sm:block" aria-hidden>
             <div className="h-full rounded-full bg-ok transition-all" style={{ width: `${questions.length ? (answeredCount / questions.length) * 100 : 0}%` }} />
