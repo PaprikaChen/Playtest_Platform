@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fmtTime } from "@/lib/format";
 import { SPOKEN_LANGUAGES } from "@/lib/types";
+import { Logo } from "@/components/ui";
 import { WaitingScreen } from "@/components/waiting-screen";
 import { MicMeter, useMicLevel } from "./mic-meter";
 import { ChunkUploader, pickMime, requestCapture, speechRecognitionSupported, startLiveCaptions, type CaptionStatus, type CaptureMode, type UploadStats } from "./recorder";
@@ -211,6 +212,8 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
     return (
       <main className="min-h-screen grid place-items-center p-4 sm:p-6">
         <div className="w-full max-w-lg">
+          {/* Same brand as the homepage, so a link from a developer clearly belongs to the Playmur site. */}
+          <p className="mb-3 flex items-center gap-2 font-display text-[17px] font-semibold tracking-tight"><Logo size={22} /> Playmur</p>
           <div className="card p-6 sm:p-7 space-y-6">
             <header>
               <p className="tag">You&apos;re invited to playtest a game</p>

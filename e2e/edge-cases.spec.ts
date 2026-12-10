@@ -6,7 +6,7 @@ const ZIP = path.resolve(__dirname, "../samples/lantern-hop.zip");
 const SHOTS = path.resolve(__dirname, "../docs/screenshots");
 
 async function newGame(page: Page, name: string) {
-  await page.goto("/");
+  await page.goto("/projects");
   await page.getByLabel("Game name").fill(name);
   await page.getByRole("button", { name: "Create game" }).click();
   await page.waitForURL(/\/projects\//);
@@ -275,7 +275,7 @@ test("phone width: no horizontal scrolling on main screens, even with very long 
   const invite = await setUpInvite(page);
   await page.setViewportSize({ width: 375, height: 812 });
   const overflow = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  for (const url of ["/", page.url(), page.url() + "?tab=questions", page.url() + "?tab=share", invite]) {
+  for (const url of ["/", "/projects", page.url(), page.url() + "?tab=questions", page.url() + "?tab=share", invite]) {
     await page.goto(url);
     await page.waitForLoadState("networkidle");
     expect(await overflow(page), `horizontal overflow on ${url}`).toBeLessThanOrEqual(1);
