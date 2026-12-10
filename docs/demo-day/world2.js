@@ -501,13 +501,24 @@
     }
 
     /* 8 FOG: next levels on a level-select map, each with a padlock */
-    const nextPos = [[-60, 0, -200, 5], [-26, 6, -224, 5.5], [8, 1, -206, 5], [42, 7, -232, 6], [70, 2, -200, 4.5]].map(([x, y, z, r]) => [x * S * .42 + 11, y, z * S, r]);
+    // two rows on a level map: four in front, three behind and a little higher
+    const nextPos = [[-42, 0, -366, 4.5], [-4, 2, -372, 4.5], [34, 0, -366, 4.5], [72, 2, -372, 4.5], [-34, 15, -436, 4.5], [15, 17, -442, 4.5], [64, 15, -436, 4.5]];
     I.fog = V(6, 3, -210);
     const nextMats = [], nextLanterns = [], locks = [];
     nextPos.forEach(([x, y, z, s], i) => { const g = put(island(s, s * 1.2, 80 + i), x, y, z, 1.6), ms = []; g.traverse(o => { if (o.isMesh && !o.material.emissive?.getHex()) { o.material = [].concat(o.material).map(m => { const c = m.clone(); c.transparent = true; c.opacity = .55; ms.push(c); return c; }); if (o.material.length === 1) o.material = o.material[0]; o.castShadow = false; } }); nextMats.push(ms); const l = lantern(1.7); l.position.set(-1.6, .35, 0); g.add(l); lanterns.push(l); nextLanterns.push(l);
       const lk = padlock(); lk.scale.setScalar(1.8); lk.position.set(1, .4, 1); lk.rotation.y = face(.2, 1); g.add(lk); locks.push(lk); });
     { const dm = mat(0xfff6ee, { emissive: 0xffd27a, emissiveIntensity: .5 });
       for (let i = 0; i < nextPos.length - 1; i++) { const a = new T.Vector3(...nextPos[i]), b = new T.Vector3(...nextPos[i + 1]); for (let k = 1; k < 12; k++) { const d = new T.Mesh(new T.SphereGeometry(.28, 6, 4), dm); d.position.lerpVectors(a, b, k / 12); d.position.y += .4 + Math.sin(Math.PI * k / 12) * 3; scene.add(d); } } }
+
+    /* MURMUR, the calf: our host, on five stops only. Placed on top of the existing scenes (nothing removed). */
+    const MS = K * .85, murmurs = {};
+    const addM = (key, c, x, z, dir, top = .35, k = K) => { const m = window.makeMurmur(); m.position.set(c.x + x * k, c.y + top * k, c.z + z * k); m.rotation.y = dir; m.scale.setScalar(MS); m.userData.home = m.position.clone(); scene.add(m); murmurs[key] = m; return m; };
+    addM('hello', I.hub, .9, 3.4, face(-.14, .99));
+    addM('point', I.block, 1.75, .95, face(.3, .95), .5);
+    addM('nod', I.hub, 3.9, -2.5, face(.62, -.78));
+    addM('come', I.hop, 3.1, 1.1, face(.47, .88), .35, 1);
+    { const c = new T.Vector3(-12, 4, -326); const ig = put(island(2.6, 3, 333, { debris: 2 }), c.x, c.y, c.z, 1.5); flowers(ig, 2.2, 10, 334); addM('map', c, 0, 0, face(.45, .9), .35, 1.5).scale.multiplyScalar(2.2); }
+    if (murmurs.come) { const a = murmurs.come.userData.armR; a.position.set(.62, .95, .05); }
 
     /* the ribbon: one timeline that threads every island in order */
     const ribbonPts = [[2, 2.4, 6], [20, 6, -8], [36, 9, -26], [28, 4, -60], [12, 2, -78], [-12, 3, -76], [-34, 4, -64], [-60, 6, -48], [-78, 8, -30], [-82, 5, -70], [-60, 2, -104], [-34, 0, -128], [-8, 1, -140], [6, 6, -180]].map(([x, y, z]) => V(x, y, z));
@@ -559,16 +570,33 @@
       bot.userData.arms.forEach((a, i) => a.rotation.x = -1 + Math.sin(t * 3 + i * 3.14) * .35); bot.userData.head.rotation.y = Math.sin(t * .8) * .3;
       inspector.userData.mg.rotation.z = Math.sin(t * 1.5) * .25; inspector.userData.head.rotation.x = .25;
     }
+    function setMurmur(t) {
+      const M = murmurs;
+      Object.values(M).forEach((m, i) => { m.position.y = m.userData.home.y + Math.abs(Math.sin(t * 2 + i)) * .05 * MS; m.userData.ears.forEach(e => e.rotation.z = e.userData.s * (.18 + Math.sin(t * 2.6 + i) * .07)); });
+      // stop 1 and the finale: waving hi; bigger in the finale so it reads from far away
+      Object.entries(M).forEach(([k, m]) => { m.visible = !!state.mOn[k]; });
+      const h = M.hello, big = 1 + state.mBig * 4; h.scale.setScalar(MS * big); h.userData.armL.position.set(-.5 - Math.abs(Math.sin(t * 6)) * .04, 1.0 + Math.sin(t * 6) * .04 + state.mBig * .15, .3);
+      h.userData.head.rotation.z = .12 + Math.sin(t * 1.2) * .05;
+      // stop 5: points at the developer's screen, hops when the timeline appears
+      const p = M.point; p.userData.armR.position.set(.62, 1.22 + Math.sin(t * 4) * .03, .25); p.userData.head.rotation.y = -.35;
+      p.position.y = p.userData.home.y + Math.abs(Math.sin(t * 5)) * .35 * MS * state.tidy;
+      // stop 7: looks up at the thought bubble and nods
+      const n = M.nod; n.userData.head.rotation.x = -.25 + Math.max(0, Math.sin(t * 3)) * .18; n.userData.head.rotation.z = .1;
+      // stop 8: pats the empty chair, waves you over
+      const c = M.come; c.userData.armL.position.set(-.55, 1.0 + Math.sin(t * 5) * .06, .3 + Math.sin(t * 5) * .05);
+      // stop 12: points ahead at the next islands
+      const mp = M.map; mp.userData.armR.position.set(.6, 1.25, .3); mp.userData.head.rotation.y = Math.sin(t * .6) * .2;
+    }
     function setBlocks(t) {
       for (let i = 27; i < 35; i++) { const u = ((i - 27) / 8 + t * .03) % 1; blocks[i].position.set(-9 + u * 16, 1.05, 1); }
     }
     function resize(w, h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     function look(pos, target, fov) { camera.position.set(...pos); camera.lookAt(...target); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } }
-    const state = { gather: 1, ribbon: true, fog: [60, 260], lit: [0, 0, 0, 0, 0], climb: 6, tidy: 0, link: 1, stamps: 4 };
+    const state = { gather: 1, ribbon: true, fog: [60, 260], lit: [0, 0, 0, 0, 0, 0, 0], climb: 6, tidy: 0, link: 1, stamps: 4, mBig: 0, mOn: {} };
     let tidyShown = -1;
     function frame(t, focus) {
       aimSun(focus || I.hub);
-      setPlayer(t); setTesters(t, state.gather); setBlocks(t); setFolk(t); setClimber(state.climb);
+      setPlayer(t); setTesters(t, state.gather); setBlocks(t); setFolk(t); setClimber(state.climb); setMurmur(t);
       lanterns.forEach((l, i) => { l.userData.glow.rotation.y = t + i; });
       // the developer's mess: tapes lift away, cups go, the screen turns into the timeline
       const td = state.tidy;
