@@ -231,6 +231,36 @@ test("recall cards: AI wording only on request, one card per comment, unmatched 
   await page.screenshot({ path: path.join(SHOTS, "e2e-6-ai-wording-review.png") });
 });
 
+test("creator forms: a failed request recovers; saved questions show clean; a new build is preselected", async ({ page }) => {
+  const id = Date.now();
+  await page.goto("/projects");
+  await page.getByLabel("Game name").fill(`Forms ${id}`);
+  await page.route("**/api/projects", (r) => r.abort("failed"), { times: 1 });
+  await page.getByRole("button", { name: "Create game" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /Couldn.t reach the server/ })).toBeVisible();
+  await page.getByRole("button", { name: "Create game" }).click();
+  await page.waitForURL(/\/projects\/prj_/);
+
+  // The server trims prompts; after saving, the editor matches what was stored (no "unsaved", no duplicate version).
+  await page.getByRole("link", { name: /^Questions/ }).click();
+  await page.getByLabel("Question 1", { exact: true }).fill("Where did you get stuck?   ");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/Saved as version 1/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save new version" })).toBeDisabled();
+
+  // Upload two builds; "Create link" shares the newer one without touching the picker.
+  await page.getByRole("link", { name: /^Share & builds/ }).click();
+  await page.locator('input[type="file"]').setInputFiles(ZIP);
+  await expect(page.getByText(/Published “Build 1”/)).toBeVisible();
+  await page.reload(); // the picker now starts on Build 1, as when a creator comes back to add a build
+  await page.getByLabel("Build name").fill("Jump fix");
+  await page.locator('input[type="file"]').setInputFiles(ZIP);
+  await expect(page.getByText(/Published “Jump fix”/)).toBeVisible();
+  await expect(page.getByLabel("Build to test")).toHaveValue(/.+/);
+  await page.getByRole("button", { name: "Create link" }).click();
+  await expect(page.getByLabel("Invite link for Jump fix")).toBeVisible();
+});
+
 test("game switcher lists games and switches between them", async ({ page }) => {
   const id = Date.now(); // unique per run: tests share one database across repeats
   await newGame(page, `Switch A ${id}`);

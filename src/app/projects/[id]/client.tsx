@@ -1,7 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { requestJson } from "@/lib/request-json";
 import type { Question } from "@/lib/types";
+
+const MAX_ZIP_BYTES = 100 * 1024 * 1024;
 
 export function BuildUpload({ projectId }: { projectId: string }) {
   const router = useRouter();
@@ -11,17 +14,20 @@ export function BuildUpload({ projectId }: { projectId: string }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function upload(file: File) {
-    setBusy(true);
     setMsg(null);
+    if (file.size > MAX_ZIP_BYTES) {
+      if (input.current) input.current.value = "";
+      return setMsg({ ok: false, text: "ZIP is larger than 100 MB." }); // same message as the server, without uploading it first
+    }
+    setBusy(true);
     const form = new FormData();
     form.set("file", file);
     form.set("label", label);
-    const res = await fetch(`/api/projects/${projectId}/builds`, { method: "POST", body: form });
-    const body = await res.json();
+    const r = await requestJson<{ build: { label: string; file_count: number } }>(`/api/projects/${projectId}/builds`, { method: "POST", body: form });
     setBusy(false);
     if (input.current) input.current.value = "";
-    if (!res.ok) return setMsg({ ok: false, text: body.error });
-    setMsg({ ok: true, text: `Published “${body.build.label}” (${body.build.file_count} files)` });
+    if (!r.ok) return setMsg({ ok: false, text: r.error });
+    setMsg({ ok: true, text: `Published “${r.body.build.label}” (${r.body.build.file_count} files)` });
     setLabel("");
     router.refresh();
   }
@@ -62,15 +68,26 @@ export function QuestionnaireEditor({ projectId, initial }: { projectId: string;
 
   const update = (i: number, patch: Partial<Draft>) => { setMsg(""); setQs(qs.map((q, j) => (j === i ? { ...q, ...patch } : q))); };
 
+  // The latest draft, so a save that returns can tell whether the creator kept typing meanwhile.
+  const latest = useRef({ title, qs });
+  latest.current = { title, qs };
+
   async function save() {
     setBusy(true);
-    const res = await fetch(`/api/projects/${projectId}/questionnaires`, {
+    const sent = JSON.stringify({ title, qs });
+    const r = await requestJson<{ questionnaire: { version: number; title: string; questions: Question[] } }>(`/api/projects/${projectId}/questionnaires`, {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ title, questions: qs }),
     });
-    const body = await res.json();
     setBusy(false);
-    setMsg(res.ok ? `Saved as version ${body.questionnaire.version}` : body.error);
-    if (res.ok) router.refresh();
+    if (!r.ok) return setMsg(r.error);
+    // Show what the server stored (prompts trimmed, empty rows dropped), so the editor is clean after a save and
+    // another click can't make an identical version. Edits made while saving are kept and stay "unsaved".
+    if (JSON.stringify(latest.current) === sent) {
+      setTitle(r.body.questionnaire.title);
+      setQs(r.body.questionnaire.questions);
+      setMsg(`Saved as version ${r.body.questionnaire.version}`);
+    }
+    router.refresh();
   }
 
   const savedJson = JSON.stringify(initial ? { title: initial.title, qs: initial.questions.map(({ type, prompt }) => ({ type, prompt })) } : null);
@@ -117,7 +134,9 @@ interface InviteRow { id: string; token: string; active: number; build_label: st
 
 export function InviteManager({ projectId, builds, hasQuestionnaire, invites }: { projectId: string; builds: { id: string; label: string }[]; hasQuestionnaire: boolean; invites: InviteRow[] }) {
   const router = useRouter();
-  const [buildId, setBuildId] = useState(builds[0]?.id ?? "");
+  // Follows the newest build until the creator picks one, so a fresh upload is what "Create link" shares.
+  const [picked, setPicked] = useState("");
+  const buildId = builds.some((b) => b.id === picked) ? picked : (builds[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
@@ -127,10 +146,9 @@ export function InviteManager({ projectId, builds, hasQuestionnaire, invites }: 
   async function create() {
     setBusy(true);
     setError("");
-    const res = await fetch(`/api/projects/${projectId}/invites`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ buildId: buildId || builds[0]?.id }) });
-    const body = await res.json();
+    const r = await requestJson(`/api/projects/${projectId}/invites`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ buildId }) });
     setBusy(false);
-    if (!res.ok) return setError(body.error);
+    if (!r.ok) return setError(r.error);
     router.refresh();
   }
   async function copy(id: string, url: string) {
@@ -138,7 +156,9 @@ export function InviteManager({ projectId, builds, hasQuestionnaire, invites }: 
     try { await navigator.clipboard.writeText(url); setCopied(id); } catch { setCopied(`fail:${id}`); }
   }
   async function toggle(id: string, active: boolean) {
-    await fetch(`/api/invites/${id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ active }) });
+    setError("");
+    const r = await requestJson(`/api/invites/${id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ active }) });
+    if (!r.ok) return setError(r.error);
     router.refresh();
   }
 
@@ -150,14 +170,14 @@ export function InviteManager({ projectId, builds, hasQuestionnaire, invites }: 
         <div>
           <label className="label" htmlFor="invite-build">Build to test</label>
           <div className="flex gap-2">
-            <select id="invite-build" className="input" value={buildId} onChange={(e) => setBuildId(e.target.value)}>
+            <select id="invite-build" className="input" value={buildId} onChange={(e) => setPicked(e.target.value)}>
               {builds.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
             </select>
             <button className="btn-primary shrink-0" disabled={busy} onClick={create}>Create link</button>
           </div>
         </div>
       )}
-      {error && <p className="text-sm text-bad">{error}</p>}
+      {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       <ul className="space-y-2">
         {invites.map((inv) => {
           const url = `${origin}/t/${inv.token}`;
