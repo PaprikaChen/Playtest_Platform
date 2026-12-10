@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Image from "next/image";
 import Link from "next/link";
+import islandSmall from "@/assets/home/island-small.webp";
+import { Murmur } from "@/components/murmur";
 import { Logo } from "@/components/ui";
 import { DASHBOARD_PATH } from "@/lib/creator-auth";
 import { isCreatorRequest } from "@/lib/creator-session";
@@ -49,7 +52,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ j
       </header>
 
       <main>
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-16 pt-10 md:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
+        {/* Hero sky: the demo-day deck's golden hour. Decoration only; every word sits on a light part of the gradient. */}
+        <div className="hero-sky relative overflow-hidden">
+          {/* Clouds and far islands stay on the right half and the top edge, never behind the headline or the join box. */}
+          <span className="cloud right-[34%] top-[7%] hidden h-4 w-20 opacity-70 lg:block" aria-hidden />
+          <span className="cloud right-[6%] top-[30%] hidden h-6 w-36 opacity-70 lg:block" aria-hidden />
+          <span className="cloud right-[40%] bottom-[9%] hidden h-5 w-28 opacity-50 lg:block" aria-hidden />
+          <Image src={islandSmall} alt="" unoptimized className="pointer-events-none absolute bottom-8 left-[47%] hidden w-[64px] opacity-60 lg:block" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-16 pt-14 sm:pb-24 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
           <div>
             <h1 className="font-display text-[40px] font-semibold leading-[1.04] tracking-tight sm:text-[54px]">
               Hear what players <span className="text-accent">murmur</span>.
@@ -68,6 +78,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ j
           </div>
 
           <ProductPreview />
+        </div>
         </div>
 
         <section id="how" aria-labelledby="how-title" className="scroll-mt-16 border-t border-line py-12 sm:py-[72px]">
@@ -98,18 +109,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ j
               <p className="mt-2.5 text-[17px] leading-relaxed text-muted">Got a link from a developer? Here&apos;s what happens when you open it.</p>
               <a href="#join" className="btn-ghost mt-5">Open your invite link</a>
             </div>
-            <ul className="card divide-y divide-line p-6">
+            <div className="relative">
+            <Murmur pose="cheer" className="pointer-events-none absolute -top-[58px] right-6 hidden w-[84px] md:block" />
+            <ul className="card relative divide-y divide-line p-6">
               <PlayerPromise icon="screen" title="Nothing records until you agree">You choose screen and mic on the first page, before the game starts.</PlayerPromise>
               <PlayerPromise icon="words" title="Your words stay yours">Answers are never filled in for you, and your comments are shown exactly as you said them.</PlayerPromise>
               <PlayerPromise icon="clock" title="Deleted after 7 days">Only that game&apos;s developer can see your session, and it&apos;s removed automatically.</PlayerPromise>
             </ul>
+            </div>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-line py-7 text-[13px] text-muted">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4">
-          <span className="mr-auto">Playmur is a Stanford student project, in alpha.</span>
+          <span className="mr-auto flex items-center gap-2.5"><Murmur pose="sleep" className="w-9 shrink-0" />Playmur is a Stanford student project, in alpha.</span>
           <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-foreground">GitHub</a>
           {email && <a href={`mailto:${email}`} className="hover:text-foreground">Contact the team</a>}
         </div>
@@ -150,8 +164,10 @@ function JoinBox({ host, invalid }: { host: string; invalid: boolean }) {
 function ProductPreview() {
   const marks = [{ at: 12, typed: true }, { at: 40, now: true }, { at: 68 }, { at: 86, typed: true }];
   return (
-    <figure className="relative m-0" aria-label="Example: a tester's spoken comment, pinned to the moment it happened in the recording">
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_48px_-24px_rgba(18,24,38,.18)]" aria-hidden>
+    <figure className="relative m-0 mt-16 sm:mt-12 lg:mt-0" aria-label="Example: a tester's spoken comment, pinned to the moment it happened in the recording">
+      {/* Murmur peeks over the card's top-right corner, away from the headline. */}
+      <Murmur pose="wave" bob className="pointer-events-none absolute -top-[62px] right-4 z-10 w-[72px] sm:-top-[72px] sm:right-6 sm:w-[104px]" />
+      <div className="relative overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_48px_-24px_rgba(18,24,38,.18)]" aria-hidden>
         <div className="flex items-center gap-2 border-b border-line px-4 py-3 text-[13px]">
           <b className="font-semibold">Lantern Hop</b><span className="text-muted">Sam&apos;s session</span>
           <span className="pill ml-auto bg-ok-soft text-ok">Submitted</span>

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import { Murmur } from "./murmur";
 
 export interface WaitStep { label: string; state: "done" | "active" | "todo" }
 
 /**
- * Full-screen "please wait" with named steps and a small game-style animation (issue #44).
- * The animation ships with the platform (no per-game art) and stops under prefers-reduced-motion.
+ * Full-screen "please wait" with named steps and Murmur bobbing while it waits (issue #44).
+ * The bob stops under prefers-reduced-motion and when there is an error.
  * When `error` is set the steps stay visible, the animation stops and `actions` (e.g. Retry) are shown.
  */
 export function WaitingScreen({ title, steps, detail, error, actions }: { title: string; steps: WaitStep[]; detail?: string; error?: string; actions?: ReactNode }) {
@@ -12,7 +13,7 @@ export function WaitingScreen({ title, steps, detail, error, actions }: { title:
   return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-background/95 p-4 backdrop-blur-sm" data-testid="waiting-screen">
       <div className="card w-full max-w-sm text-center" role="dialog" aria-modal="true" aria-labelledby="waiting-title">
-        <HopAnimation paused={Boolean(error)} className="mx-auto h-24 w-[214px]" />
+        <Murmur pose="sleep" bob={!error} className="mx-auto w-24" />
         <h1 id="waiting-title" className="mt-4 font-display text-xl font-semibold tracking-tight">{title}</h1>
         <ol className="mt-4 space-y-2 text-left text-sm">
           {steps.map((s) => (
