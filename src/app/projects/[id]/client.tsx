@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { requestJson } from "@/lib/request-json";
 import type { Question } from "@/lib/types";
 
@@ -10,7 +10,11 @@ export function BuildUpload({ projectId }: { projectId: string }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [label, setLabel] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  // Stay busy until the refreshed page (with the new build in "Build to test") has arrived, so "Published" never
+  // shows while the picker still lists only the older builds.
+  const [refreshing, startRefresh] = useTransition();
+  const busy = uploading || refreshing;
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function upload(file: File) {
@@ -19,17 +23,17 @@ export function BuildUpload({ projectId }: { projectId: string }) {
       if (input.current) input.current.value = "";
       return setMsg({ ok: false, text: "ZIP is larger than 100 MB." }); // same message as the server, without uploading it first
     }
-    setBusy(true);
+    setUploading(true);
     const form = new FormData();
     form.set("file", file);
     form.set("label", label);
     const r = await requestJson<{ build: { label: string; file_count: number } }>(`/api/projects/${projectId}/builds`, { method: "POST", body: form });
-    setBusy(false);
+    setUploading(false);
     if (input.current) input.current.value = "";
     if (!r.ok) return setMsg({ ok: false, text: r.error });
     setMsg({ ok: true, text: `Published “${r.body.build.label}” (${r.body.build.file_count} files)` });
     setLabel("");
-    router.refresh();
+    startRefresh(() => router.refresh());
   }
 
   return (
@@ -46,7 +50,7 @@ export function BuildUpload({ projectId }: { projectId: string }) {
           <span className="pill bg-background">has index.html</span><span className="pill bg-background">up to 2000 files</span><span className="pill bg-background">zip up to 100 MB</span>
         </span>
       </label>
-      {msg && <p className={`text-sm ${msg.ok ? "text-ok" : "text-bad"}`}>{msg.text}</p>}
+      {msg && !refreshing && <p role={msg.ok ? undefined : "alert"} className={`text-sm ${msg.ok ? "text-ok" : "text-bad"}`}>{msg.text}</p>}
     </div>
   );
 }

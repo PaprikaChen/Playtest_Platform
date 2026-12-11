@@ -253,6 +253,8 @@ test("creator forms: a failed request recovers; saved questions show clean; a ne
   await page.locator('input[type="file"]').setInputFiles(ZIP);
   await expect(page.getByText(/Published “Build 1”/)).toBeVisible();
   await page.reload(); // the picker now starts on Build 1, as when a creator comes back to add a build
+  // Slow server refreshes, as on CI, so "Create link" can be clicked before the new build list arrives.
+  await page.route((u) => u.searchParams.has("_rsc"), async (r) => { await new Promise((ok) => setTimeout(ok, 2000)); await r.continue(); });
   await page.getByLabel("Build name").fill("Jump fix");
   await page.locator('input[type="file"]').setInputFiles(ZIP);
   await expect(page.getByText(/Published “Jump fix”/)).toBeVisible();
