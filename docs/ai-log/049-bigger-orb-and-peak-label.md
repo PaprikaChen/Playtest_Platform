@@ -1,14 +1,14 @@
 ---
-id: 036
+id: 049
 date: 2026-12-05
 issue: 65
 agent: claude-code
 model: claude-opus-5-5
 type: design
-commits: [f34809e, 53fd919]
+commits: [f34809e, 53fd919, 1690415, 420afd0]
 outcome: accepted
 human_corrections: 0
-caught_by: [browser-test]
+caught_by: [browser-test, ci]
 ---
 ## Requirement
 (1) On the Insights design, the "4 of 5 testers here" label overlapped the density curve. (2) Issue #65: the web
@@ -36,3 +36,13 @@ scale from `size`.
 
 ## Human correction / what we learned
 None. Lesson: before editing, check whether a screenshot comes from the design canvas or the app; this one was only on the canvas.
+
+## Follow-up 2026-12-11: CI failure after main moved on
+- Requirement (translated): "I got an email that some CI didn't pass; see what's going on." Then: "Fix it."
+- Cause: CI re-ran on the rebuilt branch (the history rewrite that relinked Amilia's commits) and tested it merged
+  with the current main. Since #71 the homepage has no mascot, so `orb-size.spec.ts` timed out looking for it on `/`.
+  The size change itself was fine.
+- Fix: merged origin/main (`1690415`, clean), pointed the test at `/projects` like `orb.spec.ts` (`420afd0`).
+  Renumbered this log 036 → 049, since main already has a 036.
+- Validation: the old test failed 3/3 locally after the merge; the fixed test plus `orb.spec.ts` passed 9/9 with
+  `--repeat-each=3`; `npm run check` 136/136. Screenshot `e2e-9-orb-desktop` shows the 88 px orb on the games page.
