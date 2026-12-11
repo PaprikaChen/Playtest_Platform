@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fmtTime } from "@/lib/format";
 import { SPOKEN_LANGUAGES } from "@/lib/types";
+import { Logo } from "@/components/ui";
+import { Murmur } from "@/components/murmur";
 import { WaitingScreen } from "@/components/waiting-screen";
 import { MicMeter, useMicLevel } from "./mic-meter";
 import { ChunkUploader, pickMime, requestCapture, speechRecognitionSupported, startLiveCaptions, type CaptionStatus, type CaptureMode, type UploadStats } from "./recorder";
@@ -51,6 +53,7 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
 
   const t0 = useRef(0);
   const draftStart = useRef<number | null>(null);
+  const finishedAt = useRef<number | null>(null); // session length, fixed once the recorder has stopped
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
@@ -107,12 +110,17 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
     setError("");
     const cap = await requestCapture(wantScreen, wantMic);
     setWarnings(cap.warnings);
+    // A network failure or a non-JSON error page must not leave Start stuck with screen sharing still on.
     const res = await fetch("/api/sessions", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ token, testerName: name, consent, captureMode: cap.mode, idempotencyKey: idem.current, language: lang }),
-    });
-    const body = await res.json();
-    if (!res.ok) { cap.stream?.getTracks().forEach((t) => t.stop()); setStarting(false); return setError(body.error); }
+    }).catch(() => null);
+    const body = res ? await res.json().catch(() => ({})) : {};
+    if (!res?.ok || !body.session) {
+      cap.stream?.getTracks().forEach((t) => t.stop());
+      setStarting(false);
+      return setError(res ? (body.error ?? "Could not start the playtest. Please try again.") : "Couldn't reach the server. Check your connection and try again.");
+    }
     const sid = body.session.id as string;
     setSessionId(sid);
     setMode(cap.mode);
@@ -160,7 +168,8 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
     setFinishError("");
     setFinishStep(0);
     setStage("finishing");
-    const durationMs = now();
+    // Once the recorder has stopped, a retry keeps the original length instead of counting time on the error screen.
+    const durationMs = finishedAt.current ?? now();
     // Wait for the recogniser's last phrase so nothing said right before Finish is lost.
     await stopCaptions.current();
     // Let in-flight saves settle, then retry only the ones that actually failed (no duplicates).
@@ -173,6 +182,7 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
       await new Promise<void>((r) => { rec.addEventListener("stop", () => r(), { once: true }); rec.stop(); });
     }
     stream.current?.getTracks().forEach((t) => t.stop());
+    if (rec) finishedAt.current = durationMs;
     if (uploader.current) await uploader.current.flush();
     setFinishStep(2);
     const res = await fetch(`/api/sessions/${sessionId}/complete`, {
@@ -211,6 +221,8 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
     return (
       <main className="min-h-screen grid place-items-center p-4 sm:p-6">
         <div className="w-full max-w-lg">
+          {/* Same brand as the homepage, so a link from a developer clearly belongs to the Playmur site. */}
+          <p className="mb-3 flex items-center gap-2 font-display text-[17px] font-semibold tracking-tight"><Logo size={22} /> Playmur</p>
           <div className="card p-6 sm:p-7 space-y-6">
             <header>
               <p className="tag">You&apos;re invited to playtest a game</p>
@@ -249,7 +261,7 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
                 </div>
               </div>
               <label className="flex items-start gap-2.5 text-sm"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--accent)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> I agree to the recording described above.</label>
-              {error && <p className="text-sm text-bad">{error}</p>}
+              {error && <p role="alert" className="text-sm text-bad">{error}</p>}
               <button className="btn-primary w-full py-3 text-[15px]" disabled={!consent || starting} onClick={start}>{starting ? "Waiting for screen & mic permission…" : "Start playtest"}</button>
             </div>
             </fieldset>
@@ -275,7 +287,8 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
           error={finishError || undefined}
           actions={finishError ? <>
             <button className="btn-primary" onClick={finish}>Retry</button>
-            <button className="btn-ghost" onClick={() => setStage("playing")}>Back to the game</button>
+            {/* After a recording has stopped, going back would play on unrecorded; comments-only sessions can go back. */}
+            {finishedAt.current === null && <button className="btn-ghost" onClick={() => setStage("playing")}>Back to the game</button>}
           </> : undefined}
         />
       )}
@@ -329,9 +342,12 @@ export function TesterApp(props: { token: string; projectName: string; projectDe
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
           <div className="flex items-baseline gap-2"><h2 className="text-sm font-semibold">Your notes</h2><span className="tag">pinned to the moment</span></div>
           {comments.length === 0 && (
-            <div className="rounded-xl border border-dashed border-line p-4 text-sm text-muted">
-              <p className="font-medium text-foreground">Nothing yet</p>
-              <p className="mt-1">{hasMic ? "Speak, or type below. What you say is transcribed after the session." : "Type below whenever something stands out."}</p>
+            <div className="flex items-center gap-3 rounded-xl border border-dashed border-line p-4 text-sm text-muted">
+              <Murmur pose="think" className="w-14 shrink-0" />
+              <div>
+                <p className="font-medium text-foreground">Nothing yet</p>
+                <p className="mt-1">{hasMic ? "Speak, or type below. What you say is transcribed after the session." : "Type below whenever something stands out."}</p>
+              </div>
             </div>
           )}
           {comments.map((c) => (

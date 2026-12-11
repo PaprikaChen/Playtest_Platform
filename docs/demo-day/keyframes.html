@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playmur Keyframes</title>
+<style>
+:root{--ink:#3b2620;--sky:#eaf3ff;--blue:#3575d4;--lantern:#ffc24b;--blush:#f6b0b3;--mute:#7c6c65;
+  --sans:"SF Pro Rounded","SF Pro Display",-apple-system,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--sans);color:var(--ink)}
+body{background:linear-gradient(180deg,#a9cdf7 0%,#cfe3fb 38%,#eaf3ff 62%,#f7fbff 100%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;pointer-events:none}
+.stop{position:absolute;left:40px;top:34px;font-size:20px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.75);border:2px solid var(--ink);border-radius:999px;padding:6px 16px}
+.bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;border:2.5px solid var(--ink);border-radius:20px;padding:10px 18px;font-size:24px;font-weight:650;white-space:nowrap;box-shadow:0 8px 0 rgba(59,38,32,.12)}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-12px;width:18px;height:18px;margin-left:-9px;background:#fff;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg)}
+.card{position:absolute;background:#fff;border:2.5px solid var(--ink);border-radius:22px;padding:22px 26px;box-shadow:0 12px 0 rgba(59,38,32,.1),0 30px 60px rgba(40,70,120,.18)}
+.title{font-size:96px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.tag{position:absolute;transform:translate(-50%,-100%);background:rgba(255,255,255,.9);border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font-size:19px;font-weight:650;white-space:nowrap}
+.tag small{display:block;font-weight:500;color:var(--mute);font-size:15px}
+.hl{background:linear-gradient(transparent 55%,rgba(255,194,75,.7) 55%);padding:0 2px}
+.time{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;padding:2px 9px;font-size:17px;font-weight:700;margin-right:8px}
+.q{font-size:22px;line-height:1.35;font-weight:600}
+.hint{font-size:17px;color:var(--mute);margin-top:8px}
+.ai{margin-top:12px;border:2px dashed var(--blue);border-radius:12px;padding:8px 12px;font-size:18px;color:#24539b}
+.ai b{font-size:14px;display:block;color:var(--blue)}
+.thumb{width:150px;height:86px;border-radius:12px;border:2px solid var(--ink);background:linear-gradient(#a9cdf7,#eaf3ff);position:relative;flex:none;overflow:hidden}
+.thumb:before{content:"";position:absolute;left:14px;bottom:16px;width:44px;height:8px;border-radius:4px;background:#bcd6fb;border:2px solid var(--ink)}
+.thumb:after{content:"";position:absolute;left:58px;top:26px;border:13px solid transparent;border-left:20px solid var(--ink);border-right:0}
+.chip{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:15px;font-weight:650;margin-right:6px;background:#fff}
+.chip.b{background:var(--blue);border-color:var(--blue);color:#fff}
+.caption{position:absolute;left:40px;bottom:40px;font-size:34px;font-weight:750;letter-spacing:-.01em;background:rgba(255,255,255,.82);border:2.5px solid var(--ink);border-radius:18px;padding:12px 22px}
+.counter{position:absolute;right:40px;top:34px;font-size:19px;background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:10px 16px;text-align:right}
+.counter b{display:block;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.ans{margin-top:14px;border:2px solid #c8cfda;border-radius:12px;padding:14px 16px;font-size:24px;min-width:420px}
+.ans:after{content:"";display:inline-block;width:2px;height:24px;background:var(--blue);vertical-align:-4px;margin-left:3px}
+
+body.mb{background:linear-gradient(180deg,#9fb2df 0%,#d9b9c4 34%,#f6cfa8 60%,#ffe9cc 100%)}
+body.md{background:linear-gradient(180deg,#a7b3ee 0%,#c7c0f0 34%,#e6d3f0 58%,#d4ecf4 100%)}
+body.me{background:linear-gradient(180deg,#98b0ee 0%,#bcc3f2 36%,#dcd5f4 60%,#cfe9f6 100%)}
+body.md .hero,body.me .hero{--hink:#2e2c62}
+body.mc{background:linear-gradient(180deg,#c3b4ee 0%,#e9c3df 36%,#f7dbe6 58%,#d3f0ef 100%)}
+.hero{position:absolute;left:6vw;top:9vh;max-width:56vw;color:var(--hink,#24324f)}
+body.mb .hero,body.mb .cta{--hink:#3d1c26}
+body.mc .hero{--hink:#3a2a5c}
+.hero h1{margin:0;line-height:.95}
+.hero .for{margin-top:.5em}
+.hero .one{margin-top:.6em;opacity:.8}
+.t1 h1{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",sans-serif;font-weight:900;font-size:150px;letter-spacing:-.02em;text-shadow:0 5px 0 rgba(255,255,255,.55)}
+.t1 .for{font-family:ui-rounded,"SF Pro Rounded",sans-serif;font-weight:800;font-size:46px;letter-spacing:-.01em}
+.t1 .one{font-family:ui-rounded,"SF Pro Rounded",sans-serif;font-weight:500;font-size:25px;line-height:1.4}
+.t2 h1{font-family:"Avenir Next","Futura",sans-serif;font-weight:200;font-size:168px;letter-spacing:-.035em}
+.t2 .for{font-family:"Avenir Next","Futura",sans-serif;font-weight:500;font-size:44px;letter-spacing:-.015em}
+.t2 .one{font-family:"Avenir Next","Futura",sans-serif;font-weight:500;font-size:26px;line-height:1.45}
+.cta{position:absolute;right:5vw;bottom:6vh;color:var(--hink,#24324f);font-size:26px}
+.t1 .cta,.t1+.cta{font-family:ui-rounded,"SF Pro Rounded",sans-serif;font-weight:800}
+.t2 .cta,.t2+.cta{font-family:"Avenir Next",sans-serif;font-weight:500}
+.moodtag{position:absolute;left:24px;bottom:20px;font:600 18px -apple-system,sans-serif;color:rgba(0,0,0,.55)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ov"></div>
+<script src="vendor/three.global.min.js"></script>
+<script src="world.js"></script>
+<script>
+const W = PlaymurWorld(document.getElementById('c'));
+const ov = document.getElementById('ov');
+function size() { W.resize(innerWidth, innerHeight); }
+size();
+
+const pinQ = [['0:12', 'wait, where do I jump?'], ['0:42', 'oh, the lanterns light the way'], ['1:17', 'this jump is too hard'], ['2:03', 'is that the door?']];
+const SHOTS = {
+  1: { cam: [[-19, 11, 29], [-1, 4.6, -1], 42], t: 3.3, show: { ribbon: false }, html: w => {
+      const p = w.player.position;
+      return bubble([p.x, p.y + 1.6, p.z], 'wait, where do I jump?', 1) + bubble([p.x - 3, p.y + 6.5, p.z + 1], 'oh, that lantern is pretty', .55) +
+        `<div class="hero t${TYPE}"><h1>Playmur</h1><div class="for">Playtesting for game developers.</div><div class="one">Testers play your web game.<br>You get what they said, at the moment they said it.</div></div>` +
+        `<div class="cta t${TYPE}" style="position:absolute">Come play a round</div>` + `<div class="moodtag">${MOODNAME}</div>`;
+    } },
+  2: { cam: [[2, 6, 22], [9, 17, -6], 46], t: 3.3, show: { ribbon: false }, html: w => {
+      return bubble([7, 22, -8], 'wait, where do I jump?', .28) +
+        `<div class="card" style="left:50%;top:52%;transform:translate(-50%,-50%)"><div style="font-size:16px;color:var(--mute)">Questionnaire, 10 minutes later</div><div style="font-size:30px;font-weight:750;margin-top:4px">Was anything confusing?</div><div class="ans">it was hard… somewhere?</div></div>` +
+        `<div class="counter">said out loud while you watched<b>14</b><span style="display:block;margin-top:6px">made it into the survey <b style="display:inline;font-size:28px">0</b></span></div>` + stop('Stop 2: the moment is gone');
+    } },
+  3: { cam: [[0, 5, 19], [9, 5.2, -3], 50], t: 1.2, html: w => {
+      return w.pins.map((p, i) => tag([p.position.x, p.position.y + .7, p.position.z], `<span class="time">${pinQ[i][0]}</span>${pinQ[i][1]}`)).join('') +
+        `<div class="caption">Every word stays where it was said.</div>` + stop('Stop 3: Playmur catches it');
+    } },
+  4: { cam: [[20, 14, 12], [12, 8, -10], 46], t: 1.2, html: w => {
+      return `<div style="position:absolute;right:60px;top:110px;display:flex;flex-direction:column;gap:22px;width:640px">` +
+        recall('0:42', 'oh, the lanterns light the way', false, 0) + recall('1:17', 'this jump is too hard', true, 40) + recall('2:03', 'is that the door?', false, 80) + `</div>` +
+        `<div class="caption">Nothing is filled in automatically.</div>` + stop('Stop 4: your words, back to you');
+    } },
+  5: { cam: [[-33, 7, -14], [-33, -1.5, -33], 46], t: 6, html: w => {
+      const g = [['Issue', 'acceptance criteria'], ['Failing test', 'written first'], ['Code', 'Claude Code'], ['Check', 'lint, types, real-Chrome E2E'], ['AI log', 'Stop hook won’t let it skip']];
+      return [-40, -37, -34, -31, -28].map((x, i) => tag([x, i % 2 ? .4 : 2.2, -33], `${g[i][0]}<small>${g[i][1]}</small>`)).join('') +
+        tag([-24, 1.6, -34.8], `35 tasks logged<small>24 as is, 11 with fixes</small>`) +
+        `<div class="card" style="right:40px;bottom:40px;width:520px;font-size:22px;line-height:1.4"><b style="font-size:26px">7 green E2E runs missed a replay bug.</b><br>One real playtest caught it.</div>` + stop('Stop 5: how we built it with AI');
+    } },
+  6: { cam: [[0, 26, 62], [8, 0, -70], 46], t: 1.2, html: w => {
+      const isl = [[-38, -3, -78, 'Reminders study', 'with vs without'], [-10, 3, -98, 'Labeled AI eval', 'then pick the model'], [16, -1, -82, 'Isolated game origin', 'safer hosting'], [40, 4, -104, 'Real accounts', 'Supabase and login'], [62, 0, -76, 'Godot builds', 'threaded exports']];
+      return isl.map(([x, y, z, a, b]) => tag([x, y + 5, z], `${a}<small>${b}</small>`)).join('') + `<div class="caption">Next levels</div>` + stop('Stop 6: next levels');
+    } },
+  7: { cam: [[-46, 24, 50], [2, 1, -6], 38], t: 3.3, show: { ribbon: false }, html: w => {
+      return `<div class="card" style="left:50%;bottom:60px;transform:translateX(-50%);text-align:center;padding:30px 44px"><div class="title" style="font-size:72px">Come play a round.</div><div style="font-size:26px;margin-top:12px">60 seconds: play, talk out loud, then meet your own words.</div><div style="font-size:18px;color:var(--mute);margin-top:14px">github.com/PaprikaChen/Playtest_Platform</div></div>` + stop('Stop 7: back to the loop');
+    } },
+};
+function stop(t) { return `<div class="stop">${t}</div>`; }
+function at(v) { const p = W.project(v); return `left:${p.x.toFixed(0)}px;top:${p.y.toFixed(0)}px`; }
+function bubble(v, text, op) { return `<div class="bubble" style="${at(v)};opacity:${op}">${text}</div>`; }
+function tag(v, html) { return `<div class="tag" style="${at(v)}">${html}</div>`; }
+function recall(t, q, ai, shift) {
+  return `<div class="card" style="position:relative;display:flex;gap:18px;margin-left:${shift}px"><div class="thumb"></div><div><div class="q"><span class="time">${t}</span>you said <span class="hl">“${q}”</span></div>` +
+    `<div class="hint">You commented on this around ${t}. Want to say more about it?</div>` +
+    (ai ? `<div class="ai"><b>One way to put it (AI)</b>The jump felt too hard for me.</div>` : `<div style="margin-top:12px"><span class="chip b">Insert quote</span><span class="chip">Replay 10 s</span><span class="chip">Dismiss</span></div>`) + `</div></div>`;
+}
+const Q = new URLSearchParams(location.search), MOOD = Q.get('mood') || 'a', TYPE = Q.get('type') || '1';
+const MOODNAME = { a: 'A. Noon', b: 'B. Golden hour', c: 'C. Dawn pastel', d: 'C2. Lavender with a little blue', e: 'C3. Lavender with more blue' }[MOOD] + (TYPE === '1' ? ', rounded type' : ', thin geometric type');
+document.body.classList.add('m' + MOOD);
+const shot = SHOTS[+(new URLSearchParams(location.search).get('shot') || 1)] || SHOTS[1];
+W.show(shot.show || {}); W.mood(MOOD); W.look(...shot.cam);
+W.frame(shot.t);
+ov.innerHTML = shot.html(W);
+addEventListener('resize', () => { size(); W.frame(shot.t); ov.innerHTML = shot.html(W); });
+window.__ready = true;
+</script>
+</body>
+</html>

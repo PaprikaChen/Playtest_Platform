@@ -7,7 +7,7 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 const ZIP = path.resolve(__dirname, "../samples/lantern-hop.zip");
 
 async function gameWithInvite(page: Page, name: string) {
-  await page.goto("/");
+  await page.goto("/projects");
   await page.getByLabel("Game name").fill(name);
   await page.getByRole("button", { name: "Create game" }).click();
   await page.waitForURL(/\/projects\/.+\?tab=share/);
@@ -39,7 +39,7 @@ async function surveyWithOneCard(context: BrowserContext, invite: string) {
 }
 
 test("creator: actions that refresh the page keep you on the same tab", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/projects");
   await page.getByLabel("Game name").fill("Tab Stays");
   await page.getByRole("button", { name: "Create game" }).click();
   await page.waitForURL(/\?tab=share/);
@@ -73,7 +73,7 @@ test("survey: 'Add to my answer' then an immediate reload keeps both the text an
 });
 
 test("creator: double-clicking create/save buttons does the action once", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/projects");
   const name = `Double Click ${Date.now()}`; // unique per run: tests share one database across repeats
   await page.getByLabel("Game name").fill(name);
   await page.getByRole("button", { name: "Create game" }).dblclick();
@@ -113,13 +113,13 @@ test("consent page: input made before the page's JavaScript loads is not lost (s
 test("survey: a server refresh right after submitting keeps the thank-you screen", async ({ page, context }) => {
   const tester = await surveyWithOneCard(context, await gameWithInvite(page, `Refresh After Submit ${Date.now()}`));
   await tester.getByRole("button", { name: "Submit feedback" }).click();
-  await expect(tester.getByText(/Thanks for playtesting/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /Thanks for playtesting/ })).toBeVisible();
   // The dev server (and any future router.refresh) re-renders the server part of the page. Before the fix the
   // server's "already submitted" view replaced the client's thank-you state; CI hit this intermittently.
   await tester.evaluate(() => (window as unknown as { next: { router: { refresh(): void } } }).next.router.refresh());
   await tester.waitForLoadState("networkidle");
-  await expect(tester.getByText(/Thanks for playtesting/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /Thanks for playtesting/ })).toBeVisible();
   // A real reload is still a returning visitor: they get the "already submitted" message.
   await tester.reload();
-  await expect(tester.getByText(/already submitted/)).toBeVisible();
+  await expect(tester.getByRole("heading", { name: /already submitted/ })).toBeVisible();
 });

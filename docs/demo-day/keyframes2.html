@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playmur Keyframes v2</title>
+<style>
+/* VOICE occasion, a booth talk at a science fair
+   IDEA an archipelago of game islands; one timeline ribbon threads them, one island per stop
+   PICTURE the 3D island itself, filling the right two thirds; the sky on the left holds the words
+   COLOUR golden-hour sky #9fb2df→#ffe9cc, ink #3d1c26, lantern gold #ffc24b, product blue #3575d4
+   TYPE Avenir Next 200 for titles, 500 for lines
+   LAYOUT words top-left in clear sky, island lower-right, live figures bottom-left */
+@font-face{font-family:"Nunito";src:url(vendor/fonts/nunito-latin.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:block}
+@font-face{font-family:"Nunito";src:url(vendor/fonts/nunito-latin-italic.woff2) format("woff2");font-weight:200 1000;font-style:italic;font-display:block}
+:root{--ink:#3d1c26;--soft:rgba(61,28,38,.72);--gold:#ffc24b;--blue:#3575d4;--f:"Avenir Next","Futura","Helvetica Neue",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--f);color:var(--ink)}
+body{background:linear-gradient(180deg,#9fb2df 0%,#d9b9c4 34%,#f6cfa8 60%,#ffe9cc 100%)}
+body:before{content:"";position:fixed;left:-8vw;top:38vh;width:46vw;height:46vw;border-radius:50%;background:radial-gradient(circle,rgba(255,236,200,.85),rgba(255,214,160,0) 62%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;pointer-events:none}
+.words{position:absolute;left:6vw;top:9vh;max-width:44vw}
+h1{margin:0;font-weight:200;font-size:150px;letter-spacing:-.035em;line-height:.95}
+h1.m{font-size:112px}
+.sub{margin-top:.45em;font-weight:500;font-size:44px;letter-spacing:-.015em;line-height:1.1}
+.line{margin-top:.8em;font-weight:500;font-size:25px;line-height:1.45;color:var(--soft);max-width:30em}
+.cta{position:absolute;right:5vw;bottom:6vh;font-weight:500;font-size:26px}
+.cta small{display:block;font-size:16px;color:var(--soft);margin-top:4px;text-align:right}
+.say{position:absolute;transform:translate(-50%,-100%);font-weight:500;font-size:24px;white-space:nowrap;color:var(--ink)}
+.say i{font-style:normal;font-weight:600;font-size:15px;color:var(--blue);display:block;letter-spacing:.01em}
+.label{position:absolute;transform:translate(-50%,-100%);font-weight:500;font-size:20px;white-space:nowrap;text-align:center;text-shadow:0 1px 10px rgba(255,240,225,.9)}
+.label small{display:block;font-size:15px;color:var(--soft);font-weight:500}
+.live{position:absolute;left:6vw;bottom:7vh;font-weight:500;font-size:17px;color:var(--soft)}
+.live b{display:block;font-weight:200;font-size:96px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.steps{margin-top:1.4em;display:flex;gap:2.2em;font-weight:500;font-size:22px}
+.steps span{white-space:nowrap}
+.steps span b{display:block;font-weight:200;font-size:54px;line-height:1;color:var(--blue)}
+.figs{position:absolute;left:6vw;bottom:7vh;display:flex;gap:3.2vw}
+.figs div{font-weight:500;font-size:17px;color:var(--soft);max-width:11em}
+.figs b{display:block;font-weight:200;font-size:88px;line-height:1;color:var(--ink);letter-spacing:-.03em}
+.q{font-weight:200;font-size:84px;letter-spacing:-.03em;line-height:1.02}
+.who{margin-top:.6em;font-weight:500;font-size:20px;color:var(--soft)}
+.q2{margin-top:1.6em;font-weight:500;font-size:30px;line-height:1.3;max-width:20em}
+/* things that really are files and forms keep their shape */
+.file{position:absolute;width:250px;background:#fffaf6;border-radius:10px;box-shadow:0 18px 40px rgba(80,40,50,.22);font-size:16px;overflow:hidden}
+.file .vid{height:126px;background:linear-gradient(160deg,#5a4a7a,#2c2340);position:relative}
+.file .vid:after{content:"";position:absolute;left:50%;top:50%;margin:-14px 0 0 -9px;border:14px solid transparent;border-left:22px solid rgba(255,255,255,.85);border-right:0}
+.file .vid span{position:absolute;right:8px;bottom:6px;color:#fff;font-size:14px;font-weight:600}
+.file p{margin:0;padding:9px 12px;font-weight:500}
+.sticky{position:absolute;width:190px;padding:16px;background:#ffe48a;font:500 20px/1.3 "Marker Felt","Chalkboard SE",var(--f);box-shadow:0 14px 30px rgba(80,40,50,.2)}
+.survey{position:absolute;width:330px;background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 18px 40px rgba(80,40,50,.22);font-size:17px}
+.survey b{display:block;font-weight:600;margin-bottom:8px}
+.survey div{border:1.5px solid #d8cfd2;border-radius:8px;padding:8px 10px;color:#5b4a4f}
+.sheet{position:absolute;background:#fff;border-radius:8px;box-shadow:0 18px 40px rgba(80,40,50,.22);font-size:14px;border-collapse:collapse}
+.sheet td{border:1px solid #e3dade;padding:5px 9px;white-space:nowrap}
+.track{position:absolute;left:6vw;right:5vw;bottom:8vh;height:120px}
+.track .bar{position:absolute;left:0;right:0;top:56px;height:3px;background:var(--blue);border-radius:2px}
+.track .lane{position:absolute;left:0;right:0;height:22px;border-radius:5px}
+.pin{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-weight:500;font-size:18px;white-space:nowrap}
+.pin:after{content:"";display:block;margin:6px auto 0;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(255,194,75,.35)}
+.pin i{font-style:normal;display:block;font-size:14px;font-weight:600;color:var(--blue)}
+.tick{position:absolute;top:70px;font-size:14px;color:var(--soft);transform:translateX(-50%)}
+.credit{position:absolute;left:6vw;bottom:6vh;font-weight:500;font-size:22px;font-style:italic}
+.credit small{display:block;font-style:normal;font-size:16px;color:var(--soft);margin-top:4px}
+.rules{margin-top:1.2em;display:flex;flex-wrap:wrap;gap:.4em 2em;font-weight:500;font-size:21px}
+.rules span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-right:.5em;vertical-align:1px}
+.goals{margin-top:1em;display:grid;gap:.7em}
+.goals div{font-weight:500;font-size:24px;line-height:1.25;padding-left:5.2em;position:relative}
+.goals i{position:absolute;left:0;top:.15em;font-style:normal;font-size:15px;font-weight:600;letter-spacing:.01em}
+.goals .ok i{color:var(--blue)}.goals .no{color:var(--soft)}.goals .no i{color:#b0765e}
+.goals small{display:block;font-size:16px;color:var(--soft);margin-top:2px}
+.n{position:absolute;right:24px;top:18px;font:500 15px var(--f);color:rgba(61,28,38,.55)}
+/* font comparison: ?font=a|b|c */
+body.fa{--f:"Avenir Next","Futura",sans-serif}
+body.fa h1{font-weight:600;letter-spacing:-.03em}
+body.fb{--f:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",sans-serif}
+body.fb h1{font-weight:700;letter-spacing:-.02em}
+body.fc{--f:"Nunito",ui-rounded,sans-serif}
+body.fc h1{font-weight:800;letter-spacing:-.02em}
+body.fa .line,body.fb .line,body.fc .line{font-weight:500;color:rgba(61,28,38,.82)}
+body.fc .line{font-weight:600}
+body.fa .sub,body.fb .sub{font-weight:600}body.fc .sub{font-weight:700}
+h1.l{font-size:76px;line-height:1.04;max-width:13em}
+.vs{margin-top:1.3em;display:grid;grid-template-columns:auto 1fr;gap:.35em 1em;font-size:26px;font-weight:500;align-items:baseline}
+.vs i{font-style:normal;font-size:15px;font-weight:600;color:var(--soft)}
+.vs .t{color:var(--blue)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ov"></div>
+<script src="vendor/three.global.min.js"></script>
+<script src="world2.js"></script>
+<script>
+const W = PlaymurWorld2(document.getElementById('c'));
+const ov = document.getElementById('ov'), I = W.I;
+W.resize(innerWidth, innerHeight);
+/* orbit camera around an island: az/el in degrees, sx shifts the island right, sy lowers it */
+function orbit(c, az, el, d, sx = 0, sy = 0, fov = 42) {
+  if (Array.isArray(c)) c = { x: c[0], y: c[1], z: c[2] };
+  const a = az * Math.PI / 180, e = el * Math.PI / 180;
+  const pos = [c.x + Math.sin(a) * Math.cos(e) * d, c.y + Math.sin(e) * d, c.z + Math.cos(a) * Math.cos(e) * d];
+  const right = [Math.cos(a), 0, -Math.sin(a)];
+  const tgt = [c.x + right[0] * sx, c.y + sy, c.z + right[2] * sx];
+  return [pos, tgt, fov];
+}
+const P = (v, dx = 0, dy = 0, dz = 0) => [v.x + dx, v.y + dy, v.z + dz];
+function at(v) { const p = W.project(v); return `left:${p.x.toFixed(0)}px;top:${p.y.toFixed(0)}px`; }
+const say = (v, t, txt, op = 1) => `<div class="say" style="${at(v)};opacity:${op}"><i>${t}</i>${txt}</div>`;
+const label = (v, a, b) => `<div class="label" style="${at(v)}">${a}${b ? `<small>${b}</small>` : ''}</div>`;
+
+const SHOTS = {
+  1: { name: 'Hub', focus: I.hub, cam: orbit(I.hub, -8, 16, 36, -10, 3.4), t: 3, html: () =>
+      `<div class="words"><h1>Playmur</h1><div class="sub">Playtesting for game developers.</div><div class="line">Testers play your web game in their browser. You watch what they did and hear what they said, on one timeline.</div></div>` +
+      `<div class="cta">Come play a round<small>at this booth, about a minute</small></div>` +
+      `<div class="credit">Hear what players murmur.<small>Paprika Chen and Amilia Liu, CS146S demo day</small></div>` },
+  2: { name: 'Peak: players forget', focus: I.peak, cam: orbit(I.peak, -20, 10, 40, -11, 7), t: 3, html: () => {
+      const L = W.peakLedges, q = [['0:12', 'wait, where do I jump?'], ['0:48', 'oh, that lantern is pretty'], ['1:31', 'this one is too hard'], ['2:05', 'is that the door?']];
+      return q.map(([t, s], i) => { const p = L[i * 2].getWorldPosition(new THREE.Vector3()); return say([p.x, p.y + 1.1, p.z], t, s, [.18, .34, .6, 1][i]); }).join('') +
+        `<div class="words"><h1 class="m">They forget.</h1><div class="line">The survey comes after the game. By then the moments you wanted to hear about are gone.</div></div>` +
+        `<div class="live">minutes since they said it<b>12.4</b></div>`; } },
+  3: { name: 'Blocks: the mess', focus: I.block, cam: orbit(I.block, 40, 22, 40, -10, 2), t: 3, html: () =>
+      `<div class="words"><h1 class="m">What you get today.</h1><div class="line">Hours of video, a few notes, and survey answers that say it was fine.</div></div>` +
+      `<div class="file" style="left:54%;top:10%;transform:rotate(-7deg)"><div class="vid"><span>47:12</span></div><p>session_03.mp4</p></div>` +
+      `<div class="file" style="left:78%;top:16%;transform:rotate(6deg)"><div class="vid"><span>52:40</span></div><p>session_04_final2.mp4</p></div>` +
+      `<div class="sticky" style="left:84%;top:56%;transform:rotate(5deg)">jump on lvl 3??<br>ask Sam what he meant</div>` +
+      `<div class="survey" style="left:8%;top:62%;transform:rotate(-2deg)"><b>Was anything confusing?</b><div>it was fine</div></div>` +
+      `<table class="sheet" style="left:38%;top:74%;transform:rotate(3deg)"><tr><td>tester</td><td>fun 1–5</td><td>notes</td></tr><tr><td>A</td><td>4</td><td>ok</td></tr><tr><td>B</td><td>3</td><td></td></tr><tr><td>C</td><td>4</td><td>liked it</td></tr></table>` },
+  4: { name: 'Blocks: one timeline', focus: I.block, cam: orbit(I.block, 40, 22, 40, -10, 0), t: 3, html: () => {
+      const pins = [[9, '0:12', 'wait, where do I jump?'], [30, '0:48', 'oh, that lantern is pretty'], [58, '1:31', 'this one is too hard'], [82, '2:05', 'is that the door?']];
+      return `<div class="words"><h1 class="m">One timeline.</h1><div class="line">Screen, voice and typed comments, lined up to the second. Each thing a tester says becomes a pin you can replay.</div>` +
+        `<div class="rules"><span>Their words are never rewritten</span><span>AI wording is always labeled</span><span>AI never blocks the survey</span></div></div>` +
+        `<div class="track"><div class="bar"></div>` + pins.map(([x, t, s]) => `<div class="pin" style="left:${x}%"><i>${t}</i>${s}</div>`).join('') +
+        ['0:00', '0:30', '1:00', '1:30', '2:00', '2:30'].map((t, i) => `<div class="tick" style="left:${i * 20}%">${t}</div>`).join('') + `</div>`; } },
+  5: { name: 'Arena: one link', focus: I.arena, cam: orbit(I.arena, 10, 34, 46, -13, 1), t: 3, html: () =>
+      `<div class="words"><h1 class="m">One link.</h1><div class="line">Send it to five testers or fifty. Each one plays in a browser tab, with screen and mic recorded together.</div>` +
+      `<div class="steps"><span><b>1</b>Upload a ZIP</span><span><b>2</b>Write questions</span><span><b>3</b>Share the link</span></div></div>` },
+  6: { name: 'Lantern Hop: live demo', focus: I.hop, cam: orbit(P(I.hop, 9, 5, -5), 28, 14, 22, -8, 0), t: 3.3, html: () => {
+      const p = W.player.position;
+      return say([p.x, p.y + 1.4, p.z], '0:12', 'wait, where do I jump?') +
+        `<div class="words"><h1 class="m">Your turn.</h1><div class="line">Play Lantern Hop for a minute and talk while you play. Then answer three questions.</div>` +
+        `<div class="steps"><span><b>1</b>Play a minute</span><span><b>2</b>Say what you think</span><span><b>3</b>Click Finish</span><span><b>4</b>Find your own words</span></div></div>`; } },
+  7: { name: 'Farm: what testers said', focus: I.farm, cam: orbit(I.farm, 24, 22, 36, -11, 2.5), t: 3, html: () =>
+      `<div class="words" style="max-width:48vw"><div class="q">“I forgot I said that.”</div><div class="who">Emma Keiko Wong, LDT graduate student</div>` +
+      `<div class="q2">“As a student studying game design, we need lots of playtests.”</div><div class="who">Saharat Laksanasut, game design student</div></div>` },
+  8: { name: 'Farm: goals we set in October', focus: I.farm, cam: orbit(I.farm, -30, 30, 32, -12, 1.5), t: 3, html: () => {
+      const g = [[1, 'Upload to developer review, end to end', 'tested in real Chrome'], [1, 'Words line up with the video within 1 s', 'tested in English and Mandarin'], [1, 'Every quote traces back to the tester', 'the model can only point at comment IDs'], [1, 'Real developers ran their own playtests on the live site', 'with their own testers; one session caught a bug our tests missed']];
+      return `<div class="words" style="max-width:50vw"><h1 class="m">What we said we’d do.</h1><div class="goals">` +
+        g.map(([ok, a, b]) => `<div class="${ok ? 'ok' : 'no'}"><i>${ok ? 'Done' : 'Not yet'}</i>${a}<small>${b}</small></div>`).join('') + `</div></div>`; } },
+  9: { name: 'Workshop: built with AI', focus: I.shop, cam: orbit(I.shop, 0, 15, 32, -9, 1.5), t: 6, html: () => {
+      const g = [['Issue', 'acceptance criteria'], ['Failing test', 'written first'], ['Code', 'Claude Code'], ['Check', 'lint, types, real Chrome'], ['AI log', 'every commit']];
+      return [-7, -4, -1, 2, 5].map((x, i) => label(P(I.shop, x, i % 2 ? 2.4 : 4.2, 1), g[i][0], g[i][1])).join('') +
+        `<div class="words"><h1 class="m">Built with Claude Code.</h1><div class="line">Every task went through the same loop. Tests caught most of the AI’s mistakes; one real playtest caught what seven green test runs missed.</div></div>` +
+        `<div class="figs"><div><b>35</b>AI tasks logged</div><div><b>11</b>accepted only after fixes</div><div><b>19</b>problems caught by browser tests</div></div>`; } },
+  10: { name: 'Fog: next levels', focus: I.fog, cam: [[I.fog.x + 4, 18, I.fog.z + 100], [I.fog.x + 4, 6, I.fog.z - 10], 52], t: 3, html: () => {
+      const n = [['Reminders study', 'with and without recall cards'], ['Labeled AI eval', 'then choose the model'], ['Isolated game origin', 'safer hosting'], ['Real accounts', 'Supabase and login'], ['Godot builds', 'threaded exports']];
+      return W.nextPos.map(([x, y, z, s], i) => label([x, y + 4.2, z], n[i][0], n[i][1])).join('') +
+        `<div class="words"><h1 class="m">Next levels.</h1></div>`; } },
+  11: { name: 'Finale: the whole archipelago', ribbon: true, focus: P(I.block, 0, 0, 0), cam: [[90, 95, 70], [-60, -14, -170], 48], fog: [220, 700], t: 3, html: () =>
+      `<div class="words"><h1 class="m">Come play a round.</h1><div class="line">Code and report: github.com/PaprikaChen/Playtest_Platform</div></div>` },
+};
+const FONT = new URLSearchParams(location.search).get('font'), NEW = new URLSearchParams(location.search).get('copy') === 'new';
+if (FONT) document.body.classList.add('f' + FONT);
+
+if (NEW) {
+  SHOTS[1].html = () => `<div class="words" style="max-width:48vw"><h1>Playmur</h1><div class="sub">Helps game developers see where players got stuck, and hear what they said about it.</div></div>` +
+    `<div class="cta">Come play a round<small>at this booth, about a minute</small></div>`;
+  const h2 = SHOTS[2].html;
+  SHOTS[2].html = () => h2().replace(/<div class="words">[\s\S]*?<\/div><\/div>/, `<div class="words" style="max-width:50vw"><h1 class="l">Players tell you what’s wrong while they play.</h1><div class="line">Ten minutes later, in the survey, they don’t remember.</div>` +
+    `<div class="vs"><i>while playing, 0:12</i><span class="t">“wait, where do I jump?”</span><i>survey, 10 min later</i><span>Was anything confusing? “not really”</span></div></div>`);
+}
+const n = +(new URLSearchParams(location.search).get('shot') || 1), S = SHOTS[n] || SHOTS[1];
+W.state.ribbon = !!S.ribbon; if (S.fog) W.state.fog = S.fog;
+W.look(...S.cam); W.frame(S.t, S.focus);
+ov.innerHTML = S.html() + `<div class="n">${n}. ${S.name}</div>`;
+window.__ready = true;
+</script>
+</body>
+</html>

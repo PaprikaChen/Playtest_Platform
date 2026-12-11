@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playmur Demo Day</title>
+<meta name="claude:search" content="An animated 13-page presentation for a game playtesting tool, drawn as floating low-poly sky islands at golden hour. Tap or press keys to fly from island to island while the words build in. A slide deck made of a 3D scene, with a small cow mascot.">
+<style>
+/* VOICE occasion: a booth talk at a science fair
+   IDEA an archipelago of game islands; the camera flies along one timeline ribbon, one island per stop
+   PICTURE the 3D world fills the screen; words sit in the clear sky top-left
+   COLOUR golden-hour sky #9fb2df→#ffe9cc, ink #3d1c26, lantern gold #ffc24b, product blue #3575d4
+   TYPE Nunito (bundled), 800 titles, 600 lines
+   LAYOUT 16:9 stage scaled by --u; words top-left, figures bottom-left, island right */
+@font-face{font-family:"Nunito";src:url(vendor/fonts/nunito-latin.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:block}
+@font-face{font-family:"Nunito";src:url(vendor/fonts/nunito-latin-italic.woff2) format("woff2");font-weight:200 1000;font-style:italic;font-display:block}
+:root{--ink:#3d1c26;--soft:#5b3843;--halo:0 0 calc(16*var(--u)) rgba(255,244,236,.95),0 0 calc(5*var(--u)) rgba(255,244,236,.95);--gold:#ffc24b;--blue:#3575d4;--f:"Nunito",ui-rounded,"SF Pro Rounded",sans-serif;
+  --u:min(calc(100vw / 1600),calc(100vh / 900))}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--f);color:var(--ink);cursor:default}
+body{background:linear-gradient(180deg,#9fb2df 0%,#d9b9c4 34%,#f6cfa8 60%,#ffe9cc 100%)}
+body:before{content:"";position:fixed;left:-8vw;top:38vh;width:46vw;height:46vw;border-radius:50%;background:radial-gradient(circle,rgba(255,236,200,.85),rgba(255,214,160,0) 62%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;pointer-events:none;transition:opacity .45s ease}
+.words,.act,.live,.figs,.credit,.cta,.track,.steps,.label,.say{text-shadow:var(--halo)}
+.words h1,.words .q{text-shadow:0 0 calc(22*var(--u)) rgba(255,244,236,.7)}
+#ov.out{opacity:0}
+.words{position:absolute;left:6vw;top:9vh;max-width:calc(700*var(--u))}
+h1{margin:0;font-weight:800;font-size:calc(150*var(--u));letter-spacing:-.02em;line-height:1}
+h1.m{font-size:calc(96*var(--u))}
+.sub{margin-top:.45em;font-weight:700;font-size:calc(44*var(--u));letter-spacing:-.015em;line-height:1.1}
+.lk{pointer-events:auto;color:inherit;text-decoration:underline;text-decoration-color:rgba(74,40,50,.35);text-underline-offset:.18em}
+.line{margin-top:.8em;font-weight:650;font-size:calc(26*var(--u));line-height:1.45;color:#4a2832}
+.cta{position:absolute;right:5vw;bottom:6vh;font-weight:700;font-size:calc(26*var(--u));text-align:right}
+.cta small{display:block;font-size:calc(18*var(--u));color:var(--soft);margin-top:4px}
+.credit{position:absolute;left:6vw;bottom:6vh;font-weight:700;font-size:calc(22*var(--u));font-style:italic}
+.credit small{display:block;font-style:normal;font-size:calc(18*var(--u));color:var(--soft);margin-top:4px}
+.say{position:absolute;transform:translate(-50%,-100%);font-weight:700;font-size:calc(24*var(--u));white-space:nowrap;transition:opacity .8s}
+.say i{font-style:normal;font-weight:800;font-size:calc(17*var(--u));color:var(--blue);display:block}
+.label{position:absolute;transform:translate(-50%,-100%);font-weight:700;font-size:calc(20*var(--u));white-space:nowrap;text-align:center;text-shadow:0 1px 10px rgba(255,240,225,.9)}
+.label small{display:block;font-size:calc(17*var(--u));font-weight:700;color:var(--soft)}
+.live{position:absolute;left:6vw;bottom:7vh;font-weight:700;font-size:calc(19*var(--u));color:var(--soft)}
+.live b{display:block;font-weight:800;font-size:calc(96*var(--u));line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.steps{margin-top:1.4em;display:flex;gap:1.8em;font-weight:700;font-size:calc(22*var(--u))}
+.steps span{white-space:nowrap}
+.steps span b{display:block;font-weight:800;font-size:calc(54*var(--u));line-height:1;color:var(--blue)}
+.label.rv.gone{opacity:0;transition:opacity .4s}
+.phone{position:absolute;left:calc(6vw + 590*var(--u));bottom:7vh;width:calc(150*var(--u));padding:calc(9*var(--u));border-radius:calc(22*var(--u));background:#2b2430;box-shadow:0 22px 50px rgba(80,40,50,.25)}
+.phone div{background:#fffaf6;border-radius:calc(14*var(--u));padding:calc(12*var(--u)) calc(10*var(--u));font-size:calc(13*var(--u));font-weight:600;color:#5b4a4f;line-height:1.3}
+.phone b{display:block;font-size:calc(15*var(--u));color:var(--ink);font-weight:800;margin-bottom:.3em}
+.phone span{display:block;margin-top:.7em;background:var(--blue);color:#fff;text-align:center;border-radius:8px;padding:.45em 0;font-weight:800}
+.phone small{display:block;margin-top:.5em;text-align:center;font-weight:700;color:var(--blue)}
+.label .n{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:.4em;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;font-size:.9em;vertical-align:.05em}
+.tools{margin-top:1.2em;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em 1.6em;max-width:calc(640*var(--u));font-weight:600;font-size:calc(18*var(--u));color:var(--soft)}
+.tools b{display:block;color:var(--ink);font-weight:800;font-size:calc(22*var(--u))}
+.pt{position:absolute;right:4vw;top:16vh;width:calc(430*var(--u));display:grid;gap:.8em}
+.pt div{background:rgba(255,250,246,.95);border-radius:12px;padding:.7em .9em;box-shadow:0 12px 30px rgba(80,40,50,.14);font-weight:600;font-size:calc(17*var(--u));color:#5b4a4f;line-height:1.35}
+.pt h3{margin:0 0 .2em;font-size:calc(21*var(--u));font-weight:800;color:var(--ink)}
+.figs{position:absolute;left:6vw;bottom:7vh;display:flex;gap:3.2vw}
+.figs div{font-weight:700;font-size:calc(19*var(--u));color:var(--soft);max-width:11em}
+.figs b{display:block;font-weight:800;font-size:calc(88*var(--u));line-height:1;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.q{font-weight:800;font-size:calc(76*var(--u));letter-spacing:-.02em;line-height:1.05}
+.who{margin-top:.6em;font-weight:700;font-size:calc(22*var(--u));color:var(--soft)}
+.q2{margin-top:1.6em;font-weight:700;font-size:calc(30*var(--u));line-height:1.3;max-width:20em}
+.rules{margin-top:1.2em;display:flex;flex-wrap:wrap;gap:.4em 2em;font-weight:700;font-size:calc(21*var(--u))}
+.rules span:before{content:"";display:inline-block;width:.45em;height:.45em;border-radius:50%;background:var(--gold);margin-right:.5em;vertical-align:.08em}
+.goals{margin-top:1em;display:grid;gap:.7em}
+.goals div{font-weight:700;font-size:calc(24*var(--u));line-height:1.25;padding-left:4em;position:relative}
+.goals i{position:absolute;left:0;top:.15em;font-style:normal;font-size:calc(16*var(--u));font-weight:800;color:#fff;background:var(--blue);border-radius:6px;padding:0 .45em;text-shadow:none}
+.goals small{display:block;font-size:calc(18*var(--u));font-weight:650;color:var(--soft);margin-top:2px}
+h1.l{font-size:calc(62*var(--u));line-height:1.08;letter-spacing:-.015em}
+.act{position:absolute;left:6vw;top:4.2vh;display:flex;align-items:center;gap:6px;font-weight:800;font-size:calc(19*var(--u));color:var(--soft)}
+.act span{width:calc(26*var(--u));height:4px;border-radius:2px;background:rgba(61,28,38,.18)}
+.act span.on{background:var(--blue)}
+.act em{font-style:normal;margin-left:.5em}
+.vs{margin-top:1.3em;display:grid;grid-template-columns:auto 1fr;gap:.45em 1em;font-size:calc(27*var(--u));font-weight:700;align-items:baseline}
+.vs i{font-style:normal;font-size:calc(18*var(--u));font-weight:700;color:var(--soft)}
+.vs .t{color:var(--blue)}
+.vs b{font-weight:800}
+.recall{margin-top:1.4em;width:calc(700*var(--u));background:#fffaf6;border-radius:18px;padding:calc(22*var(--u)) calc(26*var(--u));box-shadow:0 24px 60px rgba(80,40,50,.24);font-size:calc(19*var(--u))}
+.rq{font-weight:800;font-size:calc(26*var(--u));margin-bottom:.6em}
+.rc{display:flex;gap:1em;border:1.5px solid #eadfe1;border-radius:14px;padding:.8em}
+.thumb{width:calc(150*var(--u));height:calc(86*var(--u));border-radius:10px;flex:none;background:linear-gradient(#a9cdf7,#f6cfa8);position:relative;overflow:hidden}
+.thumb:after{content:"";position:absolute;left:42%;top:30%;border:calc(14*var(--u)) solid transparent;border-left:calc(22*var(--u)) solid rgba(255,255,255,.95);border-right:0}
+.rs{font-weight:700}
+.time{display:inline-block;background:var(--blue);color:#fff;border-radius:7px;padding:0 .45em;font-size:.85em;margin-right:.5em}
+.rh{color:var(--soft);font-weight:600;font-size:.88em;margin-top:.3em}
+.rb{margin-top:.7em;display:flex;gap:.5em;flex-wrap:wrap}
+.rb span{border:1.5px solid #d8cfd2;border-radius:999px;padding:.15em .8em;font-weight:700;font-size:.85em}
+.rb .b1{background:var(--blue);border-color:var(--blue);color:#fff}
+.rai{margin-top:.8em;border:2px dashed var(--blue);border-radius:10px;padding:.5em .8em;color:#24539b;font-weight:700}
+.rai em{display:block;font-style:normal;font-size:.75em;color:var(--blue)}
+.probs{margin-top:1.1em;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2em 1.8em}
+.probs.low{margin-top:calc(150*var(--u));row-gap:2.2em}
+.probs h3{margin:0;font-weight:800;font-size:calc(27*var(--u));line-height:1.15}
+.probs .ans{margin-top:.5em;background:rgba(255,250,246,.95);border-radius:10px;padding:.5em .8em;font-weight:600;font-size:calc(19*var(--u));color:#5b4a4f;box-shadow:0 10px 26px rgba(80,40,50,.14);position:relative}
+.probs .ans:after{content:"";display:inline-block;width:2px;height:1em;background:var(--blue);vertical-align:-.15em;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.probs small{display:block;margin-top:.45em;font-weight:700;font-size:calc(19*var(--u));color:var(--soft)}
+.qm{position:absolute;transform:translate(-50%,-100%);font-weight:900;font-size:calc(54*var(--u));color:var(--blue);text-shadow:0 3px 0 rgba(255,255,255,.7)}
+.qm span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-.18em) rotate(8deg)}}
+/* thought bubbles: each one shows a single, specific moment */
+.bub{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.bub.rv.gone{opacity:0;transition:opacity .35s}
+.bub .bb{width:calc(var(--w)*var(--u));aspect-ratio:10/7;border-radius:50%;background:#fff;border:calc(4*var(--u)) solid #fff;box-shadow:0 0 0 calc(3*var(--u)) var(--blue),0 22px 50px rgba(80,40,50,.25);overflow:hidden;transform:translateX(calc(var(--dx)*var(--u)))}
+.bub svg{width:100%;height:100%;display:block}
+.bub .dots{position:relative;height:calc(var(--h,46)*var(--u))}
+.bub .dots i{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 0 calc(2.5*var(--u)) var(--blue)}
+.bub .dots i:nth-child(1){width:calc(18*var(--u));height:calc(18*var(--u));left:calc(50% + var(--dx)*.35*var(--u) - 9*var(--u));top:12%}
+.bub .dots i:nth-child(2){width:calc(10*var(--u));height:calc(10*var(--u));left:calc(50% + var(--dx)*.1*var(--u) - 5*var(--u));top:66%}
+.bub.on .bb{animation:pop .6s cubic-bezier(.2,1.4,.4,1) backwards}
+.bub.on .dots i{animation:pop .4s ease backwards}
+.bub.on .dots i:nth-child(1){animation-delay:.08s}
+@keyframes pop{from{transform:translateX(calc(var(--dx)*var(--u))) scale(.2);opacity:0}}
+.bub .cap{position:absolute;left:0;right:0;top:calc(-34*var(--u));text-align:center;font-weight:800;font-size:calc(19*var(--u));color:var(--blue);transform:translateX(calc(var(--dx)*var(--u)));text-shadow:0 1px 8px rgba(255,240,225,.95)}
+.summit{position:absolute;transform:translate(-128%,-30%);width:calc(330*var(--u));background:#fff;border-radius:12px;padding:14px 18px;box-shadow:0 18px 40px rgba(80,40,50,.24);font-size:calc(18*var(--u));transition:opacity .6s,margin .6s}
+.summit em{display:block;font-style:normal;font-weight:700;font-size:calc(14*var(--u));color:var(--soft)}
+.summit b{display:block;font-weight:700;margin:4px 0 8px}
+.summit div{border:1.5px solid #d8cfd2;border-radius:8px;padding:7px 10px;font-weight:700;color:#3d1c26}
+/* things that really are files and forms keep their shape */
+.chat{width:calc(300*var(--u));background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 18px 40px rgba(80,40,50,.22);font-size:calc(16*var(--u));line-height:1.35}
+.chat p{margin:0 0 6px;font-weight:600;color:#4a2832}.chat p:last-child{margin:0}
+.chat b{font-weight:800;color:var(--ink)}.chat b.me{color:var(--blue)}
+.invite{position:absolute;left:6vw;bottom:7vh;width:calc(560*var(--u));background:#fffaf6;border-radius:14px;box-shadow:0 22px 50px rgba(80,40,50,.22);overflow:hidden;font-size:calc(18*var(--u))}
+.invite .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f1e7e9}
+.invite .bar i{width:10px;height:10px;border-radius:50%;background:#e3c9cf}
+.invite .url{flex:1;margin-left:8px;background:#fff;border-radius:999px;padding:4px 14px;font-weight:700;color:#4a2832}
+.invite .body{padding:14px 18px 16px}
+.invite .body b{font-weight:800;font-size:1.1em}
+.invite .ppl{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;color:var(--soft)}
+.invite .ppl span{width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;border:3px solid #fffaf6;margin-left:-14px;animation:join .5s cubic-bezier(.2,1.5,.4,1) backwards}
+.invite .ppl span:first-child{margin-left:0}
+.invite .ppl em{font-style:normal;margin-left:10px}
+@keyframes join{from{transform:scale(0)}}
+.big{margin-top:1em;display:flex;gap:2.4em}
+.big div{font-weight:700;font-size:calc(19*var(--u));color:var(--soft);max-width:9.5em;line-height:1.25}
+.big b{display:block;font-weight:800;font-size:calc(78*var(--u));line-height:1;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.card{position:absolute;transition:left 1.1s cubic-bezier(.6,0,.2,1),top 1.1s cubic-bezier(.6,0,.2,1),transform 1.1s cubic-bezier(.6,0,.2,1),opacity .9s ease;animation:drop .8s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes drop{from{opacity:0;margin-top:-40px}}
+.file{width:calc(250*var(--u));background:#fffaf6;border-radius:10px;box-shadow:0 18px 40px rgba(80,40,50,.22);font-size:calc(16*var(--u));overflow:hidden}
+.file .vid{height:calc(126*var(--u));background:linear-gradient(160deg,#5a4a7a,#2c2340);position:relative}
+.file .vid:after{content:"";position:absolute;left:50%;top:50%;margin:-14px 0 0 -9px;border:14px solid transparent;border-left:22px solid rgba(255,255,255,.85);border-right:0}
+.file .vid span{position:absolute;right:8px;bottom:6px;color:#fff;font-size:calc(14*var(--u));font-weight:600}
+.file p{margin:0;padding:9px 12px;font-weight:700}
+.sticky{width:calc(190*var(--u));padding:16px;background:#ffe48a;font:500 calc(20*var(--u))/1.3 "Marker Felt","Chalkboard SE",var(--f);box-shadow:0 14px 30px rgba(80,40,50,.2)}
+.survey{width:calc(330*var(--u));background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 18px 40px rgba(80,40,50,.22);font-size:calc(17*var(--u))}
+.survey b{display:block;font-weight:600;margin-bottom:8px}
+.survey div{border:1.5px solid #d8cfd2;border-radius:8px;padding:8px 10px;color:#5b4a4f}
+.sheet{background:#fff;border-radius:8px;box-shadow:0 18px 40px rgba(80,40,50,.22);font-size:calc(14*var(--u));border-collapse:collapse}
+.sheet td{border:1px solid #e3dade;padding:5px 9px;white-space:nowrap}
+.track{position:absolute;left:6vw;right:5vw;bottom:8vh;height:calc(120*var(--u))}
+.track .bar{position:absolute;left:0;right:0;top:calc(56*var(--u));height:3px;background:var(--blue);border-radius:2px;transform-origin:left;transform:scaleX(0);transition:transform 1.4s cubic-bezier(.6,0,.2,1) .4s}
+.track.on .bar{transform:none}
+.pin{position:absolute;top:0;transform:translate(-50%,10px);text-align:center;font-weight:700;font-size:calc(18*var(--u));white-space:nowrap;opacity:0;transition:opacity .6s,transform .6s}
+.pin.on{opacity:1;transform:translate(-50%,0)}
+.pin:after{content:"";display:block;margin:6px auto 0;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(255,194,75,.35)}
+.pin i{font-style:normal;display:block;font-size:calc(16*var(--u));font-weight:800;color:var(--blue)}
+.tick{position:absolute;top:calc(70*var(--u));font-size:calc(16*var(--u));font-weight:700;color:var(--soft);transform:translateX(-50%);opacity:0;transition:opacity .6s 1.2s}
+.track.on .tick{opacity:1}
+/* reveal */
+.rv{opacity:0;transition:opacity .6s ease}
+.rv.on{opacity:1}
+.wd{display:inline-block;opacity:0;transform:translateY(.25em);filter:blur(6px)}
+.wd.go{animation:wd .75s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d)}
+@keyframes wd{to{opacity:1;transform:none;filter:none}}
+/* full-screen gold for the push into the live demo */
+#flash{position:fixed;inset:0;background:radial-gradient(circle at 50% 55%,#fff3d6,#ffd88a 70%,#f6c071);opacity:0;pointer-events:none;transition:opacity .9s ease;display:flex;align-items:center;justify-content:center;flex-direction:column}
+#flash.on{opacity:1}
+#flash h1{font-size:calc(130*var(--u))}
+#flash p{font-weight:600;font-size:calc(24*var(--u));color:var(--soft);margin:.6em 0 0}
+/* presenter notes */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;background:rgba(32,20,26,.92);color:#f8eef0;font:16px/1.55 var(--f);padding:18px max(5vw,16px) 22px;transform:translateY(100%);transition:transform .35s ease}
+#notes.on{transform:none}
+#notes b{color:#ffd27a;font-weight:600}
+#notes .hd{font-size:13px;color:#cdb6bc;margin-bottom:6px}
+#hud{position:fixed;right:18px;top:14px;font:700 13px var(--f);color:rgba(61,28,38,.5);transition:opacity .4s}
+#help{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(32,20,26,.55)}
+#help.on{display:flex}
+#help div{background:#fffaf6;border-radius:14px;padding:24px 30px;font:16px/1.9 var(--f);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+#help kbd{display:inline-block;min-width:1.8em;text-align:center;border:1px solid #d8cfd2;border-radius:5px;padding:0 6px;margin-right:8px;font:600 13px var(--f)}
+#rot{display:none}
+@media (orientation:portrait) and (max-width:700px){#rot{display:flex;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:linear-gradient(#9fcbff,#ffe6c8);color:#3a1f2b;font:800 22px/1.25 Nunito,system-ui,sans-serif}
+#rot small{font-weight:600;font-size:15px;color:#5b3843}#rot svg{width:64px;height:64px;animation:tilt 2.4s ease-in-out infinite}}
+@keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+</style>
+</head>
+<body>
+<div id="rot"><svg viewBox="0 0 64 64" fill="none" stroke="#3a1f2b" stroke-width="4"><rect x="20" y="6" width="24" height="52" rx="5"/><circle cx="32" cy="50" r="2" fill="#3a1f2b"/></svg>Turn your phone sideways<small>The deck is drawn for a wide screen. Tap the right side to go forward, the left side to go back.</small></div>
+<canvas id="c"></canvas>
+<div id="ov"></div>
+<div id="flash"><h1>Over to the real thing.</h1><p>Press D to open Playmur</p></div>
+<div id="hud"></div>
+<div id="notes"></div>
+<div id="help"><div>
+<kbd>Space</kbd>next (or <kbd>→</kbd>, click)<br><kbd>←</kbd>back<br><kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd> <kbd>-</kbd> <kbd>E</kbd>jump to stop 1–9, 10, 11, last<br>
+<kbd>B</kbd>booth loop on or off<br><kbd>N</kbd>speaker notes on this screen<br><kbd>P</kbd>notes in a separate window (for the laptop screen)<br><kbd>D</kbd>open the Garden Puzzle tester invite (?app=… sets the address)<br><kbd>F</kbd>full screen<br><kbd>H</kbd>this help
+</div></div>
+<script src="vendor/three.global.min.js"></script>
+<script src="murmur.js"></script>
+<script src="world2.js"></script>
+<script>
+const T = THREE, W = PlaymurWorld2(document.getElementById('c')), I = W.I;
+W.renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+const ov = document.getElementById('ov'), flash = document.getElementById('flash'), notesEl = document.getElementById('notes'), hud = document.getElementById('hud');
+const Q = new URLSearchParams(location.search), APP = Q.get('app') || 'https://playtestplatform-production.up.railway.app/t/S0EGfYq43JECTsIPyLpd_zFC',
+      REPORT = Q.get('report') || 'https://docs.google.com/document/d/187ZyeALKkXu0mEvNRq1jqnSK7jxMVKPAEhVD_lnrz_Q/edit?tab=t.0';
+function size() { W.resize(innerWidth, innerHeight); }
+size(); addEventListener('resize', size);
+
+function orbit(c, az, el, d, sx = 0, sy = 0, fov = 42) {
+  if (Array.isArray(c)) c = { x: c[0], y: c[1], z: c[2] };
+  const a = az * Math.PI / 180, e = el * Math.PI / 180;
+  const pos = [c.x + Math.sin(a) * Math.cos(e) * d, c.y + Math.sin(e) * d, c.z + Math.cos(a) * Math.cos(e) * d];
+  const r = [Math.cos(a), 0, -Math.sin(a)];
+  return [pos, [c.x + r[0] * sx, c.y + sy, c.z + r[2] * sx], fov];
+}
+const P = (v, dx = 0, dy = 0, dz = 0) => [v.x + dx, v.y + dy, v.z + dz];
+const wp = (v) => `data-p="${v.map(n => n.toFixed(2)).join(',')}"`;
+const say = (v, t, txt, cls = '') => `<div class="say ${cls}" ${wp(v)}><i>${t}</i>${txt}</div>`;
+const label = (v, a, b, build = 0) => `<div class="label rv" data-b="${build}" ${wp(v)}>${a}${b ? `<small>${b}</small>` : ''}</div>`;
+const ledge = i => { const p = W.peakLedges[i].getWorldPosition(new T.Vector3()); return [p.x, p.y + 1.1, p.z]; };
+
+/* ---------- thought-bubble vignettes (SVG, 200×140) ---------- */
+const SKY = id => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fcbff"/><stop offset="1" stop-color="#ffe6c8"/></linearGradient></defs><rect width="200" height="140" fill="url(#${id})"/>`;
+const CUBE = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-9" y="-18" width="18" height="18" rx="3" fill="#5c96ff"/><rect x="-4.5" y="-13" width="2.4" height="5" fill="#1d1410"/><rect x="2" y="-13" width="2.4" height="5" fill="#1d1410"/></g>`;
+const PLAT = (x, y, w = 34) => `<rect x="${x - w / 2}" y="${y}" width="${w}" height="8" rx="4" fill="#c7d8f7"/><rect x="${x - w / 2}" y="${y}" width="${w}" height="3" rx="1.5" fill="#fff"/>`;
+const TXT = (x, y, t, o = '') => `<text x="${x}" y="${y}" font-family="Nunito" font-weight="800" text-anchor="middle" ${o}>${t}</text>`;
+const VIG = {
+  // 1. they forget: the moment is only a blur now
+  forget: `<svg viewBox="0 0 200 140">${SKY('vg1')}<defs><filter id="bl"><feGaussianBlur stdDeviation="3.2"/></filter></defs>
+    <g filter="url(#bl)" opacity=".75">${PLAT(55, 92)}${PLAT(110, 78)}${PLAT(160, 60)}${CUBE(55, 92)}<circle cx="166" cy="48" r="5" fill="#ffc24b"/></g>
+    <ellipse cx="60" cy="58" rx="46" ry="16" fill="#fff" opacity=".8"/><ellipse cx="140" cy="100" rx="52" ry="15" fill="#fff" opacity=".75"/><ellipse cx="120" cy="40" rx="30" ry="10" fill="#fff" opacity=".6"/>
+    ${TXT(100, 84, '?', 'font-size="52" fill="#8a7a96" opacity=".85"')}${TXT(100, 124, 'what happened back there?', 'font-size="11" fill="#5b4a4f"')}</svg>`,
+  // 2. they can't say where: fourteen jumps, any of them could be "the jumping part"
+  where: `<svg viewBox="0 0 200 140">${SKY('vg2')}` +
+    Array.from({ length: 14 }, (_, i) => { const x = 16 + i * 12.5, y = 98 - Math.abs(Math.sin(i * .9)) * 34 - i * 1.2; return PLAT(x, y, 10) + TXT(x, y - 4, '?', 'font-size="11" fill="#3575d4"'); }).join('') +
+    `${CUBE(16, 98, .55)}${TXT(100, 30, 'the jumping part?', 'font-size="15" fill="#3d1c26"')}${TXT(100, 126, 'which one of the 14?', 'font-size="11" fill="#5b4a4f"')}</svg>`,
+  // 3. too much to type: a long form, one word in it
+  type: `<svg viewBox="0 0 200 140"><rect width="200" height="140" fill="#f3eef6"/><rect x="38" y="14" width="124" height="128" rx="8" fill="#fff" stroke="#e3dade"/>
+    ${TXT(100, 32, 'Tell us about the jumps', 'font-size="10" fill="#3d1c26"')}
+    <rect x="50" y="40" width="100" height="18" rx="4" fill="#fff" stroke="#3575d4" stroke-width="1.5"/><text x="56" y="53" font-family="Nunito" font-weight="700" font-size="10" fill="#3d1c26">fine</text><rect x="78" y="44" width="1.5" height="11" fill="#3575d4"/>
+    ${[64, 84, 104, 124].map(y => `<rect x="50" y="${y}" width="${y % 40 ? 70 : 52}" height="4" rx="2" fill="#d8cfd2"/><rect x="50" y="${y + 7}" width="100" height="9" rx="3" fill="#fff" stroke="#e3dade"/>`).join('')}
+    <g transform="translate(168 36)"><circle r="16" fill="#f3c9a8"/><path d="M-16-2a16 16 0 0 1 32 0q-16-12-32 0z" fill="#3d2a24"/><path d="M-8 3h5M3 3h5" stroke="#1d1410" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="0" cy="9" rx="3.6" ry="4.6" fill="#7a3b40"/></g>
+    ${TXT(182, 14, 'z', 'font-size="10" fill="#8a7a96"')}${TXT(190, 6, 'z', 'font-size="8" fill="#8a7a96"')}</svg>`,
+  // 4. they smooth it over: "it was fun!" while the replay shows six falls
+  smooth: `<svg viewBox="0 0 200 140">${SKY('vg4')}<rect x="14" y="30" width="104" height="72" rx="6" fill="#2c2340"/><rect x="18" y="34" width="96" height="64" rx="3" fill="url(#vg4)"/>
+    ${PLAT(38, 62, 30)}${PLAT(96, 62, 30)}<rect x="53" y="70" width="28" height="28" fill="#5a4a7a" opacity=".55"/>${CUBE(67, 90, .7)}
+    <path d="M60 66q7-8 7 8" fill="none" stroke="#3575d4" stroke-width="1.5" stroke-dasharray="2 2"/>${TXT(98, 50, '×6', 'font-size="17" fill="#e8505b"')}${TXT(66, 116, 'replay, level 2', 'font-size="10" fill="#5b4a4f"')}
+    <g transform="translate(156 74)"><circle r="20" fill="#f7d9c0"/><path d="M-20-3a20 20 0 0 1 40 0q-20-15-40 0z" fill="#c98a4a"/><circle cx="-7" cy="1" r="2" fill="#1d1410"/><circle cx="7" cy="1" r="2" fill="#1d1410"/><path d="M-7 8q7 7 14 0" fill="none" stroke="#1d1410" stroke-width="2" stroke-linecap="round"/><circle cx="-12" cy="7" r="3" fill="#ff9aa8"/><circle cx="12" cy="7" r="3" fill="#ff9aa8"/></g>
+    <g transform="translate(182 102)"><rect x="-7" y="-4" width="14" height="13" rx="4" fill="#f7d9c0"/><rect x="-3" y="-15" width="6" height="13" rx="3" fill="#f7d9c0"/></g>
+    ${TXT(150, 40, 'It was fun!', 'font-size="12" fill="#3d1c26"')}</svg>`,
+  // stop 7: the tester remembers the moment in the game where something felt off
+  recall: `<svg viewBox="0 0 200 140">${SKY('vg7')}<ellipse cx="40" cy="26" rx="18" ry="6" fill="#fff"/><ellipse cx="160" cy="22" rx="14" ry="5" fill="#fff"/>
+    ${PLAT(46, 98, 44)}${PLAT(112, 74, 30)}${PLAT(160, 92, 30)}${PLAT(128, 44, 24)}
+    <g transform="translate(140 30)"><rect x="-1" y="0" width="2" height="12" fill="#3d1c26"/><path d="M0-6l5 6-5 6-5-6z" fill="#ffc24b"/><circle r="10" fill="#ffd27a" opacity=".35"/></g>
+    ${CUBE(62, 98, 1.25)}${TXT(84, 70, '?', 'font-size="18" fill="#3575d4"')}${TXT(102, 56, '?', 'font-size="13" fill="#3575d4"')}
+    <g transform="translate(14 50)"><rect width="118" height="22" rx="11" fill="#fff" stroke="#3575d4" stroke-width="1.5"/><path d="M34 21l6 9 4-9z" fill="#fff" stroke="#3575d4" stroke-width="1.5" stroke-linejoin="round"/><rect x="34" y="19" width="10" height="4" fill="#fff"/>${TXT(59, 15, "wait, where do I jump?", `font-size="10" fill="#3d1c26"`)}</g></svg>`,
+};
+const bubble = (v, svg, w, dx, b = 0, cap = '', h = 46, until = 0) => `<div class="bub rv" data-b="${b}"${until ? ` data-until="${until}"` : ''} ${wp(v)} style="--w:${w};--dx:${dx};--h:${h}">${cap ? `<div class="cap">${cap}</div>` : ''}<div class="bb">${svg}</div><div class="dots"><i></i><i></i></div></div>`;
+
+/* ---------- the stops ---------- */
+const CLIMB_V = .7, CLIMB_END = .5 + 6 / CLIMB_V;
+const BUBX = [95, 10, 0, -45], BUBH = [50, 50, 50, 50];
+const QUOTES = [['0:12', 'wait, where do I jump?'], ['0:48', 'oh, that lantern is pretty'], ['1:31', 'this one is too hard'], ['2:05', 'is that the door?']];
+const MESS = [
+  ['file', 'left:59%;top:13%', 'rotate(-7deg)', '<div class="vid"><span>47:12</span></div><p>session_03.mp4</p>', 9],
+  ['file', 'left:80%;top:20%', 'rotate(6deg)', '<div class="vid"><span>52:40</span></div><p>session_04_final2.mp4</p>', 30],
+  ['sticky', 'left:84%;top:56%', 'rotate(5deg)', 'jump on lvl 3??<br>ask Sam what he meant', 58],
+  ['survey', 'left:8%;top:62%', 'rotate(-2deg)', '<b>Was anything confusing?</b><div>it was fine</div>', 82],
+  ['sheet', 'left:38%;top:74%', 'rotate(3deg)', '<tr><td>tester</td><td>fun 1–5</td><td>notes</td></tr><tr><td>A</td><td>4</td><td>ok</td></tr><tr><td>B</td><td>3</td><td></td></tr><tr><td>C</td><td>4</td><td>liked it</td></tr>', 45],
+  ['survey', 'left:20%;top:80%', 'rotate(3deg)', '<b>Did you find any bugs?</b><div>no</div>', 20],
+  ['chat', 'left:51%;top:47%', 'rotate(-3deg)', '<p><b>Sam</b> the jump thing was weird</p><p><b class="me">you</b> which jump?</p><p><b>Sam</b> idk, one of the early ones</p>', 70],
+  ['sticky', 'left:63%;top:80%', 'rotate(-5deg)', 'rewatch 31:00 to 38:00, B got stuck somewhere?', 38],
+  ['sticky', 'left:33%;top:50%', 'rotate(-4deg)', 'who said the door was broken??', 64],
+];
+const mess = () => MESS.map(([k, pos, rot, inner, to], i) => k === 'sheet'
+  ? `<table class="card sheet" data-to="${to}" style="${pos};transform:${rot};animation-delay:${.5 + i * .18}s">${inner}</table>`
+  : `<div class="card ${k}" data-to="${to}" style="${pos};transform:${rot};animation-delay:${.5 + i * .18}s">${inner}</div>`).join('');
+const track = () => `<div class="track"><div class="bar"></div>` + QUOTES.map(([t, s], i) => `<div class="pin" style="left:${[9, 30, 58, 82][i]}%"><i>${t}</i>${s}</div>`).join('') +
+  ['0:00', '0:30', '1:00', '1:30', '2:00', '2:30'].map((t, i) => `<div class="tick" style="left:${i * 20}%">${t}</div>`).join('') + `</div>`;
+
+const ACTS = ['The problem', 'What Playmur does', 'How it went'];
+const act = n => `<div class="act rv">${ACTS.map((a, i) => `<span class="${i === n ? 'on' : ''}"></span>`).join('')}<em>Part ${n + 1} of 3: ${ACTS[n]}</em></div>`;
+const STOPS = [
+  { name: 'Playmur', focus: I.hub, cam: orbit(I.hub, -8, 16, 30, -8.5, 3),
+    html: () => `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="sp">Playmur</h1><div class="sub sp">Helps game developers see where players got stuck, and hear what they said about it.</div>` +
+      `<div class="line sp">Your testers play your web game in their browser and talk while they play. Every comment is kept at the second it was said.</div></div>` +
+      `<div class="cta rv" data-delay="1.8">Come play a round<small>at this booth, about a minute</small></div>` +
+      `<div class="credit rv" data-delay="2.2">Hear what players murmur.<small>Amilia Liu and Paprika Chen, CS146S demo day</small></div>`,
+    notes: `<b>Say:</b> Imagine you just made a small game. Before you share it, you ask five friends to play it while you watch. That's a playtest: you find out where people get stuck. One of them, Sam, is playing, and twelve seconds in, Sam says: "wait, where do I jump?" Hold on to that sentence. This talk is about what happens to it. I'm Amilia, this is Paprika, and this is Playmur. It helps game developers see where players got stuck, and hear what they said about it.<br><i>Scene first, names second.</i>` },
+  { name: 'Players forget', focus: I.peak, cam: orbit(I.peak, -20, 12, 54, -15, 10),
+    html: () => { W.frame(now, cam.focus); const top = W.heads.peakTop(); return QUOTES.map(([t, s], i) => say(ledge(i * 2), t, s, 'fq')).join('') +
+      `<div class="summit" id="summit" ${wp([top.x, top.y + 1, top.z])} style="opacity:0;margin-top:20px"><em>The survey, 10 minutes later</em><b>Was anything confusing?</b><div>I don’t remember exactly.</div></div>` + act(0) +
+      `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="l sp">Players tell you what’s wrong while they play.</h1><div class="line sp">By the time they fill in the survey, most of it is gone.</div>` +
+      `<div class="vs rv" data-b="1"><i>while playing, 0:12</i><span class="t">“wait, where do I jump?”</span><i>survey, 10 min later</i><span>Was anything confusing? <b>“I don’t remember exactly.”</b></span></div></div>` +
+      `<div class="live rv" data-delay="1">minutes since they said it<b id="mins">0.0</b></div>`; }, builds: 2, climb: true,
+    tick(e) { const m = document.getElementById('mins'); if (m) m.textContent = Math.min(12.4, e * .95).toFixed(1);
+      const done = CLIMB_END + .6;
+      document.querySelectorAll('.fq').forEach((q, i) => { const start = .5 + 2 * i / CLIMB_V + .3, fade = start + 2.2; q.style.opacity = e < start || e > done ? 0 : Math.max(.14, Math.min(1, 1 - (e - fade) / 2.4)); });
+      const sm = document.getElementById('summit'); if (sm && e > done) { sm.style.opacity = 1; sm.style.marginTop = '0px'; } },
+    notes: `<b>Say:</b> While Sam plays, the useful stuff comes out loud: "where do I jump?", "oh, that's annoying", "wait, what was that?" <b>(next)</b> Then the game ends, and ten minutes later Sam gets the survey. "Was anything confusing?" And Sam writes: "I don't remember exactly." That's the gap. The best feedback happens during play, and the survey comes too late to catch it.<br><i>Pause on "I don't remember exactly". The quotes and 12.4 minutes are illustrative.</i>` },
+  { name: 'Answers after the level', focus: I.survey, cam: orbit(I.survey, 22, 22, 31, -10.5, 4), builds: 4,
+    html: () => {
+      const P4 = [['They forget it happened.', 'Hmm, I don’t really remember anything confusing.', 'At 0:12 they said “wait, where do I jump?”'],
+        ['They can’t say where.', 'The jumping part was kind of hard.', 'There are fourteen jumps.'],
+        ['It’s too much to type.', 'fine', 'Writing it all out takes effort, so they don’t.'],
+        ['They smooth it over.', 'It was fun!', 'They got stuck on level 2 six times.']];
+      W.frame(now, cam.focus);
+      const heads = W.surveyHeads();
+      const BB = [['forget', 0, 'They forget'], ['where', 0, 'Which jump?'], ['type', 0, 'Too much to type'], ['smooth', 0, 'Too polite']];
+      return heads.map((h, i) => `<div class="qm rv" data-b="${i}" ${wp([h.x, h.y + .55, h.z])}><span style="animation-delay:${i * .4}s">?</span></div>`).join('') +
+        heads.map((h, i) => bubble([h.x, h.y + 1.6, h.z], VIG[BB[i][0]], 300, BUBX[i], i, '', BUBH[i], i + 1)).join('') + act(0) +
+        `<div class="words rv" style="max-width:calc(860*var(--u))"><h1 class="l sp">Ask after the level, and you get answers like these.</h1><div class="probs low">` +
+        P4.map(([h, a, n], i) => `<div class="rv" data-b="${i}"><h3>${h}</h3><div class="ans">${a}</div><small>${n}</small></div>`).join('') + `</div></div>`; },
+    notes: `<b>Say</b> (one per press): And it's not only Sam, and not only forgetting. Ask after the level, and you get answers like these. They forget. They can't say where: "the jumping part", which of the fourteen jumps? It's too much to type, so they write "fine". And they're polite: "It was fun!", after getting stuck six times.<br><i>One sentence per press, under 25 seconds in total. The answers and numbers are illustrative.</i>` },
+  { name: 'How teams playtest today', focus: I.today, cam: orbit(I.today, 30, 24, 16.5, -5.4, 1.2), builds: 3, fog: [36, 150],
+    html: () => { const t = [['Watch over a shoulder', 'one tester at a time'], ['Record the session', 'hours of video to scrub'], ['Survey afterwards', '“it was fine”']], hy = [2.3, 2.9, 1.7];
+      return t.map(([a, b], i) => { const v = W.todayPos(i); return label([v.x, v.y + hy[i] * W.K, v.z], a, b, i); }).join('') + act(0) +
+        `<div class="words rv" style="max-width:calc(700*var(--u))"><h1 class="l sp">How teams playtest today.</h1><div class="line sp">Most teams mix three ways of finding out what went wrong.</div>` +
+        `<div class="line rv" data-b="2" style="margin-top:1.2em;font-weight:800;color:var(--ink)">Three sources, and none of them line up.</div></div>`; },
+    notes: `<b>Say</b> (one per press): So how do teams try to catch Sam's moment today? Usually a mix of three things. Someone watches over Sam's shoulder: you'd hear it, but only in person, one tester at a time. Or you record the session: Sam's sentence is in there, somewhere in an hour of video. Or you send a survey afterwards, and get "it was fine". (last press) Three sources, and none of them point at the same moment.<br><i>Point at the three scenes, left to right.</i>` },
+  { name: 'Hours of video', focus: I.block, cam: orbit(I.block, 40, 22, 29, -8, 1.5),
+    html: () => act(0) + `<div class="words rv" style="max-width:calc(800*var(--u))"><h1 class="l sp">So you scrub through hours of video to find one moment.</h1><div class="line sp">Close to an hour of footage per tester, a few notes, and survey answers that say it was fine.</div></div>` + mess(),
+    notes: `<b>Say:</b> Now switch sides. You're the developer. Five friends, close to an hour of video each, some sticky notes, and survey answers that say "fine". To find Sam's twelve seconds, you scrub through all of it.<br><i>Say "Now switch sides" slowly; point at the "ask Sam what he meant" note.</i><br><b>If asked about PlaytestCloud or Antidote:</b> they also record screen and voice; what they don't do is bring the tester's own words back at the survey, with answers you can trace to the original moment.` },
+  { name: 'One timeline', focus: I.block, cam: orbit(I.block, 40, 22, 29, -8, 0), seamless: true, builds: 2,
+    html: () => mess() + track() + act(1) + `<div class="words rv" data-delay=".9" style="max-width:calc(820*var(--u))"><h1 class="l sp">Playmur puts every comment on one timeline, at the second it was said.</h1><div class="line sp">Spoken and typed comments sit on top of the screen recording. Click a pin to replay that moment.</div>` +
+      `<div class="rules rv" data-b="1"><span>Their words are never rewritten</span><span>AI wording is always labeled</span><span>AI never blocks the survey</span></div></div>`,
+    enter() {
+      document.querySelectorAll('.card').forEach((c, i) => { c.style.animation = 'none'; setTimeout(() => { const x = +c.dataset.to; Object.assign(c.style, { left: `calc(6vw + (89vw * ${x / 100}))`, top: '86%', transform: 'translate(-50%,-50%) scale(.06)', opacity: 0, transitionDelay: `${i * .09}s` }); }, 120); });
+      setTimeout(() => document.querySelector('.track')?.classList.add('on'), 500);
+      document.querySelectorAll('.pin').forEach((p, i) => setTimeout(() => p.classList.add('on'), 1500 + i * 260));
+    },
+    notes: `<b>Say:</b> Here's what Playmur does. It records the screen and the tester's voice together, and every comment lands on one timeline, at the second it was said. Sam's "where do I jump?" becomes this pin, at 0:12. Click it, and you replay that exact moment: five seconds before, five after.<br><b>(next) Three rules we never break:</b> the tester's words are never rewritten, because the model can only point at comment IDs; anything written by AI is labeled, and only the tester can insert it; if the AI fails, the survey still works.` },
+  { name: 'How a playtest runs', focus: I.runs, cam: orbit(I.runs, 20, 24, 20.5, -5.2, 1.2), builds: 4, route: true, fog: [36, 150],
+    html: () => { const r = [['Upload', 'ZIP, questions, one link'], ['Play and talk', 'just play and talk'], ['Recall cards', 'own words, 10 s replay'], ['Review', 'video, timeline, answers']];
+      return r.map(([a, b], i) => { const v = W.routePos(i); return label([v.x, v.y + (i % 2 ? 4.6 : 3.5), v.z], `<span class="n">${i + 1}</span>${a}`, b, i); }).join('') + act(1) +
+        `<div class="words rv" style="max-width:calc(560*var(--u))"><h1 class="l sp">How a playtest runs.</h1><div class="line sp">Four steps, from your upload to your review. Nothing is filled in automatically.</div></div>`; },
+    notes: `<b>Say</b> (one flag per press): Here's the whole thing in four steps, following Sam. One: you upload your game and write a few questions. Two: Sam opens your link, and just plays and talks. Three: when Sam answers your questions, Sam sees their own words again. Four: you see the video, the timeline and the answers together. Nothing is filled in automatically. Let's walk through it.` },
+  { name: 'One link', focus: I.arena, cam: orbit(I.arena, 10, 30, 64, -19, 4), gather: true,
+    html: () => act(1) + `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="l sp">Testers join with one link and play in their browser.</h1><div class="line sp">On a laptop we record their screen and microphone together; on a phone, their voice and notes. No install, no account.</div>` +
+      `<div class="steps rv" data-delay="1.4"><span><b>1</b>Upload your game as a ZIP</span><span><b>2</b>Write your questions</span><span><b>3</b>Share the link</span></div></div>` +
+      `<div class="invite rv" data-delay="2.2"><div class="bar"><i></i><i></i><i></i><span class="url">playmur/t/lantern-hop-7fk2</span></div><div class="body"><b>You’re invited to playtest Lantern Hop</b><div>About 10 minutes. Just play and talk, then answer 3 questions.</div>` +
+      `<div class="ppl">${['#f6a6b8', '#9fd3ff', '#ffc24b', '#b7dd98', '#c9b8ff'].map((c, i) => `<span style="background:${c};animation-delay:${2.8 + i * .45}s"></span>`).join('')}<em>5 testers joined</em></div></div></div>` +
+      `<div class="phone rv" data-delay="3"><div><b>Lantern Hop</b>Just play and talk.<span>Start playtest</span><small>works on a phone</small></div></div>`,
+    notes: `<b>Say:</b> Setting it up is one link. Sam doesn't install anything or make an account. On a laptop we record the screen and microphone together; on a phone, Sam's voice and notes. Our slogan is the whole instruction: just play and talk.<br><b>If asked about phones:</b> phones can't record the screen, so we keep voice and typed notes; the questionnaire, replays and tap-to-point all work by touch.` },
+  { name: 'Their own words', focus: I.hub, cam: orbit(I.hub, 150, 16, 31, -10.5, 3), builds: 2,
+    html: () => { W.frame(now, cam.focus); const h = W.heads.answerer(); return bubble([h.x, h.y + .9, h.z], VIG.recall, 400, -40, 0, 'Earlier, while playing', 70) + act(1) + `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="l sp">When they answer your questions, they see their own words again.</h1><div class="line sp">Each question shows what they said about it, when, and a 10-second replay. They decide what goes into the answer.</div>` +
+      `<div class="recall rv" data-delay="1.2"><div class="rq">Was anything confusing?</div><div class="rc"><div class="thumb"></div><div><div class="rs"><span class="time">0:12</span>You said “wait, where do I jump?”</div>` +
+      `<div class="rh">You commented on this around 0:12. Want to say more about it?</div><div class="rb"><span class="b1">Insert quote</span><span>Replay 10 s</span><span>Dismiss</span></div>` +
+      `<div class="rai rv" data-b="1"><em>One way to put it (AI)</em>I wasn’t sure where to jump next.</div></div></div></div></div>`; },
+    notes: `<b>Say:</b> Now back to Sam. When Sam reaches "Was anything confusing?", Playmur shows Sam their own words: "At 0:12 you said, wait, where do I jump?", with a ten-second replay. Sam doesn't have to remember. Sam just has to recognize it.<br><b>(next)</b> Sam can put that quote in the answer, write something new, or ignore it. Nothing is filled in for them. If a real AI model is running, it can offer one rewording, and it's clearly labeled as AI; the developer sees which answers include it.<br><i>"Doesn't have to remember, just recognize it" is the line to land.</i>` },
+  { name: 'Try it', focus: I.hop, cam: orbit(P(I.hop, 9, 5, -5), 28, 14, 22, -8, 0), builds: 2,
+    html: () => `<div class="say" data-player="1"><i>0:12</i>wait, where do I jump?</div>` + act(1) +
+      `<div class="words rv" style="max-width:calc(820*var(--u))"><h1 class="l sp">Try it: play a game for a minute and say what you think.</h1><div class="line sp">Then answer three short questions, and find your own words next to each one.</div>` +
+      `<div class="steps rv" data-delay="1.2"><span><b>1</b>Play a minute</span><span><b>2</b>Say what you think</span><span><b>3</b>Click Finish</span><span><b>4</b>Find your own words</span></div></div>`,
+    build(k, replay) { if (k === 1 && !replay) pushIntoPlayer(); },
+    notes: `<b>Say:</b> That's the idea. The easiest way to get it is to see it. So for one minute, I'll be Sam. <b>(press D)</b><br><b>Demo, about 90 s:</b> start, share the screen, allow the mic: "Just like Sam, I just play and talk." Play 30 to 40 s and say one clear confusion out loud early ("hmm, where does this piece go?"). Click Finish, point at the recall card: "Here's what I said, with the time and a replay." Click the 10 s replay. Switch to the developer tab, refresh, open the newest session, click a pin: "And this is what the developer sees."<br><b>If the card isn't ready:</b> "The cards appear once the recording is processed; the survey never waits for AI." Show an earlier session. <b>If offline:</b> skip to the next page, "come try it at the booth".<br><b>Hand-off:</b> "Paprika will tell you what happened when real people used it."<br><b>D</b> opens the Garden Puzzle tester invite on the live site; ?app=URL opens another one.` },
+  { name: 'What testers said', focus: I.farm, cam: orbit(I.farm, 24, 22, 25, -8, 1.8), builds: 2,
+    html: () => act(2) + `<div class="words" style="max-width:calc(780*var(--u))"><div class="rv"><div class="q sp">“I forgot I said that.”</div><div class="who">Emma Keiko Wong, LDT graduate student, seeing a recall card</div></div>` +
+      `<div class="rv" data-b="1"><div class="q2 sp">“As a student studying game design, we need lots of playtests.”</div><div class="who">Saharat Laksanasut, game design student</div></div></div>`,
+    notes: `<b>Say:</b> We ran it with real testers. One of them saw their own recall card and said: "I forgot I said that." That's Sam's gap from the start, happening for real. <b>(next)</b> And a game design student told us: "As a student studying game design, we need lots of playtests."<br><i>Only read what's on screen.</i>` },
+  { name: 'What we accomplished', focus: I.farm, cam: orbit(I.farm, -30, 30, 29, -13.5, 1.5), builds: 4, stamps: true,
+    html: () => {
+      const g = [['Upload to developer review, end to end', 'tested in real Chrome'], ['Words line up with the video within 1 s', 'tested in English and Mandarin'], ['Every quote traces back to the tester', 'the model can only point at comment IDs'], ['Real developers ran their own playtests on the live site', 'with their own testers; one session caught a bug our tests missed']];
+      const f = [[4, 'real games playtested by their own developers'], [149, 'automated tests, 22 of them in real Chrome'], [19, 'pull requests, each tied to an issue']];
+      return act(2) + `<div class="words" style="max-width:calc(800*var(--u))"><h1 class="l sp rv">What we have accomplished.</h1><div class="line sp rv">In five weeks we took Playmur from an empty repo to a live site that real developers used.</div>` +
+        `<div class="big rv">${f.map(([n, t]) => `<div><b data-count="${n}">0</b>${t}</div>`).join('')}</div>` +
+        `<div class="goals" style="margin-top:1.3em">` + g.map(([a, b], i) => `<div class="rv" data-b="${i}"><i>Done</i>${a}<small>${b}</small></div>`).join('') + `</div></div>`; },
+    notes: `<b>Say:</b> In five weeks we went from an empty repo to a live site. Four real games were playtested on it by the people who made them. (one per press) The whole loop works, from upload to developer review. What people say lines up with the video within a second, in English and Mandarin. Every quote traces back to the tester who said it. And one real playtest caught a replay bug that our automated tests had missed.<br><i>Let them read 149 tests (22 in real Chrome) and 19 PRs; stress "real developers used it".</i><br><b>If asked about AI evaluation or a with-and-without comparison:</b> we compared answers informally, not in a structured study yet, and a longer answer alone isn't proof. A labeled eval and a proper study are the first two next levels.` },
+  { name: 'How we built it', focus: I.shop, cam: orbit(I.shop, 0, 17, 37, -12, 2), builds: 2,
+    html: () => { const g = [['Issue', 'acceptance criteria'], ['Failing test', 'written first'], ['Code', 'Claude Code'], ['Check', 'lint, types, real Chrome'], ['AI log', 'every commit']];
+      return [-7, -4, -1, 2, 5].map((x, i) => label(P(I.shop, x * W.K, (i % 2 ? 2.4 : 4.2) * W.K, W.K), g[i][0], g[i][1]).replace('class="label rv"', 'data-until="1" class="label rv"')).join('') + act(2) +
+        `<div class="words rv" style="max-width:calc(660*var(--u))"><h1 class="l sp">We built it with Claude Code, one checked task at a time.</h1><div class="line sp">Every change went through the same loop. Tests caught most of the AI’s mistakes; one real playtest caught what seven green test runs missed.</div>` +
+        `<div class="tools rv" data-delay="1.2"><span><b>Claude Code</b>Opus 5.5 writes the code</span><span><b>Claude Haiku 5.5</b>matches words to questions</span><span><b>Whisper</b>local speech to text</span><span><b>Playwright + CI</b>real Chrome, fake mic</span></div></div>` +
+        `<div class="pt rv" data-b="1"><div><h3>Where AI helped most</h3>Scaffolding, tests and CI. Diagnosing a cloud crash loop from memory graphs. Fast UI passes checked with screenshots.</div><div><h3>Where it fell short</h3>Green tests, broken replay: only a human playtest caught it. A real API key leaked into the test server.</div><div><h3>What we changed</h3>A handbook for the agent, tests written first, and a real playtest every round.</div></div>` +
+        `<div class="figs rv" data-b="1"><div><b data-count="39">0</b>AI tasks logged</div><div><b data-count="13">0</b>accepted only after fixes</div><div><b data-count="23">0</b>tasks where a browser test caught a problem</div></div>`; },
+    notes: `<b>Say:</b> We built it with Claude Code, one task at a time: an issue, a failing test first, the code, checks in real Chrome, and an entry in our AI log. <b>(next)</b> The honest part: AI was great at scaffolding, tests and CI. But tests didn't catch everything. A real person playing caught a replay bug that seven green test runs missed. So we kept real playtests in the loop.<br><b>Tools:</b> Claude Code on Opus 5.5 wrote most of the code; Claude Haiku 5.5 matches tester words to questions; Whisper runs locally for transcripts; Playwright drives real Chrome with a fake screen and mic, on GitHub CI.<br><b>Setup:</b> CLAUDE.md handbook with eight invariants and hard-learned gotchas; decision records; a shift-handoff file; issue template with acceptance criteria; pre-push hook (lint, types, tests); a Stop hook that blocks until every commit is in the AI log.<br><b>Reflection:</b> 39 AI tasks in docs/ai-log: 25 accepted as is, 13 after fixes, 1 partial, 27 human corrections. Tasks where the problem was caught by: browser tests 23, review 13, unit tests 7, humans 7, real playtests 4, types 3. Least effective: a replay bug passed seven green E2E runs; early wording sounded machine-made.<br><b>How we adapted:</b> design review before code; check the real file, not just the return value; real playtests in the loop; a flaky test is a bug until proven otherwise; E2E pinned to the mock after a real key changed what it tested.` },
+  { name: 'What’s next', focus: I.fog, cam: [[15, 24, -280], [15, 6, -400], 52], builds: 8, lights: true,
+    html: () => { const n = [['Reminders study', 'with and without recall cards'], ['Labeled AI eval', 'then choose the model'], ['Isolated game origin', 'safer hosting'], ['Real accounts', 'Supabase and login'], ['Game-engine builds', 'Godot, Unity and more'], ['More features', 'found with developers'], ['A better UI', 'screen by screen']];
+      return W.nextPos.map(([x, y, z], i) => label([x, y + 6.6, z], n[i][0], n[i][1], i + 1)).join('') + act(2) + `<div class="words rv"><h1 class="l sp">What we’d build next.</h1><div class="line sp">Our long-term goal is to make Playmur the go-to playtesting platform for every kind of game: online or offline, RPG or casual, big or small.</div></div>`; },
+    notes: `<b>Say</b> (one island per press, quickly): Next: a proper study, with and without recall cards, so we can measure whether they help. A labeled test set before we choose the AI model. Safer game hosting, real accounts, and games built in engines like Godot or Unity. And we'll keep finding what else Playmur should do, with the developers who use it, and keep polishing the UI.` },
+  { name: 'Come play a round', focus: P(I.block, 0, 0, 0), cam: [[90, 95, 70], [-60, -14, -170], 48], fog: [220, 700], ribbon: true, dur: 4.2,
+    html: () => `<div class="words rv" data-delay="1"><h1 class="m sp">Come play a round.</h1><div class="line sp" style="font-weight:800;color:var(--ink)">Just play and talk.</div><div class="line sp">Code: <a class="lk" href="https://github.com/PaprikaChen/Playtest_Platform" target="_blank">github.com/PaprikaChen/Playtest_Platform</a></div>${REPORT ? `<div class="line sp">Report: <a class="lk" href="${REPORT}" target="_blank">our Google Doc</a></div>` : ''}</div>`,
+    notes: `<b>Say:</b> So next time Sam says "wait, where do I jump?", it doesn't get lost. That's Playmur. Just play and talk. The code and our report are linked here. Come play a round.<br><i>Close on the opening sentence.</i>` },
+];
+STOPS.forEach(s => { s.builds = s.builds || 1; s.cam = s.cam.map(v => Array.isArray(v) ? new T.Vector3(...v) : v); s.focusV = Array.isArray(s.focus) ? new T.Vector3(...s.focus) : s.focus.clone(); });
+
+/* ---------- camera ---------- */
+const on = n => STOPS[idx].name === n;
+const cam = { pos: STOPS[0].cam[0].clone(), tgt: STOPS[0].cam[1].clone(), fov: 42, focus: STOPS[0].focusV.clone() };
+let flight = null, idx = 0, build = 0, arrivedAt = 0, now = 0;
+const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+function fly(to, dur, done, opts = {}) {
+  const from = { pos: cam.pos.clone(), tgt: cam.tgt.clone(), fov: cam.fov, focus: cam.focus.clone() };
+  const dist = from.pos.distanceTo(to.pos);
+  flight = { from, to, t0: now, dur: dur ?? Math.min(3.6, 2.4 + dist / 260), lift: opts.lift ?? Math.min(30, dist * .12), done, mid: opts.mid, midDone: false };
+}
+function stepFlight() {
+  if (!flight) return;
+  const f = flight, u = Math.min(1, (now - f.t0) / f.dur), k = ease(u);
+  cam.pos.lerpVectors(f.from.pos, f.to.pos, k); cam.pos.y += Math.sin(Math.PI * k) * f.lift;
+  cam.tgt.lerpVectors(f.from.tgt, f.to.tgt, k); cam.tgt.y += Math.sin(Math.PI * k) * f.lift * .6;
+  cam.fov = f.from.fov + (f.to.fov - f.from.fov) * k;
+  cam.focus.lerpVectors(f.from.focus, f.to.focus, k);
+  if (f.mid && !f.midDone && u > .72) { f.midDone = true; f.mid(); }
+  if (u >= 1) { flight = null; f.done && f.done(); }
+}
+
+/* ---------- overlay ---------- */
+function splitWords(root) {
+  let n = 0;
+  root.querySelectorAll('.sp').forEach(el => {
+    const walk = node => { [...node.childNodes].forEach(c => {
+      if (c.nodeType === 3) { const frag = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) frag.append(w); else { const s = document.createElement('span'); s.className = 'wd'; s.textContent = w; frag.append(s); } }); c.replaceWith(frag); }
+      else if (c.nodeType === 1) walk(c); }); };
+    walk(el);
+  });
+}
+function reveal(el, base) {
+  el.classList.add('on');
+  el.querySelectorAll('.wd').forEach((w, i) => { if (w.closest('.rv') !== el && !w.closest('.rv').classList.contains('on')) return; if (w.classList.contains('go')) return; w.style.setProperty('--d', `${base + (+el.dataset.delay || 0) + i * .07}s`); w.classList.add('go'); });
+}
+function applyBuild(first) {
+  ov.querySelectorAll('[data-until]').forEach(el => el.classList.toggle('gone', build >= +el.dataset.until));
+  ov.querySelectorAll('.rv').forEach(el => {
+    const b = +(el.dataset.b || 0); if (b > build || el.classList.contains('on')) return;
+    if (el.dataset.delay && first) setTimeout(() => reveal(el, 0), +el.dataset.delay * 1000); else reveal(el, first ? .1 : 0);
+  });
+  ov.querySelectorAll('[data-count]').forEach(b => { if (b.closest('.rv').classList.contains('on') && !b.dataset.started) { b.dataset.started = 1; const end = +b.dataset.count, t0 = performance.now(); const step = () => { const u = Math.min(1, (performance.now() - t0) / 1200); b.textContent = Math.round(end * ease(u)); if (u < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } });
+}
+function showOverlay() {
+  const s = STOPS[idx];
+  W.state.mOn = { hello: idx === 0 || idx === STOPS.length - 1, point: on('One timeline'), nod: on('Their own words'), come: on('Try it'), map: on('What’s next') };
+  ov.innerHTML = s.html(); splitWords(ov); ov.classList.remove('out');
+  arrivedAt = now; applyBuild(true); s.enter && s.enter();
+  for (let k = 1; k <= build; k++) s.build && s.build(k, true);
+  notesEl.innerHTML = `<div class="hd">Stop ${idx + 1} of ${STOPS.length}: ${s.name}${s.builds > 1 ? `, step ${build + 1} of ${s.builds}` : ''}</div>${s.notes || ''}`;
+  hud.textContent = `${idx + 1} / ${STOPS.length}`;
+  try { history.replaceState(null, '', `#${idx + 1}.${build}`); } catch (e) {}
+  syncPresenter();
+}
+function goTo(i, b = 0) {
+  i = Math.max(0, Math.min(STOPS.length - 1, i));
+  const s = STOPS[i], prev = idx;
+  flash.classList.remove('on');
+  idx = i; build = Math.min(b, s.builds - 1);
+  const to = { pos: s.cam[0].clone(), tgt: s.cam[1].clone(), fov: s.cam[2], focus: s.focusV.clone() };
+  W.state.ribbon = !!s.ribbon;
+  if (s.seamless && prev === i - 1) { fly(to, 1.4, null, { lift: 0 }); showOverlay(); return; }
+  ov.classList.add('out');
+  fly(to, s.dur, null, { mid: showOverlay });
+}
+function next() {
+  const s = STOPS[idx];
+  if (flight) return;
+  if (build < s.builds - 1) { build++; applyBuild(false); s.build && s.build(build); showNotesHead(); return; }
+  if (idx < STOPS.length - 1) goTo(idx + 1); else goTo(0);
+}
+function back() { if (flight) return; if (idx > 0) goTo(idx - 1, 99); }
+function showNotesHead() { const s = STOPS[idx]; notesEl.querySelector('.hd').textContent = `Stop ${idx + 1} of ${STOPS.length}: ${s.name}, step ${build + 1} of ${s.builds}`; try { history.replaceState(null, '', `#${idx + 1}.${build}`); } catch (e) {} syncPresenter(); }
+
+function pushIntoPlayer() {
+  const p = W.player.position.clone();
+  ov.classList.add('out');
+  fly({ pos: p.clone().add(new T.Vector3(1.4, .9, 2.2)), tgt: p.clone().add(new T.Vector3(0, .4, 0)), fov: 36, focus: cam.focus.clone() }, 1.8, null, { lift: 0, mid: () => flash.classList.add('on') });
+}
+
+/* ---------- presenter window (P): notes on the laptop screen, deck on the projector ---------- */
+let pw = null;
+function syncPresenter() {
+  if (!pw || pw.closed) return;
+  const s = STOPS[idx], nx = STOPS[idx + 1];
+  pw.document.body.innerHTML = `<div style="font:15px/1.6 'Avenir Next',sans-serif;color:#f8eef0;padding:18px 22px"><div style="font-size:13px;color:#cdb6bc">${notesEl.querySelector('.hd')?.textContent || ''}</div><div style="font-size:19px;margin-top:6px">${s.notes || ''}</div><div style="margin-top:18px;font-size:13px;color:#cdb6bc">Next: ${build < s.builds - 1 ? 'step ' + (build + 2) + ' here' : nx ? nx.name : 'back to the start'}</div></div>`;
+  pw.document.body.style.cssText = 'margin:0;background:#20141a';
+  pw.document.body.querySelectorAll('b').forEach(b => b.style.color = '#ffd27a');
+}
+function openPresenter() {
+  pw = window.open('', 'playmur-notes', 'width=760,height=560');
+  if (!pw) return; pw.document.title = 'Playmur notes';
+  pw.addEventListener('keydown', ev => dispatchEvent(new KeyboardEvent('keydown', { key: ev.key })));
+  syncPresenter();
+}
+
+/* ---------- booth loop ---------- */
+let booth = false, boothT = 0;
+function setBooth(on) { booth = on; boothT = now; hud.textContent = on ? 'booth loop' : `${idx + 1} / ${STOPS.length}`; }
+const BOOTH = ['Playmur', 'Players forget', 'Answers after the level', 'How teams playtest today', 'Hours of video', 'One timeline', 'How a playtest runs', 'One link', 'Their own words', 'Try it', 'Come play a round'].map(n => STOPS.findIndex(s => s.name === n));
+
+/* ---------- frame loop ---------- */
+const tmp = new T.Vector3();
+let last = performance.now();
+function loop(ms) {
+  const dt = Math.max(0, Math.min(.05, (ms - last) / 1000)); last = ms; now += dt;
+  stepFlight();
+  const s = STOPS[idx], e = now - arrivedAt;
+  // gentle drift once arrived
+  let pos = cam.pos, tgt = cam.tgt;
+  if (!flight) {
+    const ang = Math.sin(e * .12) * .045 + (idx === STOPS.length - 1 ? e * .01 : 0);
+    tmp.copy(cam.pos).sub(cam.focus).applyAxisAngle(new T.Vector3(0, 1, 0), ang).add(cam.focus);
+    pos = tmp; tgt = cam.tgt;
+  }
+  W.camera.position.copy(pos); W.camera.fov = cam.fov; W.camera.updateProjectionMatrix(); W.camera.lookAt(tgt);
+  // per-stop world state, eased toward targets
+  const g = s.gather && !flight ? Math.min(1, Math.max(0, (e - .6) / 4.5)) : (s.gather ? 0 : 1);
+  W.state.gather += (g - W.state.gather) * Math.min(1, dt * 3);
+  const stT = s.stamps ? (flight ? 0 : build + 1) : 4; W.state.stamps += (stT - W.state.stamps) * Math.min(1, dt * 3);
+  W.state.climb = s.climb ? (flight ? 0 : Math.max(0, Math.min(6, (e - .5) * CLIMB_V))) : 6;
+  const tdT = on('One timeline') && !flight ? 1 : 0; W.state.tidy += (tdT - W.state.tidy) * Math.min(1, dt * (tdT ? .9 : 4));
+  W.state.link = s.gather ? (flight ? 0 : Math.max(0, Math.min(1, (e - .8) / 3))) : 1;
+  { const rT = s.route && !flight ? build + 1 : (s.route ? W.state.route : 0); W.state.route += (rT - W.state.route) * Math.min(1, dt * (rT ? 2.2 : 5)); }
+  W.state.mBig += ((idx === STOPS.length - 1 && !flight ? 1 : 0) - W.state.mBig) * Math.min(1, dt * 2);
+  W.state.lit = W.state.lit.map((v, i) => v + (((s.lights && i < build) || idx === STOPS.length - 1 ? 1 : 0) - v) * Math.min(1, dt * 2.5));
+  if (s.fog) W.state.fog = s.fog; else W.state.fog = [60, 260];
+  if (flight) { const f = flight.to; } // fog follows the destination
+  W.frame(now, cam.focus);
+  // place projected labels
+  ov.querySelectorAll('[data-p]').forEach(el => { const p = W.project(el.dataset.p.split(',').map(Number)); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.visibility = p.behind ? 'hidden' : ''; });
+  const pl = ov.querySelector('[data-player]'); if (pl) { const p = W.project(W.player.position.clone().add(new T.Vector3(0, 1.4, 0))); pl.style.left = p.x + 'px'; pl.style.top = p.y + 'px'; }
+  if (!flight && s.tick) s.tick(e);
+  if (booth && !flight && now - boothT > 9) { boothT = now; const k = BOOTH.indexOf(idx); goTo(BOOTH[(k + 1) % BOOTH.length], 99); }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- keys ---------- */
+addEventListener('keydown', ev => {
+  const k = ev.key;
+  if (k === ' ' || k === 'ArrowRight' || k === 'PageDown' || k === 'Enter') { ev.preventDefault(); if (booth) setBooth(false); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { ev.preventDefault(); back(); }
+  else if (/^[0-9]$/.test(k)) { setBooth(false); goTo(k === '0' ? 9 : +k - 1); }
+  else if (k === '-') { setBooth(false); goTo(10); }
+  else if (k === 'e' || k === 'E') { setBooth(false); goTo(STOPS.length - 1); }
+  else if (k === 'b' || k === 'B') setBooth(!booth);
+  else if (k === 'n' || k === 'N') notesEl.classList.toggle('on');
+  else if (k === 'p' || k === 'P') openPresenter();
+  else if (k === 'h' || k === 'H' || k === '?') document.getElementById('help').classList.toggle('on');
+  else if (k === 'd' || k === 'D') window.open(APP, '_blank');
+  else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
+});
+addEventListener('click', ev => { if (ev.target.closest('#notes,#help,#rot,a')) return; if (booth) setBooth(false); if (matchMedia('(pointer:coarse)').matches && ev.clientX < innerWidth * .3) back(); else next(); });
+
+/* start: #stop.build jumps straight there; ?booth=1 starts the loop */
+const m = location.hash.match(/^#(\d+)(?:\.(\d+))?/);
+if (m) { idx = Math.max(0, Math.min(STOPS.length - 1, +m[1] - 1)); build = Math.min(+(m[2] || 0), STOPS[idx].builds - 1); }
+{ const s = STOPS[idx]; cam.pos.copy(s.cam[0]); cam.tgt.copy(s.cam[1]); cam.fov = s.cam[2]; cam.focus.copy(s.focusV); W.state.ribbon = !!s.ribbon; W.state.stamps = s.stamps ? build + 1 : 4; showOverlay(); if (STOPS[idx].builds > 1 && build) applyBuild(false); }
+if (Q.get('booth')) setBooth(true);
+requestAnimationFrame(loop);
+window.__deck = { goTo, next, back, get idx() { return idx; }, get build() { return build; }, get flying() { return !!flight; } };
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playmur UI Murmur Pass</title>
+<meta name="claude:search" content="A short design proposal for bringing a presentation's low-poly sky-island style and a cow mascot into a playtesting web app. It shows before and after mockups of a few screens and splits the work into three tiers by effort. Reads like a design review document with side-by-side screen comparisons.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a design review the team reads before anyone touches code
+   IDEA a before/after board: the real screens, with the deck's sky and Murmur added in a few places
+   PICTURE the tester consent page before and after, side by side, at the top
+   COLOUR white ground, app ink #121826, app blue #3575D4, deck sky #9fcbff→#ffe6c8, lantern #ffc24b
+   TYPE Nunito 800 (the deck's face) for headings + system sans for text, as the app would
+   LAYOUT laptop: title and ask across, mockups in two columns; phone: one column, after first */
+@font-face{font-family:"Nunito";src:url(vendor/fonts/nunito-latin.woff2) format("woff2");font-weight:200 1000}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10141d);--ink:light-dark(#121826,#e9edf4);--muted:light-dark(#5b6475,#a3acbc);--line:light-dark(#e1e5ec,#2a3140);--panel:light-dark(#f3f5f9,#171c27);--accent:#3575d4;--accent-ink:light-dark(#2c66bd,#8db6f2);--sky:linear-gradient(180deg,#9fcbff 0%,#d9c7dc 55%,#ffe6c8 100%);--lantern:#ffc24b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}
+h2{font-size:clamp(24px,2.6vw,30px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 10px}
+.lead{font-size:18px;max-width:58em;margin-top:14px}
+.note{color:var(--muted);font-size:14px}
+.top{display:grid;gap:28px}
+.ask{border-left:4px solid var(--accent);padding:4px 0 4px 16px;max-width:52em}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px}
+.cap{font-weight:700;font-size:14px;margin:0 0 8px}
+.cap b{color:var(--accent-ink)}
+/* mock app screens: always light, like the app */
+.screen{color-scheme:light;background:#f3f5f9;color:#121826;border:1px solid #e1e5ec;border-radius:14px;overflow:hidden;font-size:13px;line-height:1.45;height:100%}
+.screen .bar{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#fff;border-bottom:1px solid #e1e5ec;font-weight:600}
+.logo{width:16px;height:16px;border-radius:4px;background:#3575d4}
+.screen .card{background:#fff;border:1px solid #e1e5ec;border-radius:14px;padding:14px;margin:14px;position:relative}
+.eyebrow{color:#5b6475;font-size:12px}
+.gname{font-size:24px;font-weight:700;letter-spacing:-.01em;margin:2px 0 6px}
+.nun .gname,.nun .t{font-family:Nunito,sans-serif;font-weight:800}
+.pills span{display:inline-block;background:#ebf2fc;color:#2c66bd;border-radius:99px;padding:1px 8px;font-size:11px;margin-right:4px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.steps div{background:#f3f5f9;border-radius:10px;padding:8px}
+.steps b{color:#2c66bd;font-size:11px;display:block}
+.btn{display:block;text-align:center;background:#3575d4;color:#fff;border-radius:8px;padding:8px;font-weight:600;margin-top:12px}
+.skyhead{background:var(--sky);height:150px;position:relative;margin:-14px -14px 10px;border-radius:14px 14px 0 0;overflow:hidden}
+.skyhead::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30px;height:60px;background:radial-gradient(closest-side,#fff8,#fff0);}
+.skyhead img{position:absolute;right:18px;bottom:-30px;width:104px}
+.cloud{position:absolute;background:#fff;opacity:.75;border-radius:99px}
+.mid{display:grid;place-items:center;padding:22px 14px;min-height:280px}
+.mid .card{margin:0;width:100%;max-width:300px;text-align:center}
+.t{font-size:17px;font-weight:600;margin:6px 0}
+.wait li{list-style:none;display:flex;gap:8px;align-items:center;margin:5px 0;text-align:left}
+.wait ol{padding:0;margin:8px 0 0}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;color:#fff;background:#157347}
+.dot.on{background:#3575d4}.dot.off{background:none;border:1px solid #e1e5ec}
+.hop{height:70px;display:flex;align-items:end;justify-content:center;gap:10px}
+.hop i{width:22px;height:22px;background:#3575d4;border-radius:5px}.hop u{width:10px;height:10px;border-radius:50%;background:#ffc24b;margin-bottom:20px}
+.mur{width:96px;display:block;margin:0 auto}
+.empty{border:1px dashed #e1e5ec;border-radius:12px;padding:12px;color:#5b6475;display:flex;gap:10px;align-items:center}
+.empty img{width:62px;flex:none}
+.empty b{color:#121826;display:block}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tier{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.tier.rec{border:2px solid var(--accent)}
+.tier .when{font-weight:700;color:var(--accent-ink);font-size:14px;margin-bottom:6px}
+.tier ul{padding-left:18px;margin:8px 0 0}.tier li{margin:5px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;font-size:14px;color:var(--muted)}
+td img{width:44px;vertical-align:middle;margin-right:8px}
+td.p{white-space:nowrap}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.cols ul{padding-left:18px;margin:0}.cols li{margin:6px 0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid #0001}
+@media(max-width:760px){.pair,.tiers,.cols{grid-template-columns:minmax(0,1fr)}.pair .after{order:-1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap top">
+<div>
+<h1>让平台和 demo deck 看起来是一家人</h1>
+<p class="lead">只改几个地方，不动工作区。标题换成 deck 用的 Nunito，测试者看到的页面顶部加一条天空小岛，等待、完成和空白状态里放 Murmur。录像、时间线、问卷和 Insights 保持现在的样子。</p>
+</div>
+<p class="ask"><b>想请大家决定：</b>今晚 demo 前只做第一档（大约 2 到 3 小时，含 E2E 截图检查），还是全部放到 demo 之后？下面每一档都写了改哪里、为什么、要花多久。</p>
+</div>
+
+<div class="wrap pair">
+<div class="before">
+<p class="cap">现在：测试者打开邀请链接</p>
+<div class="screen">
+<div class="card">
+<div class="eyebrow">You're invited to playtest a game</div>
+<div class="gname">Lantern Hop</div>
+<div class="pills"><span>Build: v0.3 jump tuning</span><span>Testing: Levels 1-2</span></div>
+<div class="steps"><div><b>Step 1: Play</b>Think out loud while you play, or type quick notes.</div><div><b>Step 2: Answer</b>4 short questions, with replays of what you said.</div></div>
+<div class="btn">Start playtest</div>
+</div>
+</div>
+</div>
+<div class="after">
+<p class="cap"><b>建议：</b>同一页，顶部加天空和 Murmur</p>
+<div class="screen nun">
+<div class="card">
+<div class="skyhead"><span class="cloud" style="left:8%;top:30px;width:70px;height:16px"></span><span class="cloud" style="left:38%;top:58px;width:48px;height:12px"></span><img src="ui-assets/murmur-island.webp" alt="Murmur waving on a small floating island"></div>
+<div class="eyebrow">You're invited to playtest a game</div>
+<div class="gname">Lantern Hop</div>
+<div class="pills"><span>Build: v0.3 jump tuning</span><span>Testing: Levels 1-2</span></div>
+<div class="steps"><div><b>Step 1: Play</b>Think out loud while you play, or type quick notes.</div><div><b>Step 2: Answer</b>4 short questions, with replays of what you said.</div></div>
+<div class="btn">Start playtest</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>分三档，第一档就够让 demo 前后不割裂</h2>
+<div class="tiers">
+<div class="tier rec">
+<div class="when">第一档 · 今晚前可做，约 2–3 小时</div>
+<h3>字体和 Murmur 静态图</h3>
+<ul>
+<li>标题字体从 Bricolage Grotesque 换成 Nunito 800（<code>layout.tsx</code> 一行，字体文件 deck 里已有，OFL）。正文字体不变。</li>
+<li>Murmur 做成 5 张透明 webp（每张约 20 KB，已渲染好），不在网页里跑 3D。</li>
+<li>放进 4 个地方：等待页、感谢页、测试中“Nothing yet”、创作者 Feedback 页的“No feedback yet”。</li>
+</ul>
+</div>
+<div class="tier">
+<div class="when">第二档 · 有时间再做，约半天</div>
+<h3>测试者页面的天空横幅</h3>
+<ul>
+<li>邀请页和感谢页顶部加 deck 同款天空渐变和一座小岛（静态图）。</li>
+<li>等待页里跳的蓝方块换成 Murmur 在跳，保留现在的减少动效规则。</li>
+<li>只给测试者看的页面加，创作者的工作页面不加。</li>
+</ul>
+</div>
+<div class="tier">
+<div class="when">第三档 · demo 之后</div>
+<h3>更完整的一套风格</h3>
+<ul>
+<li>登录页放一座会动的 3D 小岛（按需加载 three.js，约 690 KB，所以不放在工作页）。</li>
+<li>右下角 Playmur team 面板里让 Murmur 打招呼，和现在的粒子球并存，先问 Paprika。</li>
+<li>配色 token 里加 <code>--sky</code> 和 <code>--lantern</code>，统一以后的插画。</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Murmur 放在哪里，做什么</h2>
+<p class="note">都是用户在等、刚做完或者还没内容的时候。正在看录像、填问卷的地方不放，免得分心。</p>
+<div class="pair">
+<div>
+<p class="cap">等待页：现在是方块跳金币，建议 Murmur 歪着头等</p>
+<div class="screen nun"><div class="mid"><div class="card wait">
+<img class="mur" src="ui-assets/murmur-sleep.webp" alt="Murmur tilting its head while it waits">
+<div class="t">Wrapping up your playtest</div>
+<ol><li><span class="dot">✓</span>Saving your notes</li><li><span class="dot">✓</span>Saving the recording</li><li><span class="dot on">•</span><b>Preparing your questionnaire</b></li></ol>
+<p class="eyebrow" style="margin-top:8px">Please keep this tab open.</p>
+</div></div></div>
+</div>
+<div>
+<p class="cap">感谢页：现在只有一行字和 🎉，建议 Murmur 欢呼</p>
+<div class="screen nun"><div class="mid"><div class="card">
+<img class="mur" src="ui-assets/murmur-cheer.webp" alt="Murmur cheering with both arms up">
+<div class="t">Thanks for playtesting!</div>
+<p class="eyebrow">Your feedback was sent to the developer of Lantern Hop. You can close this tab.</p>
+</div></div></div>
+</div>
+</div>
+<div class="scroll" style="margin-top:34px">
+<table>
+<thead><tr><th>页面</th><th>姿势</th><th>说的话（只是现有文案，不加新话）</th><th>档位</th></tr></thead>
+<tbody>
+<tr><td>等待页（上传、准备问卷）</td><td class="p"><img src="ui-assets/murmur-sleep.webp" alt="">歪头等</td><td>Wrapping up your playtest</td><td>第一档</td></tr>
+<tr><td>感谢页</td><td class="p"><img src="ui-assets/murmur-cheer.webp" alt="">欢呼</td><td>Thanks for playtesting!（去掉 🎉）</td><td>第一档</td></tr>
+<tr><td>测试中“Your notes”为空</td><td class="p"><img src="ui-assets/murmur-think.webp" alt="">想事情</td><td>Nothing yet. Speak, or type below.</td><td>第一档</td></tr>
+<tr><td>创作者 Feedback 页还没有反馈</td><td class="p"><img src="ui-assets/murmur-point.webp" alt="">指着按钮</td><td>No feedback yet. Send your invite link to a tester.</td><td>第一档</td></tr>
+<tr><td>邀请页顶部</td><td class="p"><img src="ui-assets/murmur-wave.webp" alt="">站在岛上挥手</td><td>不说话，只是画面</td><td>第二档</td></tr>
+</tbody>
+</table>
+</div>
+<div class="empty" style="margin-top:20px;max-width:440px;background:#fff"><img src="ui-assets/murmur-think.webp" alt=""><div><b>Nothing yet</b>Speak, or type below. What you say is transcribed after the session.</div></div>
+<p class="note" style="margin-top:6px">上面是测试中笔记栏空白时的样子，Murmur 只占左边一小块，文字不变。</p>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap cols">
+<div>
+<h2>不改的地方和原因</h2>
+<ul>
+<li><b>录像、时间线、Insights、问卷答题区。</b>这些是看数据和写字的地方，天空背景会降低对比度，插画会分心。</li>
+<li><b>按钮蓝 #3575D4。</b>白字在上面刚好过 WCAG AA，deck 的暖色不适合当按钮色。</li>
+<li><b>页面底色。</b>保持冷灰白，不换成米色（CLAUDE.md 里明确避免）。天空只出现在横幅里。</li>
+<li><b>粒子球。</b>是 Paprika 刚做的功能，工作区里还有没提交的修复，先不碰。</li>
+</ul>
+</div>
+<div>
+<h2>颜色只加两个</h2>
+<p><span class="sw" style="background:linear-gradient(#9fcbff,#ffe6c8)"></span><b>天空</b> #9fcbff 到 #ffe6c8，和 deck 一样，只用在横幅。</p>
+<p><span class="sw" style="background:#ffc24b"></span><b>灯笼黄</b> #ffc24b，接近现有的 <code>--pin</code> #ffd36b，可以直接合并成一个。</p>
+<p><span class="sw" style="background:#3575d4"></span><b>按钮蓝</b> #3575D4 不变。</p>
+<h3 style="margin-top:20px">要注意的</h3>
+<ul>
+<li>改完要重跑 <code>npm run e2e</code>，检查 1440 和 375 px 的截图，截图会全部更新。</li>
+<li>Murmur 图片加 <code>alt</code>，装饰用的写 <code>alt=""</code>。</li>
+<li>Murmur 的动作只用 CSS，开了减少动效就不动。</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>还没想好的问题</h2>
+<ul>
+<li>Nunito 只用在标题，还是正文也换？我建议先只换标题，改动小，正文的小字也不受影响。</li>
+<li>创作者页面要不要也放一点天空？我建议先不放，demo 时创作者页面主要是看数据。</li>
+<li>Murmur 要不要也出现在 favicon 和 logo 里？这是品牌决定，留给你们两个。</li>
+</ul>
+<p class="note" style="margin-top:14px">Murmur 图片在 <code>docs/demo-day/ui-assets/</code>，用 deck 里的 <code>murmur.js</code> 渲染。这一页只是方案，平台代码还没改。</p>
+</div>
+</section>
+</body>
+</html>

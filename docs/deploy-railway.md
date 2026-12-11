@@ -14,6 +14,8 @@ model all live on the volume, so nothing is lost on redeploy. Keep it at one rep
    | `CREATOR_PASSWORD` | a long password only you and Amilia know |
    | `ANTHROPIC_API_KEY` | your key |
    | `RECALL_PROVIDER` | `anthropic` |
+   | `CONTACT_PHONE` | optional: phone shown on the public `/contact` card; kept out of the repo |
+   | `CONTACT_WECHAT` | optional: WeChat ID shown on `/contact` |
    `PLAYTEST_DATA_DIR=/data/app`, `PLAYTEST_MODEL_DIR=/data/models`, `TRANSCRIBE_PROVIDER=local` and `FFMPEG_PATH` are
    already set in the Dockerfile.
 4. **Get a public URL.** Service → Settings → Networking → Generate Domain. It is HTTPS, which the browser requires
