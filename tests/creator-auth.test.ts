@@ -13,6 +13,8 @@ describe("creator password gate", () => {
     expect(pub("/g/abc/index.html")).toBe(true);
     expect(pub("/api/sessions", "POST")).toBe(true);
     for (const p of ["answers", "comments", "complete", "recall-prompts", "recording-chunks"]) expect(pub(`/api/sessions/ses_1/${p}`, "POST")).toBe(true);
+    expect(pub("/api/sessions/ses_1/voice-answer", "POST")).toBe(true);
+    for (const m of ["GET", "PUT", "DELETE"]) expect(pub("/api/sessions/ses_1/pins", m), `pins ${m}`).toBe(true); // frame pins (#72)
     expect(pub("/api/sessions/ses_1/recording?t=tok")).toBe(true);
     expect(pub("/api/sessions/ses_1/thumbnail?ms=0&t=tok")).toBe(true);
     expect(pub("/login")).toBe(true);
@@ -25,8 +27,18 @@ describe("creator password gate", () => {
     expect(pub("/contact/anything")).toBe(false);
   });
 
+  it("serves the public homepage to everyone, and only the exact path", () => {
+    expect(pub("/")).toBe(true);
+    expect(pub("/?ref=x")).toBe(true);
+    expect(pub("/", "HEAD")).toBe(true); // link previews and uptime checks
+    expect(pub("/", "POST")).toBe(false);
+    expect(pub("/projects")).toBe(false);
+    expect(pub("/join?link=x")).toBe(true); // the homepage join box
+    expect(pub("/join", "POST")).toBe(false);
+  });
+
   it("keeps creator pages and APIs behind the password, new routes included", () => {
-    for (const p of ["/", "/projects/p1", "/sessions/ses_1", "/api/projects", "/api/projects/p1/builds", "/api/projects/p1/insights", "/api/projects/p1/insights/decision", "/api/invites/i1", "/api/sessions/ses_1/export", "/api/something-new"]) {
+    for (const p of ["/projects", "/projects/p1", "/sessions/ses_1", "/api/projects", "/api/projects/p1/builds", "/api/projects/p1/insights", "/api/projects/p1/insights/decision", "/api/invites/i1", "/api/sessions/ses_1/export", "/api/something-new"]) {
       expect(pub(p), p).toBe(false);
     }
     expect(pub("/api/sessions/ses_1", "DELETE")).toBe(false);
@@ -46,9 +58,9 @@ describe("creator password gate", () => {
 
   it("redirects after login only to same-site paths", () => {
     expect(safeNext("/projects/p1?x=1")).toBe("/projects/p1?x=1");
-    expect(safeNext("//evil.example")).toBe("/");
-    expect(safeNext("/\\evil.example")).toBe("/");
-    expect(safeNext("https://evil.example")).toBe("/");
-    expect(safeNext(null)).toBe("/");
+    expect(safeNext("//evil.example")).toBe("/projects");
+    expect(safeNext("/\\evil.example")).toBe("/projects");
+    expect(safeNext("https://evil.example")).toBe("/projects");
+    expect(safeNext(null)).toBe("/projects"); // after login a creator lands on their games, not the homepage
   });
 });

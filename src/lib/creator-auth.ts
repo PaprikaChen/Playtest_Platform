@@ -27,7 +27,7 @@ export function sameString(a: string, b: string): boolean {
 }
 
 /** Tester session APIs; each one checks the invite token itself (requireTesterSession). */
-const TESTER_SESSION_API = /^\/api\/sessions\/[^/]+\/(answers|comments|complete|recall-prompts|recording-chunks)$/;
+const TESTER_SESSION_API = /^\/api\/sessions\/[^/]+\/(answers|comments|complete|pins|recall-prompts|recording-chunks|voice-answer)$/;
 /** Media APIs that check the invite token when ?t= is present; without it they serve creators. */
 const TOKEN_MEDIA_API = /^\/api\/sessions\/[^/]+\/(recording|thumbnail)$/;
 
@@ -36,6 +36,7 @@ const TOKEN_MEDIA_API = /^\/api\/sessions\/[^/]+\/(recording|thumbnail)$/;
  * protected by default.
  */
 export function isPublicPath(pathname: string, method: string, search: URLSearchParams): boolean {
+  if ((pathname === "/" || pathname === "/join") && (method === "GET" || method === "HEAD")) return true; // public homepage and its join box
   if (pathname === "/login" || pathname === "/api/auth/login") return true;
   if (pathname === "/contact" || pathname === "/contact-qr.svg") return true; // team contact card, scanned at demos
   if (pathname.startsWith("/t/") || pathname.startsWith("/g/")) return true; // tester page, game files (token-gated)
@@ -46,8 +47,11 @@ export function isPublicPath(pathname: string, method: string, search: URLSearch
   return false;
 }
 
+/** The creator dashboard (the list of games). `/` is the public homepage. */
+export const DASHBOARD_PATH = "/projects";
+
 /** Where to go after login: same-site paths only ("/x", not "//evil.example" or "/\evil.example"). */
 export function safeNext(next: unknown): string {
   const s = typeof next === "string" ? next : "";
-  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : "/";
+  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : DASHBOARD_PATH;
 }

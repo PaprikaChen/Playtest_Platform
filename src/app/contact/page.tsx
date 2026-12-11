@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/ui";
-import { formatPhone, REPO_URL, team, telHref, type TeamMember } from "@/lib/contact";
+import { formatPhone, team, telHref, type TeamMember } from "@/lib/contact";
+import { REPO_URL } from "@/lib/site";
 import { CopyButton } from "./copy-button";
 
 // Phone and WeChat come from the environment at request time (see lib/contact.ts).

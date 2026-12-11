@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Murmur } from "@/components/murmur";
 import { Shell } from "@/components/shell";
 import { Panel, Status } from "@/components/ui";
 import { fmtBytes, fmtDate, fmtTime } from "@/lib/format";
@@ -91,6 +92,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           <Panel flush title="Tester sessions" tag="open one to watch and read answers" action={<span className="tag hidden sm:inline">auto-deleted after 7 days</span>}>
             {sessions.length === 0 ? (
               <div className="px-5 pb-8 pt-2 text-center">
+                <Murmur pose="point" className="mx-auto mb-2 w-24" />
                 <p className="font-medium">No feedback yet</p>
                 <p className="tag mt-1">Send your invite link to a tester. <Link href="?tab=share" className="font-medium text-accent-strong hover:underline">Get the link</Link></p>
               </div>
