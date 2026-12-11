@@ -21,6 +21,11 @@ describe("creator password gate", () => {
     expect(pub("/api/auth/login", "POST")).toBe(true);
   });
 
+  it("lets anyone open the contact card (no login)", () => {
+    expect(pub("/contact")).toBe(true);
+    expect(pub("/contact/anything")).toBe(false);
+  });
+
   it("serves the public homepage to everyone, and only the exact path", () => {
     expect(pub("/")).toBe(true);
     expect(pub("/?ref=x")).toBe(true);

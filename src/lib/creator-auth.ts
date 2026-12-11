@@ -38,6 +38,7 @@ const TOKEN_MEDIA_API = /^\/api\/sessions\/[^/]+\/(recording|thumbnail)$/;
 export function isPublicPath(pathname: string, method: string, search: URLSearchParams): boolean {
   if ((pathname === "/" || pathname === "/join") && (method === "GET" || method === "HEAD")) return true; // public homepage and its join box
   if (pathname === "/login" || pathname === "/api/auth/login") return true;
+  if (pathname === "/contact") return true; // team contact card
   if (pathname.startsWith("/t/") || pathname.startsWith("/g/")) return true; // tester page, game files (token-gated)
   if (pathname.startsWith("/_next/") || pathname === "/favicon.ico") return true;
   if (pathname === "/api/sessions" && method === "POST") return true; // start a session with an invite token

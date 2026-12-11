@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440" width="440" height="440">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="11"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+    <pattern id="ging" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <rect width="12" height="12" fill="#e7f1fc"/>
+      <rect width="6" height="12" fill="#8ab4e6" opacity=".75"/>
+      <rect width="12" height="6" fill="#8ab4e6" opacity=".75"/>
+    </pattern>
+    <path id="head" d="M146 176c-6-44 34-70 112-72 78-2 114 22 116 70 4 54-26 94-116 96-84 2-106-40-112-94z"/>
+    <clipPath id="headClip"><use href="#head"/></clipPath>
+    <path id="earL" d="M152 150c-30-22-68-20-88 0 16 26 54 34 88 30"/>
+    <clipPath id="earLC"><path d="M152 150c-30-22-68-20-88 0 16 26 54 34 88 30z"/></clipPath>
+    <path id="earR" d="M350 140c22-28 58-36 82-28-8 28-40 50-72 54"/>
+    <clipPath id="earRC"><path d="M350 140c22-28 58-36 82-28-8 28-40 50-72 54z"/></clipPath>
+  </defs>
+
+  <g fill="none" stroke="#3a2219" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#wob)">
+    <!-- Hi -->
+    <g transform="rotate(-32 80 262)">
+      <path d="M54 232v56M86 230v58M54 262h32M108 254v34"/>
+      <circle cx="108" cy="238" r="3.6" fill="#3a2219" stroke-width="1.5"/>
+    </g>
+    <!-- little wave marks -->
+    <path d="M122 190l12 10M114 208l12 8" stroke-width="5"/>
+  </g>
+
+  <!-- body (open at the bottom) -->
+  <g filter="url(#wob)">
+    <path d="M172 292c-4 26-4 50 0 72h204c-2-26-4-50-8-76z" fill="#fff"/>
+    <path d="M226 338c14-8 38-8 46 2s-4 18-22 20-36-10-24-22z" fill="#7d5d56"/>
+    <path d="M172 292c-4 26-4 46 0 66" fill="none" stroke="#3a2219" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <!-- head group, tilted -->
+  <g transform="rotate(-14 255 190)">
+    <g filter="url(#wob)" stroke="#3a2219" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <!-- horns -->
+      <path d="M182 120c-4-26 4-44 18-52 8 18 10 34 8 52" fill="#4d332c"/>
+      <path d="M292 114c2-26 14-42 30-46 4 18 0 36-10 50" fill="#4d332c"/>
+      <!-- ears -->
+      <use href="#earL" fill="#fff"/>
+      <use href="#earR" fill="#fff"/>
+    </g>
+    <g filter="url(#wob)">
+      <g clip-path="url(#earLC)"><path d="M60 140c18-6 36 2 38 16s-16 26-34 20-20-30-4-36z" fill="#7d5d56"/></g>
+      <g clip-path="url(#earRC)"><path d="M392 100c18-4 40 4 42 16s-20 24-36 20-22-32-6-36z" fill="#7d5d56"/></g>
+    </g>
+    <g filter="url(#wob)" fill="none" stroke="#3a2219" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#earL"/><use href="#earR"/>
+    </g>
+
+    <!-- head + spots -->
+    <g filter="url(#wob)">
+      <use href="#head" fill="#fff"/>
+      <g clip-path="url(#headClip)" fill="#7d5d56">
+        <path d="M222 102c30-8 54 6 54 30s-20 40-42 34-30-28-24-44 4-18 12-20z"/>
+        <path d="M296 148c30-12 62-6 84 10v86c-24 14-56 12-74-4s-28-74-10-92z"/>
+        <path d="M144 130c14-12 36-10 38 6s-12 24-28 20-16-20-10-26z"/>
+      </g>
+      <use href="#head" fill="none" stroke="#3a2219" stroke-width="6" stroke-linejoin="round"/>
+    </g>
+
+    <!-- face -->
+    <g filter="url(#wob)" stroke="#3a2219" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="200" cy="198" rx="6.5" ry="8.5" fill="#22130d" stroke-width="0"/>
+      <ellipse cx="314" cy="194" rx="6.5" ry="8.5" fill="#22130d" stroke-width="0"/>
+      <ellipse cx="194" cy="234" rx="22" ry="15" fill="#f7b6b6" opacity=".92" stroke-width="0"/>
+      <ellipse cx="326" cy="228" rx="22" ry="15" fill="#f7b6b6" opacity=".92" stroke-width="0"/>
+      <path d="M258 200c28 0 44 9 44 22s-18 22-44 22-44-9-44-22 16-22 44-22z" fill="#de8f8a" stroke-width="6"/>
+      <ellipse cx="243" cy="221" rx="6" ry="8.5" fill="#3a2219" stroke-width="0"/>
+      <ellipse cx="273" cy="220" rx="6" ry="8.5" fill="#3a2219" stroke-width="0"/>
+    </g>
+
+    <!-- gingham bib with lace -->
+    <g filter="url(#wob)" stroke="#3a2219" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M200 262c30 14 88 14 118-2-4 30-26 54-58 58-32-4-54-26-60-56z" fill="url(#ging)" stroke-width="5.5"/>
+      <path d="M206 286c2 9 12 12 18 5 3 10 15 12 20 4 4 10 16 10 20 1 5 9 16 8 20-1 6 7 16 4 17-5 6 2 11-4 11-11" fill="none" stroke-width="4.5"/>
+    </g>
+  </g>
+
+  <!-- raised hoof against the right cheek -->
+  <g filter="url(#wob)" stroke="#3a2219" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M352 312c-4-18-8-34-10-46-3-16 8-28 22-28 14 0 22 12 22 28 0 26 4 50 12 74" fill="#fff"/>
+    <path d="M344 262c8 5 22 5 34-1" fill="none" stroke-width="5"/>
+  </g>
+</svg>

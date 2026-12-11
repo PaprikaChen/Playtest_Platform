@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playmur Demo Day</title>
+<style>
+:root{
+  --ink:#05060b; --fg:#eef1f8; --mute:#8d95aa; --faint:#4a5168; --line:rgba(255,255,255,.09);
+  --amber:#ffb547; --violet:#a78bfa; --blue:#5c96ff; --teal:#4fd1c5; --green:#3ddc97; --red:#ff5d6c;
+  --sans:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York","Iowan Old Style",ui-serif,Georgia,serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--fg);font-family:var(--sans);overflow:hidden;cursor:default}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:var(--ink)}
+.layer{position:absolute;inset:0;pointer-events:none}
+#bg{z-index:0}
+.blob{position:absolute;width:1100px;height:1100px;border-radius:50%;filter:blur(140px);opacity:.33;transition:transform 3s cubic-bezier(.4,0,.2,1),opacity 3s}
+.blob.a{background:radial-gradient(circle,#2a4fd6 0%,transparent 65%)}
+.blob.b{background:radial-gradient(circle,#6c3fd1 0%,transparent 65%)}
+.blob.c{background:radial-gradient(circle,#c27a1c 0%,transparent 65%);opacity:.18}
+#fx{z-index:1;width:1920px;height:1080px}
+#grain{z-index:4;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#vignette{z-index:4;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+
+.scene{position:absolute;inset:0;z-index:2;opacity:0;visibility:hidden;transform:scale(.965);filter:blur(12px);
+  transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.7,.1,1),filter .9s ease,visibility 0s linear .9s}
+.scene.on{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .9s ease .25s,transform 1.2s cubic-bezier(.2,.7,.1,1) .25s,filter .9s ease .25s,visibility 0s}
+.scene.out{transform:scale(1.04)}
+.abs{position:absolute}
+.b{opacity:0;transform:translateY(26px);filter:blur(6px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.7,.1,1),filter .8s ease}
+.b.in{opacity:1;transform:none;filter:none}
+.b.pop{transform:scale(.85)}
+.b.pop.in{transform:none}
+.gone{opacity:0 !important;transform:translateY(-40px) !important;filter:blur(8px) !important;transition:all .7s ease !important}
+
+h1,h2,h3,p{margin:0}
+.kicker{font-size:26px;color:var(--mute);letter-spacing:.01em}
+.h-xl{font-size:96px;font-weight:700;letter-spacing:-.035em;line-height:1.02}
+.h-l{font-size:68px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.h-m{font-size:44px;font-weight:650;letter-spacing:-.02em;line-height:1.12}
+.body{font-size:30px;line-height:1.4;color:#c3c9d8}
+.small{font-size:22px;line-height:1.4;color:var(--mute)}
+.quote{font-family:var(--serif);font-style:italic;color:var(--amber)}
+.ai{color:var(--violet)}
+.mono{font-family:var(--mono)}
+.center{text-align:center}
+.grad{background:linear-gradient(100deg,#fff 10%,#b9cdff 45%,#ffcf85 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* title + finale */
+.wordmark{font-size:170px;font-weight:800;letter-spacing:-.055em;line-height:1}
+.floater{position:absolute;font-family:var(--serif);font-style:italic;font-size:36px;color:var(--amber);white-space:nowrap;
+  transform:translate(-50%,-50%) scale(.9);opacity:0;filter:blur(6px);transition:all 1s cubic-bezier(.2,.7,.1,1);text-shadow:0 0 30px rgba(255,181,71,.35)}
+.floater.in{opacity:1;transform:translate(-50%,-50%);filter:none}
+.names{font-size:26px;color:var(--mute)}
+.names b{color:var(--fg);font-weight:600}
+
+/* expo */
+.window{position:absolute;border-radius:22px;overflow:hidden;background:#0b0f1f;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);transition:filter 1.6s,opacity 1.6s,transform 1.6s}
+.window .bar{height:44px;display:flex;align-items:center;gap:9px;padding:0 18px;background:#141a2e;color:var(--mute);font-size:19px}
+.window .bar i{width:13px;height:13px;border-radius:50%;background:#2a3150;display:block}
+.window .bar span{margin-left:14px}
+.window .rec{margin-left:auto;color:#ff8a94;display:flex;align-items:center;gap:8px}
+.window .rec:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);animation:blink 1.4s infinite}
+.window.dim{filter:grayscale(1) brightness(.45);transform:scale(.97)}
+@keyframes blink{50%{opacity:.25}}
+.bubble{position:absolute;transform:translate(-50%,-100%) scale(.6);transform-origin:50% 100%;opacity:0;transition:all .45s cubic-bezier(.3,1.5,.5,1);
+  background:#fff;color:#141824;padding:12px 20px;border-radius:20px;font-size:25px;font-weight:550;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+.bubble.in{opacity:1;transform:translate(-50%,-100%)}
+.bubble.old{opacity:.0;transition:opacity 1.2s}
+.formcard{background:#f4f6fb;color:#151a28;border-radius:20px;padding:28px 32px;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.formcard .q{font-size:27px;font-weight:650}
+.formcard .ans{margin-top:16px;border:2px solid #c9d0dc;border-radius:12px;padding:16px 18px;font-size:26px;min-height:68px;color:#333}
+.caret:after{content:"";display:inline-block;width:2px;height:1.05em;background:#3575d4;vertical-align:-3px;margin-left:2px;animation:blink 1s infinite}
+
+/* context */
+.scrawl{position:absolute;font-size:44px;font-weight:600;color:#ff8f9a;font-family:"Bradley Hand","Segoe Print","Marker Felt",var(--sans)}
+svg .draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s cubic-bezier(.6,0,.2,1)}
+.in svg .draw, svg.in .draw{stroke-dashoffset:0}
+
+/* timeline */
+.trackname{position:absolute;left:150px;font-size:24px;color:var(--mute);width:150px}
+.marker{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 6px rgba(255,181,71,.18),0 0 30px rgba(255,181,71,.8);animation:ping 9s infinite}
+@keyframes ping{0%,3%{transform:scale(1)}1.5%{transform:scale(1.8)}}
+.mtime{position:absolute;transform:translateX(-50%);font-size:20px;color:var(--amber);font-weight:600}
+.msnip{position:absolute;transform:translateX(-50%);font-family:var(--serif);font-style:italic;font-size:22px;color:#e8c58f;white-space:nowrap}
+.playhead{position:absolute;top:300px;height:300px;width:2px;background:linear-gradient(transparent,#fff,transparent);left:330px;animation:sweep 9s linear infinite;box-shadow:0 0 18px #fff}
+@keyframes sweep{from{left:330px}to{left:1720px}}
+.card{position:absolute;background:rgba(17,21,36,.82);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);border-radius:26px;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+.thumb{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(#141a3d,#241a4a)}
+.thumb .plat{position:absolute;height:9px;background:#5b6bb0;border-radius:3px}
+.thumb .lant{position:absolute;width:16px;height:16px;border-radius:50%;background:#ffc04d;box-shadow:0 0 18px #ffb547}
+.thumb .play{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.92)}
+.thumb .play:after{content:"";position:absolute;left:23px;top:17px;border:12px solid transparent;border-left:18px solid #151a28;border-right:0}
+.thumb .t{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.7);border-radius:7px;padding:3px 9px;font-size:18px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:9px 20px;font-size:21px;color:#dfe4f0}
+.chip.solid{background:#3575d4;border-color:#3575d4;color:#fff}
+.chip.v{border-color:rgba(167,139,250,.5);color:#d8ccff}
+.tag{display:inline-block;font-size:17px;font-weight:650;padding:4px 12px;border-radius:999px;letter-spacing:.01em}
+
+/* code panel */
+.code{background:rgba(10,13,24,.85);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:30px 34px;font-family:var(--mono);font-size:25px;line-height:1.5;color:#b8c3dc}
+.code .k{color:#8fb4ff}.code .s{color:#9be3c4}
+.code .line{position:relative;transition:opacity .6s, color .4s}
+.code .line.bad{color:var(--red)}
+.code .line.bad .s,.code .line.bad .k{color:var(--red)}
+.code .line.dead{opacity:0}
+.drop{position:absolute;right:0;top:4px;font-family:var(--sans);font-size:19px;color:var(--red);font-weight:600}
+.resolved{font-family:var(--serif);font-style:italic;color:var(--amber);font-size:25px;margin:2px 0 12px 22px}
+.pill{display:inline-flex;align-items:center;gap:10px;font-size:21px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfd5e4}
+.pill .dot{width:10px;height:10px;border-radius:50%;background:var(--amber);animation:blink 1.1s infinite}
+.btn{display:inline-block;background:#3575d4;color:#fff;font-size:24px;font-weight:600;padding:16px 30px;border-radius:14px;box-shadow:0 0 0 0 rgba(53,117,212,.6);animation:halo 2.2s infinite}
+@keyframes halo{0%{box-shadow:0 0 0 0 rgba(92,150,255,.55)}100%{box-shadow:0 0 0 26px rgba(92,150,255,0)}}
+
+/* demo ring */
+.ringwrap{position:absolute;left:0;right:0;top:360px;height:560px;perspective:2300px;perspective-origin:50% 30%}
+.ring{position:absolute;left:960px;top:200px;transform-style:preserve-3d;animation:spin 46s linear infinite}
+@keyframes spin{from{transform:rotateX(-7deg) rotateY(0)}to{transform:rotateX(-7deg) rotateY(-360deg)}}
+.shot{position:absolute;width:560px;margin-left:-280px;margin-top:-175px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.shot img{width:560px;height:350px;object-fit:cover;object-position:top;border-radius:16px;display:block;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12)}
+.shot .lbl{margin-top:16px;font-size:26px;font-weight:600;text-align:center}
+.shot .lbl b{color:var(--amber);margin-right:10px}
+#lightbox{position:absolute;inset:0;z-index:8;background:rgba(3,4,8,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;opacity:0;pointer-events:none;transition:opacity .4s}
+#lightbox.on{opacity:1;pointer-events:auto}
+#lightbox img{max-width:1640px;max-height:900px;border-radius:16px;box-shadow:0 30px 100px #000}
+#lightbox div{font-size:30px;font-weight:600}
+
+/* harness */
+.node{position:absolute;width:210px;margin-left:-105px;text-align:center}
+.node .o{width:26px;height:26px;margin:0 auto 18px;border-radius:50%;background:#0b0f1f;border:3px solid #5c96ff;animation:lit 9.6s infinite}
+.node .n{font-size:23px;line-height:1.25;color:#d8deec;font-weight:550}
+.node .s{font-size:18px;color:var(--mute);margin-top:6px}
+@keyframes lit{0%,8%{background:#5c96ff;box-shadow:0 0 30px #5c96ff;transform:scale(1.35)}16%,100%{background:#0b0f1f;box-shadow:none;transform:none}}
+.gate .o{border-color:var(--red)}
+.spec{display:grid;grid-template-columns:260px 1fr;column-gap:30px;row-gap:0}
+.spec div{padding:20px 0;border-top:1px solid var(--line);font-size:24px;line-height:1.4}
+.spec .t{font-weight:650;color:#fff}
+.spec .d{color:#b7bfd2}
+
+/* numbers */
+.stat .v{font-size:132px;font-weight:750;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:25px;color:var(--mute);margin-top:10px}
+.barlbl{position:absolute;width:190px;margin-left:-95px;text-align:center;font-size:23px;color:#c9cfdd;top:900px}
+.barnum{position:absolute;width:120px;margin-left:-60px;text-align:center;font-size:40px;font-weight:700}
+
+/* story */
+.tick{position:absolute;top:585px;transform:translateX(-50%);font-size:19px;color:var(--mute);font-variant-numeric:tabular-nums}
+.seek{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;transition:background .4s, box-shadow .4s, transform .5s cubic-bezier(.3,1.6,.5,1)}
+.seek.g{background:var(--green);box-shadow:0 0 24px var(--green)}
+.seek.r{background:var(--red);box-shadow:0 0 24px var(--red)}
+.cl{position:absolute;top:470px;height:46px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.cl.k{background:rgba(61,220,151,.16);border-color:rgba(61,220,151,.5);color:var(--green);font-weight:700}
+
+/* adapt + scorecard */
+.row{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:22px 0;border-top:1px solid var(--line);align-items:start}
+.row .p{font-size:26px;color:#e3e7f1;line-height:1.35}
+.row .f{font-size:26px;color:#b8f0d6;line-height:1.35}
+.row .src{font-size:18px;color:var(--faint);margin-top:6px}
+.good li{font-size:27px;line-height:1.35;margin:0 0 22px;color:#dfe4ef;list-style:none;padding-left:34px;position:relative}
+.good li:before{content:"";position:absolute;left:0;top:13px;width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 16px var(--green)}
+ul.good{padding:0;margin:0}
+.score{display:grid;grid-template-columns:150px 1fr 1fr;gap:34px;padding:19px 0;border-top:1px solid var(--line);align-items:baseline}
+.score .c{font-size:19px;font-weight:700;padding:6px 0;text-align:center;border-radius:999px}
+.c.done{background:rgba(61,220,151,.14);color:var(--green)}
+.c.part{background:rgba(255,181,71,.14);color:var(--amber)}
+.c.not{background:rgba(255,255,255,.07);color:#aab1c3}
+.score .g{font-size:27px;font-weight:600;line-height:1.3}
+.score .e{font-size:23px;color:#a9b1c4;line-height:1.35}
+
+/* roadmap */
+.rnode{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 8px rgba(255,255,255,.08),0 0 40px #9fb8ff}
+.rlbl{position:absolute;width:300px;margin-left:-150px;text-align:center;font-size:27px;font-weight:600;line-height:1.25}
+.rlbl small{display:block;font-size:20px;color:var(--mute);font-weight:400;margin-top:6px}
+
+/* chrome */
+#progress{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#5c96ff,#ffb547);z-index:6;transition:width .8s cubic-bezier(.2,.7,.1,1)}
+#notes{position:absolute;left:40px;right:40px;bottom:24px;z-index:7;background:rgba(8,10,18,.94);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px 28px;font-size:22px;line-height:1.45;color:#cdd3e0;display:none}
+#notes.on{display:block}
+#notes .top{display:flex;gap:24px;color:var(--mute);font-size:19px;margin-bottom:8px}
+#notes .top b{color:var(--amber)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="layer"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div></div>
+  <canvas id="fx" class="layer"></canvas>
+
+  <!-- 0 TITLE (also the booth loop) -->
+  <section class="scene" data-id="title" data-notes="Booth loop. Leave this on while people walk by. When someone stops: 'Every quote you see floating here is something a playtester said out loud while playing.' Press space to start the talk." data-time="0:15">
+    <div class="floaters"></div>
+    <div class="abs center" style="left:0;right:0;top:640px">
+      <h1 class="wordmark grad b">Playmur</h1>
+      <p class="body b" data-d="300" style="margin-top:26px;font-size:38px;color:#cbd2e2">Playtests that remember what players said.</p>
+    </div>
+    <div class="abs center names b" data-d="700" style="left:0;right:0;top:965px"><b>Paprika Chen</b> and <b>Amilia Liu</b><span style="margin-left:34px">CS146S final project</span></div>
+  </section>
+
+  <!-- 1 EXPO -->
+  <section class="scene" data-id="expo" data-notes="Indie devs love watching people play at expos: you hear every 'wait, what?'. (space) Online playtests end with a form, and by then the player has forgotten. That's the gap." data-time="0:40">
+    <div class="window b" style="left:110px;top:200px;width:940px;height:600px">
+      <div class="bar"><i></i><i></i><i></i><span>Lantern Hop</span><em class="rec" style="font-style:normal">live</em></div>
+      <canvas class="game" width="1880" height="1112" style="width:940px;height:556px;display:block"></canvas>
+      <div class="bubbles abs" style="inset:0"></div>
+    </div>
+    <div class="abs" style="left:1140px;top:250px;width:680px">
+      <p class="kicker b">The problem</p>
+      <h2 class="h-l b" data-d="150" style="margin-top:16px">At an expo, you watch them play.</h2>
+      <p class="body b" data-d="300" style="margin-top:24px">Every sigh, every laugh, every &ldquo;wait, what?&rdquo; happens right in front of you, at the exact moment it happens.</p>
+    </div>
+    <div class="abs" style="left:1140px;top:620px;width:680px">
+      <h2 class="h-m b" data-step="1">Online, you get a form.</h2>
+      <p class="body b" data-step="1" data-d="200" style="margin-top:18px">Ten minutes later, the confusing moment is gone.</p>
+    </div>
+    <div class="formcard abs b" data-step="1" data-d="500" style="left:400px;top:600px;width:580px">
+      <div class="q">Was anything confusing?</div>
+      <div class="ans"><span class="typed"></span><span class="caret"></span></div>
+    </div>
+  </section>
+
+  <!-- 2 CONTEXT -->
+  <section class="scene" data-id="context" data-notes="And even when they do write something, it's this. (space) Which part? Why? What were they looking at? (space) Two problems: players forget, developers lack context. That's what we set out to fix." data-time="0:25">
+    <p class="kicker abs center b" style="left:0;right:0;top:180px">What the developer actually receives</p>
+    <div class="abs center" style="left:0;right:0;top:390px">
+      <div class="quote b" data-d="200" style="font-size:150px;line-height:1.1">&ldquo;this part is difficult.&rdquo;</div>
+    </div>
+    <svg class="abs b" data-step="1" viewBox="0 0 1500 360" style="left:210px;top:330px;width:1500px;height:360px;overflow:visible" fill="none">
+      <path class="draw" pathLength="1" d="M760 40 C 1180 18 1460 90 1440 190 C 1420 300 1080 340 720 330 C 330 322 40 290 60 180 C 80 80 380 30 820 34" stroke="#ff8f9a" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <div class="scrawl b" data-step="1" data-d="500" style="left:250px;top:220px;transform:rotate(-8deg)">which part?</div>
+    <div class="scrawl b" data-step="1" data-d="800" style="left:1490px;top:240px;transform:rotate(7deg)">why?</div>
+    <div class="scrawl b" data-step="1" data-d="1100" style="left:300px;top:720px;transform:rotate(4deg)">what was on screen?</div>
+    <div class="scrawl b" data-step="1" data-d="1400" style="left:1400px;top:720px;transform:rotate(-5deg)">when?</div>
+    <div class="abs" style="left:260px;right:260px;top:860px;display:flex;justify-content:space-between">
+      <div class="b" data-step="2"><div class="h-m">Players forget.</div><div class="body" style="margin-top:8px">Recalling a moment takes effort, so they skip it.</div></div>
+      <div class="b" data-step="2" data-d="250" style="text-align:right"><div class="h-m">Developers lack context.</div><div class="body" style="margin-top:8px">A comment with no moment attached is a guess.</div></div>
+    </div>
+  </section>
+
+  <!-- 3 IDEA -->
+  <section class="scene" data-id="idea" data-notes="Playmur records screen and mic on one clock, and typed comments land on the same timeline. (space) After playing, each question shows recall cards: the tester's own words, the timestamp, a neutral hint, a 10 second replay. (space) With a real model, an AI rewording too, clearly labeled. (space) Key point: nothing is filled in for them." data-time="0:50">
+    <div class="abs" style="left:150px;top:110px">
+      <p class="kicker b">The idea</p>
+      <h2 class="h-l b" data-d="150" style="margin-top:12px">Keep the moment. Give it back later.</h2>
+    </div>
+    <div class="trackname b" data-d="300" style="top:345px">Screen</div>
+    <div class="trackname b" data-d="400" style="top:435px">Voice</div>
+    <div class="trackname b" data-d="500" style="top:525px">Comments</div>
+    <div class="playhead b" data-d="800"></div>
+    <div class="markers b" data-d="900"></div>
+    <div class="card b" data-step="1" data-d="600" style="left:330px;top:650px;width:1260px;padding:26px">
+      <div style="display:flex;gap:30px">
+        <div class="thumb" style="width:250px;height:150px;flex:none">
+          <div class="plat" style="left:20px;top:118px;width:70px"></div><div class="plat" style="left:110px;top:92px;width:60px"></div><div class="plat" style="left:185px;top:66px;width:50px"></div>
+          <div class="lant" style="left:130px;top:62px"></div><div class="play"></div><div class="t">0:42</div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:27px;line-height:1.35"><b style="color:var(--blue)">0:42</b> <span style="color:var(--mute);margin:0 8px">you said</span><span class="quote">&ldquo;where do I go after the first platform?&rdquo;</span></div>
+          <div class="small" style="margin-top:8px">You commented on this around 0:42. Want to say more about it?</div>
+          <div style="display:flex;gap:12px;margin-top:20px"><span class="chip solid">Insert quote</span><span class="chip">Replay 10 s</span><span class="chip">Dismiss</span></div>
+        </div>
+      </div>
+      <div class="b" data-step="2" style="margin-top:22px;padding-top:20px;border-top:1px solid rgba(167,139,250,.25);display:flex;align-items:center;gap:20px">
+        <span class="tag" style="background:rgba(167,139,250,.15);color:var(--violet)">One way to put it</span>
+        <span class="ai" style="font-size:26px;flex:1">I couldn&rsquo;t tell where to go after the first platform.</span>
+        <span class="chip v">Insert</span>
+      </div>
+    </div>
+    <div class="abs center b" data-step="3" style="left:0;right:0;top:965px"><span class="h-m">Nothing is filled in automatically.</span></div>
+  </section>
+
+  <!-- 4 RULES -->
+  <section class="scene" data-id="rules" data-notes="Two invariants we enforce in code and tests. One: the model never writes a tester's words. It only returns IDs, and anything that isn't a real ID in this session is dropped. (space) (space) Two: the questionnaire never waits for AI; if transcription or the model fails, you can still submit." data-time="0:35">
+    <div class="abs" style="left:150px;top:110px"><p class="kicker b">Two rules the AI can&rsquo;t break</p></div>
+    <div class="abs" style="left:150px;top:200px;width:700px">
+      <h2 class="h-m b">1. Testers&rsquo; words are never rewritten.</h2>
+      <p class="body b" data-d="200" style="margin-top:20px">The model only points at IDs. Every quote on screen is read from what the tester actually said or typed.</p>
+    </div>
+    <div class="code abs b" data-d="400" style="left:930px;top:190px;width:840px">
+      <div class="small" style="font-family:var(--sans);margin-bottom:14px">Model output, one call per session</div>
+      <div class="line l1">{ <span class="k">"question"</span>: <span class="s">"q2"</span>, <span class="k">"utterance"</span>: <span class="s">"u17"</span> }</div>
+      <div class="resolved b" data-step="1" data-d="200">&ldquo;the jump is too difficult&rdquo;</div>
+      <div class="line l2">{ <span class="k">"question"</span>: <span class="s">"q1"</span>, <span class="k">"utterance"</span>: <span class="s">"u04"</span> }</div>
+      <div class="resolved b" data-step="1" data-d="400">&ldquo;where do I go after the first platform?&rdquo;</div>
+      <div class="line l3"><span class="lt">{ <span class="k">"question"</span>: <span class="s">"q3"</span>, <span class="k">"utterance"</span>: <span class="s">"u99"</span> }</span><span class="drop b" data-step="1" data-d="900">not real, dropped</span></div>
+    </div>
+    <div class="abs" style="left:150px;top:640px;width:700px">
+      <h2 class="h-m b" data-step="2">2. The questionnaire never waits for AI.</h2>
+      <p class="body b" data-step="2" data-d="200" style="margin-top:20px">Transcription pending, model down, no key at all: submitting still works.</p>
+    </div>
+    <div class="card abs b" data-step="2" data-d="300" style="left:930px;top:640px;width:840px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between">
+      <span class="pill"><span class="dot"></span><span class="pilltext">Transcribing your voice</span></span>
+      <span class="btn">Submit feedback</span>
+    </div>
+    <p class="small abs b" data-step="2" data-d="700" style="left:150px;top:900px">Both are among the 8 invariants in our agent handbook, and each one has a test.</p>
+  </section>
+
+  <!-- 5 DEMO -->
+  <section class="scene" data-id="demo" data-notes="SWITCH TO CHROME NOW. Flow: upload Lantern Hop ZIP, copy invite link, play and talk out loud, finish, show recall cards + 'One way to put it', pin a frame, then creator review and Insights. Backup if anything breaks: press 1 to 7 here for full-screen screenshots, Esc to close." data-time="2:00">
+    <div class="abs center" style="left:0;right:0;top:110px">
+      <p class="kicker b">Working demo</p>
+      <h2 class="h-xl b" data-d="150" style="margin-top:10px">Let&rsquo;s playtest.</h2>
+    </div>
+    <div class="ringwrap b" data-d="400"><div class="ring"></div></div>
+  </section>
+
+  <!-- 6 HARNESS -->
+  <section class="scene" data-id="harness" data-notes="Nearly all code was written by Claude Code, but inside a harness we built for it. Every change follows this loop: issue, design review, failing test first, implement, check, real-browser E2E, AI log. The Stop hook literally won't let the agent end a session until its commits are logged, and nothing gets pushed until a human says so." data-time="0:50">
+    <div class="abs" style="left:150px;top:100px;width:1600px">
+      <p class="kicker b">AI use</p>
+      <h2 class="h-l b" data-d="150" style="margin-top:12px">Claude Code, inside a harness we built for it.</h2>
+      <p class="body b" data-d="300" style="margin-top:14px">Claude Opus 5.5 for 31 logged tasks, Claude Fable 5 for 4. Every change runs this loop:</p>
+    </div>
+    <div class="nodes b" data-d="500"></div>
+    <div class="abs" style="left:150px;top:610px;width:1620px;display:grid;grid-template-columns:1fr 1fr;column-gap:70px">
+      <div class="spec b" data-step="1">
+        <div class="t">CLAUDE.md</div><div class="d">Agent handbook: product, code map, 8 invariants, and gotchas we learned the hard way.</div>
+        <div class="t">Hooks</div><div class="d">Stop hook blocks the session until every commit is logged. Pre-push runs lint, types and tests.</div>
+        <div class="t">Skills</div><div class="d"><span class="mono" style="font-size:21px">log-ai-task</span> and <span class="mono" style="font-size:21px">shift-handoff</span>, so logs and handoffs look the same every time.</div>
+      </div>
+      <div class="spec b" data-step="1" data-d="200">
+        <div class="t">Real-browser E2E</div><div class="d">Playwright drives Chrome with a fake screen and mic, and saves screenshots we actually look at.</div>
+        <div class="t">Parallel sessions</div><div class="d">One git worktree per agent, so two agents never edit the same files.</div>
+        <div class="t">CI and review</div><div class="d">GitHub Actions runs check and E2E, Auto-fix repairs red PRs, a teammate reviews before merge.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 NUMBERS -->
+  <section class="scene" data-id="numbers" data-notes="Some numbers from the AI log, which records the prompt, validation and human correction for every task. (space) The interesting one: how defects were caught. Browser tests and review caught most. But humans caught the ones nothing was looking for." data-time="0:30">
+    <div class="abs" style="left:150px;top:100px">
+      <p class="kicker b">From our AI task log</p>
+      <h2 class="h-l b" data-d="150" style="margin-top:12px"><span class="t0">Ten weeks, in numbers.</span></h2>
+    </div>
+    <div class="stats abs" style="left:150px;top:330px;width:1620px;display:grid;grid-template-columns:repeat(4,1fr);row-gap:80px">
+      <div class="stat b" data-d="200"><div class="v" data-n="114">0</div><div class="l">commits</div></div>
+      <div class="stat b" data-d="300"><div class="v" data-n="35">0</div><div class="l">AI tasks logged with prompt and validation</div></div>
+      <div class="stat b" data-d="400"><div class="v" data-n="46">0</div><div class="l">issues on the board</div></div>
+      <div class="stat b" data-d="500"><div class="v" data-n="19">0</div><div class="l">pull requests merged</div></div>
+      <div class="stat b" data-d="600"><div class="v" data-n="120" data-plus="1">0</div><div class="l">unit tests</div></div>
+      <div class="stat b" data-d="700"><div class="v" data-n="22">0</div><div class="l">real-Chrome E2E tests</div></div>
+      <div class="stat b" data-d="800"><div class="v" data-n="13">0</div><div class="l">times a human changed course</div></div>
+      <div class="stat b" data-d="900"><div class="v" data-n="6">0</div><div class="l">architecture decision records</div></div>
+    </div>
+    <div class="bars"></div>
+    <p class="body abs b" data-step="1" data-d="1800" style="left:150px;top:990px;width:1620px;text-align:center">Automated checks caught most defects. Humans caught the ones no test was looking for.</p>
+  </section>
+
+  <!-- 8 STORY -->
+  <section class="scene" data-id="story" data-notes="Our favourite failure. 7 green E2E runs, then the first real playtest: every replay past 16 seconds died. (space) MediaRecorder starts most clusters without a keyframe, so Chrome can't seek there. Our E2E seeked to second 8, which happened to work. (space) Fix: lossless ffmpeg remux. (space) Lesson: test the structure, not one lucky timestamp, and get a real human in early." data-time="0:40">
+    <div class="abs" style="left:150px;top:100px;width:1620px">
+      <p class="kicker b">Where tests weren&rsquo;t enough</p>
+      <h2 class="h-l b" data-d="150" style="margin-top:12px">7 green E2E runs. 1 real playtest.</h2>
+      <p class="body b" data-d="300" style="margin-top:14px">Replay any moment after 16 seconds and the video simply died.</p>
+    </div>
+    <div class="tl"></div>
+    <div class="abs b" data-step="1" style="left:200px;top:400px;font-size:24px;color:#c8cede">Recording clusters. Only the green ones start with a keyframe, so Chrome can only begin decoding there.</div>
+    <div class="abs b" data-step="2" style="left:200px;top:740px;width:1520px"><span class="h-m" style="color:var(--green)">Fix:</span> <span class="body">lossless ffmpeg remux, every cluster re-cut at a keyframe. Every seek from 0 to 68 s now plays.</span></div>
+    <div class="abs b" data-step="3" style="left:200px;top:880px;width:1520px"><span class="h-m">Test the structure, not one lucky timestamp. Put a real human in the loop early.</span></div>
+  </section>
+
+  <!-- 9 ADAPT -->
+  <section class="scene" data-id="adapt" data-notes="Where AI was great: reproducing bugs from traces, writing the failing test first, wide changes across schema, API and UI. Where it fell short, and what we changed (walk the right column)." data-time="0:40">
+    <div class="abs" style="left:150px;top:100px"><p class="kicker b">Reflection</p><h2 class="h-l b" data-d="150" style="margin-top:12px">Where AI helped most, and least.</h2></div>
+    <div class="abs" style="left:150px;top:310px;width:560px">
+      <h3 class="h-m b" style="color:var(--green);margin-bottom:34px">Most effective</h3>
+      <ul class="good">
+        <li class="b" data-d="200">Reproducing bugs from traces and logs instead of guessing</li>
+        <li class="b" data-d="300">Writing the failing test first, so &ldquo;done&rdquo; was defined</li>
+        <li class="b" data-d="400">Wide, careful changes across schema, API and UI</li>
+        <li class="b" data-d="500">Parallel sessions, one worktree each</li>
+      </ul>
+    </div>
+    <div class="abs" style="left:800px;top:310px;width:970px">
+      <h3 class="h-m b" data-step="1" style="color:var(--amber);margin-bottom:22px">Least effective, and what we changed</h3>
+      <div class="row b" data-step="1" data-d="200"><div><div class="p">Applied a guess as a fix for a flaky test</div></div><div class="f">Unproven fixes get reverted. Traces first.</div></div>
+      <div class="row b" data-step="1" data-d="400"><div><div class="p">A real API key quietly ran inside E2E</div></div><div class="f">E2E is pinned to the mock model.</div></div>
+      <div class="row b" data-step="1" data-d="600"><div><div class="p">Keyword matching found nothing in Chinese</div></div><div class="f">Chinese testers get a real model, checked on real sessions.</div></div>
+      <div class="row b" data-step="1" data-d="800"><div><div class="p">Measured an animation halfway and called it a bug</div></div><div class="f">Wait for motion to settle, then assert.</div></div>
+    </div>
+  </section>
+
+  <!-- 10 SCORECARD -->
+  <section class="scene" data-id="score" data-notes="Against the success criteria in our October proposal. Be honest here: the core workflow and the source-preservation goals are met; the evaluation goals are the gap." data-time="0:40">
+    <div class="abs" style="left:150px;top:100px"><p class="kicker b">Reflection</p><h2 class="h-l b" data-d="150" style="margin-top:12px">Against our October proposal.</h2></div>
+    <div class="abs" style="left:150px;top:290px;width:1620px">
+      <div class="score b" data-d="300"><span class="c done">Done</span><span class="g">Upload-to-review workflow on a real web game</span><span class="e">Deployed on Railway; friends playtested remotely</span></div>
+      <div class="score b" data-d="450"><span class="c done">Done</span><span class="g">Every feedback item keeps its source</span><span class="e">Quotes come only from what testers said; model output is ID-checked</span></div>
+      <div class="score b" data-d="600"><span class="c done">Done</span><span class="g">Questionnaire works when AI fails</span><span class="e">Covered by unit and E2E tests</span></div>
+      <div class="score b" data-d="750"><span class="c part">Partly</span><span class="g">Comments and video aligned within 1 s</span><span class="e">One clock for screen, voice and comments; drift not yet measured</span></div>
+      <div class="score b" data-d="900"><span class="c part">Partly</span><span class="g">Pilots with real testers</span><span class="e">An in-person Mandarin playtest and remote cloud tests; no developer interviews yet</span></div>
+      <div class="score b" data-d="1050"><span class="c not">Not yet</span><span class="g">AI quality on a human-labeled set</span><span class="e">Claude Haiku spot-checked on real sessions only</span></div>
+      <div class="score b" data-d="1200"><span class="c not">Not yet</span><span class="g">Time and specificity, with vs without reminders</span><span class="e">The study that would tell us if recall cards help</span></div>
+    </div>
+  </section>
+
+  <!-- 11 ROADMAP -->
+  <section class="scene" data-id="roadmap" data-notes="What's next: first measure (labeled eval, the with/without study), then make it a real product (accounts, isolated origin), then the stretch goals." data-time="0:20">
+    <div class="abs" style="left:150px;top:100px"><p class="kicker b">Roadmap</p><h2 class="h-l b" data-d="150" style="margin-top:12px">What&rsquo;s next.</h2></div>
+    <div class="road"></div>
+  </section>
+
+  <!-- 12 FINALE -->
+  <section class="scene" data-id="finale" data-notes="Invite them to play at the booth. Hand over the laptop with the tester link open. After a minute idle this slide returns to the booth loop." data-time="0:10">
+    <div class="floaters"></div>
+    <div class="abs center" style="left:0;right:0;top:660px">
+      <h2 class="h-xl b">Come play Lantern Hop.</h2>
+      <p class="body b" data-d="300" style="margin-top:22px;font-size:36px">Say anything out loud. Then watch your words come back.</p>
+      <p class="names b" data-d="600" style="margin-top:60px"><b>Playmur</b><span style="margin-left:30px">Paprika Chen and Amilia Liu</span></p>
+    </div>
+  </section>
+
+  <div id="lightbox"><img alt=""><div></div></div>
+  <div id="progress"></div>
+  <div id="notes"><div class="top"><b class="n-title"></b><span class="n-time"></span><span class="n-clock"></span><span style="margin-left:auto">space next, left back, N notes, F full screen, B booth loop</span></div><div class="n-body"></div></div>
+  <div id="grain" class="layer"></div>
+  <div id="vignette" class="layer"></div>
+</div>
+
+<script>
+(() => {
+const W = 1920, H = 1080;
+const stage = document.getElementById('stage');
+const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
+let scale = 1, dpr = 1;
+function fit() {
+  scale = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${scale})`;
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+}
+addEventListener('resize', fit); fit();
+
+const C = { amber:[255,181,71], violet:[167,139,250], blue:[92,150,255], teal:[79,209,197], white:[235,240,255], red:[255,93,108], green:[61,220,151], dim:[110,130,190] };
+const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------- particle engine ---------- */
+const N = 3000;
+const P = [];
+for (let i = 0; i < N; i++) P.push({ x: rnd(W), y: rnd(H), vx: 0, vy: 0, tx: 0, ty: 0, k: 0, r: 110, g: 130, b: 190, tr: 110, tg: 130, tb: 190, a: 0, ta: .16, s: rnd(1.3, 2.6), ts: 0, seed: Math.random(), u: Math.random() });
+P.forEach(p => p.ts = p.s);
+let M = 0, dynFn = null, ambientA = .16, bptr = 0;
+const setC = (p, c) => { p.tr = c[0]; p.tg = c[1]; p.tb = c[2]; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function ambient(a = .16) {
+  dynFn = null; M = 0; ambientA = a;
+  for (const p of P) { if (p.k > 0) { const an = rnd(6.283), sp = rnd(2, 7); p.vx += Math.cos(an) * sp; p.vy += Math.sin(an) * sp; } p.k = 0; p.ta = a * (0.4 + p.seed); setC(p, C.dim); p.ts = p.s; }
+}
+function shape(pts, o = {}) {
+  dynFn = null;
+  const max = N - (o.reserve ?? 450);
+  shuffle(pts); if (pts.length > max) pts.length = max;
+  M = pts.length; ambientA = o.ambient ?? .12;
+  const k = o.k ?? .03;
+  for (let i = 0; i < N; i++) {
+    const p = P[i];
+    if (i < M) { const q = pts[i]; p.tx = q.x; p.ty = q.y; p.k = k * (.55 + p.seed * .9); setC(p, q.c || o.c || C.white); p.ta = q.a ?? o.a ?? .95; p.ts = q.s ?? o.s ?? p.s; }
+    else { if (p.k > 0) { const an = rnd(6.283), sp = rnd(2, 6); p.vx += Math.cos(an) * sp; p.vy += Math.sin(an) * sp; } p.k = 0; p.ta = ambientA * (0.4 + p.seed); setC(p, C.dim); p.ts = p.s; }
+  }
+}
+// dynamic shape: fn(i, t, p) writes p.tx/p.ty (and optionally ta / tr..)
+function dyn(count, fn, o = {}) {
+  shape(Array.from({ length: count }, () => ({ x: 0, y: 0 })), o);
+  P.slice(0, M).forEach((p, i) => p.i = i);
+  dynFn = fn;
+}
+// teleport free particles onto pts, hold, then release
+function burst(pts, o = {}) {
+  const free = N - M; if (free < 10) return;
+  if (pts.length > free) { shuffle(pts); pts.length = free; }
+  const ids = [];
+  for (const q of pts) {
+    const i = M + (bptr++ % free), p = P[i];
+    p.x = q.x; p.y = q.y; p.vx = p.vy = 0; p.tx = q.x; p.ty = q.y; p.k = .3;
+    const c = o.c || C.amber; p.r = p.tr = c[0]; p.g = p.tg = c[1]; p.b = p.tb = c[2]; p.a = p.ta = 1; p.ts = o.s ?? 2;
+    ids.push(i);
+  }
+  later(o.hold ?? 250, () => {
+    for (const i of ids) {
+      if (i < M) continue;
+      const p = P[i];
+      if (o.to) { p.tx = o.to.x + rnd(-o.to.r, o.to.r); p.ty = o.to.y + rnd(-o.to.r, o.to.r) * .7; p.k = .0035 * (.5 + p.seed); }
+      else p.k = 0;
+      p.vx = rnd(-1, 1) * (o.spread ?? 1.5) + (o.dx ?? 0); p.vy = rnd(-1, 1) * (o.spread ?? 1.5) + (o.dy ?? 0);
+      p.ta = o.endA ?? ambientA; setC(p, o.endC || C.dim); p.ts = p.s;
+    }
+    if (o.to) later(1800, () => ids.forEach(i => { if (i >= M) P[i].k = 0; }));
+  });
+}
+
+// text sampling
+const oc = document.createElement('canvas'); oc.width = W; oc.height = H;
+const ox = oc.getContext('2d', { willReadFrequently: true });
+function grid(gap, c, box = { x: 0, y: 0, w: W, h: H }, a) {
+  const bx = Math.max(0, box.x | 0), by = Math.max(0, box.y | 0), bw = Math.min(W - bx, Math.ceil(box.w)), bh = Math.min(H - by, Math.ceil(box.h));
+  if (bw <= 0 || bh <= 0) return [];
+  const d = ox.getImageData(bx, by, bw, bh).data, out = [];
+  for (let y = 0; y < bh; y += gap) for (let x = 0; x < bw; x += gap)
+    if (d[(y * bw + x) * 4 + 3] > 110) out.push({ x: bx + x + rnd(-.3, .3) * gap, y: by + y + rnd(-.3, .3) * gap, c, a });
+  return out;
+}
+function textPts(lines, o) {
+  ox.clearRect(0, 0, W, H); ox.fillStyle = '#fff'; ox.font = o.font; ox.textAlign = o.align || 'center'; ox.textBaseline = 'middle';
+  [].concat(lines).forEach((l, j, all) => ox.fillText(l, o.x, o.y + (j - (all.length - 1) / 2) * (o.lh || 0)));
+  return grid(o.gap || 5, o.c, undefined, o.a);
+}
+function rel(el) {
+  const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  return { x: (r.left - s.left) / scale, y: (r.top - s.top) / scale, w: r.width / scale, h: r.height / scale };
+}
+function elPts(el, o = {}) {
+  const r = rel(el), cs = getComputedStyle(el);
+  const fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || fs * 1.25;
+  const pl = parseFloat(cs.paddingLeft) || 0, pt = parseFloat(cs.paddingTop) || 0, inner = r.w - pl - (parseFloat(cs.paddingRight) || 0) + 2;
+  ox.clearRect(0, 0, W, H); ox.fillStyle = '#fff'; ox.textAlign = 'left'; ox.textBaseline = 'middle';
+  ox.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+  const toks = el.textContent.trim().match(/[　-鿿＀-￯]|\S+|\s+/g) || [];
+  const lines = []; let line = '';
+  for (const t of toks) { const test = line + t; if (ox.measureText(test).width > inner && line.trim()) { lines.push(line); line = t.trimStart(); } else line = test; }
+  lines.push(line);
+  lines.forEach((l, j) => {
+    const w = ox.measureText(l).width;
+    const x = cs.textAlign === 'center' ? r.x + (r.w - w) / 2 : r.x + pl;
+    ox.fillText(l, x, r.y + pt + lh * j + lh / 2);
+  });
+  return grid(o.gap || 3, o.c, { x: r.x - 4, y: r.y - 4, w: r.w + 8, h: r.h + 8 });
+}
+
+/* ---------- timers scoped to the current scene ---------- */
+let gen = 0; const timers = [];
+function later(ms, fn) { const g = gen; const id = setTimeout(() => { if (g === gen) fn(); }, ms); timers.push(id); return id; }
+function every(ms, fn) { const g = gen; const id = setInterval(() => { if (g === gen) fn(); }, ms); timers.push(id); return id; }
+function clearTimers() { timers.splice(0).forEach(id => { clearTimeout(id); clearInterval(id); }); }
+
+/* ---------- render loop ---------- */
+let sceneTick = null;
+function frame(t) {
+  if (dynFn) for (let i = 0; i < M; i++) dynFn(i, t, P[i]);
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < N; i++) {
+    const p = P[i];
+    if (p.k > 0) {
+      p.vx += (p.tx - p.x) * p.k; p.vy += (p.ty - p.y) * p.k;
+      const damp = p.k > .1 ? .6 : .84; p.vx *= damp; p.vy *= damp;
+    } else {
+      const ang = Math.sin(p.x * .0021 + t * .00011) * 2.2 + Math.cos(p.y * .0018 - t * .00009) * 2.2 + p.seed * 6;
+      p.vx += Math.cos(ang) * .016; p.vy += Math.sin(ang) * .016 - .002;
+      p.vx *= .985; p.vy *= .985;
+      if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
+      if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
+    }
+    p.x += p.vx; p.y += p.vy;
+    p.a += (p.ta - p.a) * .05; p.s += (p.ts - p.s) * .08;
+    p.r += (p.tr - p.r) * .06; p.g += (p.tg - p.g) * .06; p.b += (p.tb - p.b) * .06;
+    if (p.a < .015) continue;
+    ctx.fillStyle = `rgba(${p.r | 0},${p.g | 0},${p.b | 0},${p.a.toFixed(3)})`;
+    const s = p.s; ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+    if (p.a > .55 && s > 1.6) { ctx.fillStyle = `rgba(${p.r | 0},${p.g | 0},${p.b | 0},${(p.a * .09).toFixed(3)})`; ctx.fillRect(p.x - s * 2, p.y - s * 2, s * 4, s * 4); }
+  }
+  if (sceneTick) sceneTick(t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- shapes ---------- */
+function orbFn(cx, cy, R) {
+  const S = 1700, rings = [[1.42, .9, .3, C.amber, 260], [1.6, -.5, 1.1, C.violet, 240], [1.28, .2, -1.2, C.teal, 200]];
+  const sph = [];
+  for (let i = 0; i < S; i++) { const y = 1 - (i / (S - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996; sph.push([Math.cos(th) * r, y, Math.sin(th) * r]); }
+  const total = S + rings.reduce((a, r) => a + r[4], 0);
+  const fn = (i, t, p) => {
+    if (i < S) {
+      const [sx, sy, sz] = sph[i], a = t * .00032, tl = .42;
+      const x1 = sx * Math.cos(a) - sz * Math.sin(a), z1 = sx * Math.sin(a) + sz * Math.cos(a);
+      const y2 = sy * Math.cos(tl) - z1 * Math.sin(tl), z2 = sy * Math.sin(tl) + z1 * Math.cos(tl);
+      const br = R * (1 + .025 * Math.sin(t * .0012 + sy * 5));
+      // slight teardrop: stretch the right side like a play button
+      const stretch = 1 + Math.max(0, x1) * .12;
+      p.tx = cx + x1 * br * stretch; p.ty = cy + y2 * br;
+      const d = (z2 + 1) / 2; p.ta = .18 + .82 * d; p.ts = 1.2 + d * 1.8;
+      p.tr = lerp(70, 150, d); p.tg = lerp(110, 190, d); p.tb = 255;
+    } else {
+      let j = i - S, k = 0; while (j >= rings[k][4]) { j -= rings[k][4]; k++; }
+      const [rr, tilt, yaw, col, n] = rings[k];
+      const u = (j / n) * Math.PI * 2 + t * .0004 * (k % 2 ? -1 : 1) * (1 + k * .3);
+      let x = Math.cos(u) * rr, y = 0, z = Math.sin(u) * rr;
+      let y1 = y * Math.cos(tilt) - z * Math.sin(tilt), z1 = y * Math.sin(tilt) + z * Math.cos(tilt);
+      let x2 = x * Math.cos(yaw) - z1 * Math.sin(yaw), z2 = x * Math.sin(yaw) + z1 * Math.cos(yaw);
+      p.tx = cx + x2 * R; p.ty = cy + y1 * R;
+      const d = Math.max(0, Math.min(1, (z2 / rr + 1) / 2)); p.ta = .12 + .5 * d; p.ts = 1.3;
+      setC(p, col);
+    }
+  };
+  return [total, fn];
+}
+
+/* ---------- floating quotes (title + finale) ---------- */
+const QUOTES = ['wait, where do I jump?', 'oh, that lantern is pretty', 'this part is hard', 'is that the door?', '这里我不知道该往哪走', 'okay, one more try', 'I love the music', 'the jump feels floaty', 'ha, got it!', 'how do I go back?', 'didn’t see that coming', '我以为这是可以跳的'];
+function quoteLoop(sec, orb) {
+  const box = sec.querySelector('.floaters'); box.innerHTML = '';
+  let qi = (Math.random() * QUOTES.length) | 0, side = 0;
+  const spawn = () => {
+    const el = document.createElement('div'); el.className = 'floater';
+    el.textContent = QUOTES[qi++ % QUOTES.length];
+    side ^= 1;
+    const x = side ? rnd(1360, 1660) : rnd(260, 560), y = rnd(170, 560);
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    box.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+    later(2600, () => {
+      const pts = elPts(el, { gap: 2, c: C.amber });
+      el.style.transition = 'opacity .15s'; el.style.opacity = 0;
+      burst(pts, { hold: 120, to: orb, spread: .6, endA: .14, endC: C.blue });
+      later(400, () => el.remove());
+    });
+  };
+  later(900, spawn); every(2300, spawn);
+}
+
+/* ---------- mini game (our own sample game, Lantern Hop) ---------- */
+function makeGame(canvas) {
+  const g = canvas.getContext('2d'); g.scale(2, 2);
+  const GW = 940, GH = 556;
+  const plats = [{ x: 40, y: 480, w: 190 }, { x: 290, y: 405, w: 150 }, { x: 495, y: 335, w: 140 }, { x: 690, y: 410, w: 140 }, { x: 830, y: 290, w: 90 }];
+  const stars = Array.from({ length: 80 }, () => [rnd(GW), rnd(GH * .62), rnd()]);
+  const HOP = 900, REST = 520, CYC = HOP + REST;
+  function pos(t) {
+    const tt = t % (CYC * (plats.length - 1)), k = Math.floor(tt / CYC), u = tt % CYC;
+    const a = plats[k], b = plats[k + 1], ax = a.x + a.w / 2, bx = b.x + b.w / 2;
+    if (u < REST) return { x: ax, y: a.y, s: u < 120 ? 1 - Math.sin(u / 120 * Math.PI) * .25 : 1 };
+    const s = (u - REST) / HOP, e = s < .5 ? 2 * s * s : 1 - Math.pow(-2 * s + 2, 2) / 2;
+    return { x: ax + (bx - ax) * e, y: a.y + (b.y - a.y) * e - Math.sin(Math.PI * s) * 140, s: 1 };
+  }
+  function draw(t) {
+    const sky = g.createLinearGradient(0, 0, 0, GH); sky.addColorStop(0, '#0a0f2c'); sky.addColorStop(1, '#25184a');
+    g.fillStyle = sky; g.fillRect(0, 0, GW, GH);
+    for (const [x, y, s] of stars) { g.fillStyle = `rgba(255,255,255,${.25 + .5 * Math.abs(Math.sin(t * .001 + s * 9))})`; g.fillRect(x, y, 1.6, 1.6); }
+    g.fillStyle = '#f6e7c1'; g.beginPath(); g.arc(800, 90, 34, 0, 7); g.fill();
+    g.fillStyle = '#0a0f2c'; g.beginPath(); g.arc(815, 80, 30, 0, 7); g.fill();
+    g.fillStyle = '#161a3d'; g.beginPath(); g.moveTo(0, GH);
+    for (let x = 0; x <= GW; x += 20) g.lineTo(x, 420 + Math.sin(x * .011) * 40 + Math.sin(x * .03) * 12); g.lineTo(GW, GH); g.fill();
+    g.fillStyle = '#4f5aa0'; g.fillRect(0, 520, GW, 36);
+    plats.forEach((p, i) => {
+      g.fillStyle = '#5c69b4'; g.beginPath(); g.roundRect(p.x, p.y, p.w, 16, 5); g.fill();
+      g.fillStyle = '#8f9ce0'; g.fillRect(p.x + 4, p.y, p.w - 8, 3);
+      if (i > 0) {
+        const lx = p.x + p.w * .5, ly = p.y - 62 + Math.sin(t * .003 + i) * 6;
+        const gl = g.createRadialGradient(lx, ly, 2, lx, ly, 46); gl.addColorStop(0, 'rgba(255,200,90,.7)'); gl.addColorStop(1, 'rgba(255,180,70,0)');
+        g.fillStyle = gl; g.fillRect(lx - 50, ly - 50, 100, 100);
+        g.fillStyle = '#ffc04d'; g.beginPath(); g.arc(lx, ly, 10, 0, 7); g.fill();
+      }
+    });
+    g.fillStyle = '#e9e4d6'; g.fillRect(860, 230, 26, 60);
+    const c = pos(t), w = 36, h = 32 * c.s;
+    g.fillStyle = '#9fd3ff'; g.beginPath(); g.roundRect(c.x - w / 2 / c.s, c.y - h, w / c.s, h, 9); g.fill();
+    g.fillStyle = '#0b0f1f'; g.fillRect(c.x + 2, c.y - h + 9, 5, 7); g.fillRect(c.x + 11, c.y - h + 9, 5, 7);
+  }
+  return { pos, draw };
+}
+
+/* ---------- scenes ---------- */
+const sections = [...document.querySelectorAll('.scene')];
+const blobs = [...document.querySelectorAll('.blob')];
+const BG = [[[-200, -300], [1100, 300], [400, 600]], [[-300, 100], [1200, -300], [700, 500]], [[300, -400], [900, 400], [-200, 500]], [[-100, -200], [1000, 200], [500, 700]],
+  [[600, -300], [-200, 300], [1100, 500]], [[400, -100], [-300, -200], [900, 300]], [[-300, -300], [1200, 200], [300, 600]], [[100, 0], [1100, -300], [600, 600]],
+  [[-200, 300], [1000, -200], [1200, 500]], [[800, -300], [-200, 100], [200, 600]], [[-100, -300], [900, 300], [400, 500]], [[300, 200], [1100, -300], [-200, 500]], [[-200, -300], [1100, 300], [400, 600]]];
+
+const S = {
+  title(sec) {
+    const [n, fn] = orbFn(960, 330, 200);
+    dyn(n, fn, { k: .05, ambient: .1 });
+    quoteLoop(sec, { x: 960, y: 330, r: 150 });
+  },
+  expo(sec) {
+    ambient(.1);
+    const win = sec.querySelector('.window'); win.classList.remove('dim');
+    const game = makeGame(sec.querySelector('.game'));
+    const box = sec.querySelector('.bubbles'); box.innerHTML = '';
+    sec.querySelector('.typed').textContent = '';
+    const lines = ['wait, where do I jump?', 'oh, that lantern is pretty', 'is that a platform?', 'ugh, missed it', '这里该往哪走？', 'okay, one more try', 'ha, got it!'];
+    let li = 0, t0 = performance.now(), live = true;
+    sceneTick = t => game.draw(t - t0);
+    const spawn = () => {
+      if (!live) return;
+      const c = game.pos(performance.now() - t0);
+      const el = document.createElement('div'); el.className = 'bubble';
+      el.innerHTML = '<span></span>'; el.firstChild.textContent = lines[li++ % lines.length];
+      el.style.left = Math.max(170, Math.min(770, c.x)) + 'px'; el.style.top = (44 + c.y - 58) + 'px';
+      box.appendChild(el);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+      later(2600, () => { if (live && el.isConnected) { el.classList.add('old'); later(1300, () => el.remove()); } });
+    };
+    later(700, spawn); every(1500, spawn);
+    sec._step = st => {
+      if (st !== 1) return;
+      live = false;
+      box.querySelectorAll('.bubble').forEach(el => {
+        const pts = elPts(el.firstChild, { gap: 2, c: C.amber });
+        el.style.transition = 'opacity .1s'; el.style.opacity = 0;
+        burst(pts, { hold: 200, spread: .8, dy: -1.2, endA: 0 });
+      });
+      later(900, () => win.classList.add('dim'));
+      later(1500, () => typeInto(sec.querySelector('.typed'), 'no, it was fine i think', 70));
+    };
+  },
+  context(sec) {
+    ambient(.1);
+    sec._step = st => {
+      if (st === 1) shape(textPts('?', { font: '900 980px ' + getComputedStyle(document.body).fontFamily, x: 960, y: 560, gap: 9 }), { c: C.violet, a: .3, k: .02, ambient: .06 });
+      if (st === 2) shape(textPts('?', { font: '900 980px ' + getComputedStyle(document.body).fontFamily, x: 960, y: 560, gap: 9 }), { c: C.dim, a: .12, k: .02, ambient: .06 });
+    };
+  },
+  idea(sec) {
+    const x0 = 330, x1 = 1720, D = 180, X = s => x0 + s / D * (x1 - x0);
+    const marks = [[42, 'where do I go after the first platform?'], [77, 'oh, the lanterns light the way'], [123, 'this jump is too hard'], [161, 'I love the music']];
+    const mbox = sec.querySelector('.markers'); mbox.innerHTML = '';
+    marks.forEach(([s, q], i) => {
+      const x = X(s);
+      mbox.insertAdjacentHTML('beforeend', `<div class="marker" style="left:${x}px;top:540px;animation-delay:${(s / D * 9).toFixed(2)}s"></div><div class="mtime" style="left:${x}px;top:500px">${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</div><div class="msnip" style="left:${Math.min(1560, Math.max(460, x))}px;top:${i % 2 ? 600 : 572}px">“${q}”</div>`);
+    });
+    const pts = [];
+    // screen: filmstrip of frames
+    for (let fx = x0; fx < x1 - 60; fx += 96) {
+      const w = 86, h = 48, y = 336;
+      for (let u = 0; u < w; u += 4) { pts.push({ x: fx + u, y }); pts.push({ x: fx + u, y: y + h }); }
+      for (let u = 0; u < h; u += 4) { pts.push({ x: fx, y: y + u }); pts.push({ x: fx + w, y: y + u }); }
+    }
+    const nFilm = pts.length;
+    for (let x = x0; x < x1; x += 3) { pts.push({ x, y: 450, c: C.teal, sgn: 1 }); pts.push({ x, y: 450, c: C.teal, sgn: -1 }); }
+    const nWave = pts.length;
+    for (let x = x0; x < x1; x += 4) pts.push({ x, y: 540, c: C.amber, a: .55 });
+    const amp = x => { let a = 3; for (const [s] of marks) { const d = (x - X(s) + 20) / 34; a += 30 * Math.exp(-d * d); } a += 10 * Math.max(0, Math.sin(x * .013)) * Math.max(0, Math.sin(x * .0041 + 1)); return a; };
+    dyn(pts.length, (i, t, p) => {
+      const q = pts[i];
+      if (i < nFilm) { p.tx = q.x; p.ty = q.y; p.ta = .7; setC(p, C.blue); return; }
+      if (i < nWave) { p.tx = q.x; p.ty = 450 + q.sgn * amp(q.x) * (.55 + .45 * Math.sin(q.x * .09 + t * .006)); p.ta = .85; setC(p, C.teal); return; }
+      p.tx = q.x; p.ty = q.y; p.ta = .5; setC(p, C.amber);
+    }, { k: .06, ambient: .08 });
+    sec._step = st => {
+      if (st === 1) {
+        const sn = mbox.querySelector('.msnip');
+        burst(elPts(sn, { gap: 2, c: C.amber }), { hold: 150, to: { x: 980, y: 720, r: 120 }, spread: .4, endA: .1 });
+      }
+    };
+  },
+  rules(sec) {
+    ambient(.1);
+    const lines = sec.querySelectorAll('.code .line'); lines.forEach(l => l.classList.remove('bad', 'dead'));
+    sec.querySelectorAll('.code .line').forEach(l => l.style.visibility = '');
+    sec._step = st => {
+      if (st === 1) {
+        const l3 = sec.querySelector('.l3'); l3.classList.add('bad');
+        later(1300, () => {
+          const lt = l3.querySelector('.lt');
+          burst(elPts(lt, { gap: 2, c: C.red }), { hold: 80, spread: 2.2, dy: 1.6, endA: 0 });
+          lt.style.transition = 'opacity .3s'; lt.style.opacity = .22; lt.style.textDecoration = 'line-through';
+        });
+      }
+      if (st === 2) {
+        const pt = sec.querySelector('.pilltext'), states = ['Transcribing your voice', 'Reminders unavailable', 'No model configured'];
+        let k = 0; every(1800, () => { pt.textContent = states[++k % states.length]; });
+      }
+    };
+    const lt = sec.querySelector('.l3 .lt'); lt.style.opacity = 1; lt.style.textDecoration = '';
+  },
+  demo(sec) {
+    ambient(.14);
+    const ring = sec.querySelector('.ring');
+    if (!ring.children.length) SHOTS.forEach(([src, lbl], i) => {
+      ring.insertAdjacentHTML('beforeend', `<div class="shot" style="transform:rotateY(${i * 360 / SHOTS.length}deg) translateZ(700px)"><img src="${src}" alt="${lbl}"><div class="lbl"><b>${i + 1}</b>${lbl}</div></div>`);
+    });
+  },
+  harness(sec) {
+    const nodes = ['Issue with acceptance criteria', 'Design review with a human', 'Failing test first', 'Implement', 'Lint, types, unit tests', 'E2E in real Chrome', 'AI log entry', 'Push when a human says so'];
+    const box = sec.querySelector('.nodes');
+    if (!box.children.length) nodes.forEach((n, i) => {
+      const x = 230 + i * 208;
+      box.insertAdjacentHTML('beforeend', `<div class="node${i === 6 ? ' gate' : ''}" style="left:${x}px;top:${i % 2 ? 405 : 405}px"><div class="o" style="animation-delay:${(i * 1.2).toFixed(1)}s"></div><div class="n">${n}</div>${i === 6 ? '<div class="s">Stop hook blocks until logged</div>' : ''}</div>`);
+    });
+    const n = 1100;
+    dyn(n, (i, t, p) => {
+      const u = (p.u + t * .000104) % 1;
+      p.tx = 230 + u * (7 * 208); p.ty = 418 + Math.sin(u * 60 + p.seed * 7) * (2 + p.seed * 7);
+      const e = Math.sin(u * Math.PI); p.ta = .25 + .7 * e * e;
+      p.tr = lerp(92, 255, u); p.tg = lerp(150, 181, u); p.tb = lerp(255, 71, u); p.ts = 1.6;
+    }, { k: .12, ambient: .07 });
+  },
+  numbers(sec) {
+    ambient(.1);
+    sec.querySelector('.stats').classList.remove('gone');
+    sec.querySelector('.t0').textContent = 'Ten weeks, in numbers.';
+    const bbox = sec.querySelector('.bars'); bbox.innerHTML = '';
+    later(500, () => sec.querySelectorAll('.stat .v').forEach(v => countUp(v, +v.dataset.n, v.dataset.plus ? '+' : '')));
+    sec._step = st => {
+      if (st !== 1) return;
+      sec.querySelector('.stats').classList.add('gone');
+      const t0 = sec.querySelector('.t0'); t0.style.transition = 'opacity .4s'; t0.style.opacity = 0;
+      later(420, () => { t0.textContent = 'Who caught the defects?'; t0.style.opacity = 1; });
+      const cats = [['browser test', 19, C.blue], ['code review', 12, C.blue], ['unit test', 7, C.blue], ['human', 5, C.amber], ['human playtest', 4, C.amber], ['type check', 3, C.blue]];
+      const pts = [], base = 880, unit = 23, cw = 130;
+      cats.forEach(([name, n, c], i) => {
+        const cx = 410 + i * 220;
+        for (let u = 0; u < n; u++) for (let yy = 3; yy < unit - 3; yy += 6) for (let xx = 0; xx < cw; xx += 6) pts.push({ x: cx - cw / 2 + xx, y: base - u * unit - yy, c, a: .95, s: 2.2 });
+        bbox.insertAdjacentHTML('beforeend', `<div class="barlbl b" style="left:${cx}px">${name}</div><div class="barnum b" style="left:${cx}px;top:${base - n * unit - 64}px;color:rgb(${c})">${n}</div>`);
+      });
+      shape(pts, { k: .022, ambient: .06, reserve: 200 });
+      later(900, () => bbox.querySelectorAll('.b').forEach((e, i) => { e.style.transitionDelay = (i * 60) + 'ms'; e.classList.add('in'); }));
+    };
+  },
+  story(sec) {
+    ambient(.1);
+    const x0 = 200, x1 = 1720, D = 68, X = s => x0 + s / D * (x1 - x0);
+    const tl = sec.querySelector('.tl');
+    let h = `<div class="abs b" data-d="400" style="left:${x0}px;top:560px;width:${x1 - x0}px;height:3px;background:rgba(255,255,255,.25);border-radius:2px"></div>`;
+    for (let s = 0; s <= 60; s += 10) h += `<div class="tick b" data-d="400" style="left:${X(s)}px">0:${String(s).padStart(2, '0')}</div>`;
+    h += `<div class="tick b" data-d="400" style="left:${X(68)}px">1:08</div>`;
+    let s = 0, ci = 0;
+    while (s < 68) { const w = 1.4 + ((ci * 7) % 5) * .35, k = Math.abs(s - Math.round(s / 7) * 7) < .8; h += `<div class="cl b ${k ? 'k' : ''}" data-step="1" data-d="${ci * 25}" style="left:${X(s) + 1}px;width:${X(s + w) - X(s) - 3}px">${k ? 'K' : ''}</div>`; s += w; ci++; }
+    const seeks = [[8, 'E2E'], [14.76, ''], [18, ''], [24, ''], [31, ''], [37, ''], [45, ''], [52, ''], [60, ''], [66, '']];
+    seeks.forEach(([t, l], i) => {
+      h += `<div class="seek b pop ${t < 16 ? 'g' : 'r'}" data-d="${700 + i * 160}" data-t="${t}" style="left:${X(t)}px;top:660px"></div>`;
+      if (l) h += `<div class="abs b" data-d="700" style="left:${X(t) - 60}px;top:690px;width:120px;text-align:center;font-size:20px;color:var(--green)">E2E seek</div>`;
+    });
+    h += `<div class="abs b mono" data-d="2400" style="left:${X(18)}px;top:690px;font-size:22px;color:var(--red)">MediaError 3: PIPELINE_ERROR_DECODE</div>`;
+    tl.innerHTML = h;
+    tl.querySelectorAll('.seek.r').forEach((el, i) => later(900 + (i + 2) * 160, () => {
+      const r = rel(el), pts = [];
+      for (let a = 0; a < 40; a++) { const t = a / 40 * 6.283; pts.push({ x: r.x + 12 + Math.cos(t) * 16, y: r.y + 12 + Math.sin(t) * 16 }); }
+      burst(pts, { c: C.red, hold: 60, spread: 2.4, endA: 0 });
+    }));
+    sec._step = st => {
+      if (st === 2) tl.querySelectorAll('.seek.r').forEach((el, i) => later(300 + i * 140, () => {
+        el.classList.remove('r'); el.classList.add('g'); el.style.transform = 'scale(1.5)'; later(300, () => el.style.transform = '');
+        const r = rel(el), pts = []; for (let a = 0; a < 36; a++) { const t = a / 36 * 6.283; pts.push({ x: r.x + 12 + Math.cos(t) * 14, y: r.y + 12 + Math.sin(t) * 14 }); }
+        burst(pts, { c: C.green, hold: 60, spread: 1.8, dy: -1, endA: 0 });
+      }));
+      if (st === 2) { const e = tl.querySelector('.mono'); e.style.transition = 'opacity .6s'; later(1400, () => e.style.opacity = 0); }
+    };
+  },
+  adapt() { ambient(.1); },
+  score() { ambient(.1); },
+  roadmap(sec) {
+    const nodes = [[260, 760], [560, 560], [860, 700], [1160, 480], [1440, 640], [1700, 400]];
+    const items = [['Labeled eval', 'then choose the recall model'], ['Measure it', 'reminders vs no reminders'], ['Accounts', 'and Supabase storage'], ['Isolated origin', 'for uploaded games'], ['Event SDK', 'and heatmaps'], ['Build comparisons', 'over time']];
+    const box = sec.querySelector('.road'); box.innerHTML = '';
+    nodes.forEach(([x, y], i) => box.insertAdjacentHTML('beforeend', `<div class="rnode b pop" data-d="${600 + i * 250}" style="left:${x}px;top:${y}px"></div><div class="rlbl b" data-d="${700 + i * 250}" style="left:${x}px;top:${i % 2 ? y - 130 : y + 40}px">${items[i][0]}<small>${items[i][1]}</small></div>`));
+    applyBuilds();
+    const pts = [[-60, 900], ...nodes, [2000, 260]];
+    const cr = (u) => {
+      const n = pts.length - 3, f = u * n, i = Math.min(n - 1, Math.floor(f)), t = f - i;
+      const [p0, p1, p2, p3] = [pts[i], pts[i + 1], pts[i + 2], pts[i + 3]];
+      const q = (a, b, c, d) => .5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+      return [q(p0[0], p1[0], p2[0], p3[0]), q(p0[1], p1[1], p2[1], p3[1])];
+    };
+    dyn(1900, (i, t, p) => {
+      const u = (p.u + t * .00005 * (.7 + p.seed * .6)) % 1;
+      const [x, y] = cr(u), [x2, y2] = cr(Math.min(.9999, u + .002));
+      const nx = -(y2 - y), ny = x2 - x, l = Math.hypot(nx, ny) || 1, off = (p.seed - .5) * 34 * Math.sin(t * .001 + p.seed * 20);
+      p.tx = x + nx / l * off; p.ty = y + ny / l * off;
+      p.ta = .3 + .6 * (1 - Math.abs(p.seed - .5) * 2); p.tr = lerp(92, 255, u); p.tg = lerp(150, 181, u); p.tb = lerp(255, 120, u); p.ts = 1.8;
+    }, { k: .1, ambient: .06 });
+  },
+  finale(sec) {
+    const [n, fn] = orbFn(960, 360, 190);
+    dyn(n, fn, { k: .05, ambient: .1 });
+    quoteLoop(sec, { x: 960, y: 360, r: 140 });
+    later(60000, () => go(0));
+  },
+};
+const SHOTS = [
+  ['../screenshots/e2e-1-creator-setup.png', 'Upload a build'],
+  ['../screenshots/e2e-2-tester-consent.png', 'Share one link'],
+  ['../screenshots/e2e-3-tester-playing.png', 'Play and talk'],
+  ['../screenshots/e2e-4-recall-questionnaire.png', 'Recall cards'],
+  ['../screenshots/e2e-4b-frame-pin.png', 'Point at the frame'],
+  ['../screenshots/e2e-6-ai-wording-review.png', 'Developer review'],
+  ['../screenshots/e2e-insights-1440.png', 'Insights'],
+];
+
+function typeInto(el, text, ms) { let i = 0; el.textContent = ''; const id = every(ms, () => { el.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(id); }); }
+function countUp(el, n, suffix) {
+  const t0 = performance.now(), dur = 1400;
+  const step = t => { const u = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - u, 3); el.textContent = Math.round(n * e) + (u === 1 ? suffix : ''); if (u < 1 && el.isConnected) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* ---------- navigation ---------- */
+let idx = -1, st = 0, t0talk = null;
+function maxStep(sec) { return Math.max(0, ...[...sec.querySelectorAll('[data-step]')].map(e => +e.dataset.step)); }
+function applyBuilds() {
+  const sec = sections[idx];
+  sec.querySelectorAll('.b').forEach(el => {
+    const s = +(el.dataset.step || 0), on = s <= st;
+    if (on && !el.classList.contains('in')) { el.style.transitionDelay = (el.dataset.d || 0) + 'ms'; el.classList.add('in'); }
+    else if (!on && el.classList.contains('in')) { el.style.transitionDelay = '0ms'; el.classList.remove('in'); }
+  });
+}
+function go(i, toStep = 0) {
+  if (i < 0 || i >= sections.length) return;
+  clearTimers(); gen++; sceneTick = null;
+  const old = sections[idx];
+  if (old) { old.classList.remove('on'); old.classList.add('out'); setTimeout(() => old.classList.remove('out'), 1000); old.querySelectorAll('.b').forEach(el => { el.style.transitionDelay = '0ms'; el.classList.remove('in'); }); old._step = null; }
+  idx = i; st = 0;
+  const sec = sections[i];
+  sec.classList.add('on');
+  blobs.forEach((b, k) => { const [x, y] = BG[i % BG.length][k]; b.style.transform = `translate(${x}px,${y}px)`; });
+  S[sec.dataset.id]?.(sec);
+  applyBuilds();
+  for (let k = 1; k <= toStep; k++) { st = k; applyBuilds(); sec._step?.(k); }
+  if (i === 1 && t0talk === null) t0talk = Date.now();
+  if (i === 0) t0talk = null;
+  document.getElementById('progress').style.width = (i / (sections.length - 1) * 100) + '%';
+  updateNotes();
+  try { history.replaceState(null, '', '#' + i); } catch (e) {}
+}
+function next() { const sec = sections[idx]; if (st < maxStep(sec)) { st++; applyBuilds(); sec._step?.(st); updateNotes(); } else go(idx + 1); }
+function prev() { if (st > 0) go(idx, st - 1); else go(idx - 1); }
+
+const notes = document.getElementById('notes');
+function updateNotes() {
+  const sec = sections[idx];
+  notes.querySelector('.n-title').textContent = `${idx}. ${sec.dataset.id}` + (maxStep(sec) ? `  (build ${st}/${maxStep(sec)})` : '');
+  notes.querySelector('.n-time').textContent = 'aim ' + (sec.dataset.time || '');
+  notes.querySelector('.n-body').textContent = sec.dataset.notes || '';
+}
+setInterval(() => {
+  const el = notes.querySelector('.n-clock');
+  if (t0talk === null) { el.textContent = 'talk not started'; return; }
+  const s = Math.floor((Date.now() - t0talk) / 1000); el.textContent = `talking ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}, 500);
+
+const lb = document.getElementById('lightbox');
+function openShot(k) { const s = SHOTS[k]; if (!s) return; lb.querySelector('img').src = s[0]; lb.querySelector('div').textContent = `${k + 1}. ${s[1]}`; lb.classList.add('on'); }
+
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (lb.classList.contains('on')) {
+    if (k === 'Escape') lb.classList.remove('on');
+    else if (/^[1-7]$/.test(k)) openShot(+k - 1);
+    else if (k === 'ArrowRight') openShot((SHOTS.findIndex(s => lb.querySelector('img').src.endsWith(s[0].slice(2))) + 1) % SHOTS.length);
+    else if (k === 'ArrowLeft') openShot((SHOTS.findIndex(s => lb.querySelector('img').src.endsWith(s[0].slice(2))) + SHOTS.length - 1) % SHOTS.length);
+    e.preventDefault(); return;
+  }
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { next(); e.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { prev(); e.preventDefault(); }
+  else if (k === 'Home' || k === 'b' || k === 'B') go(0);
+  else if (k === 'End') go(sections.length - 1);
+  else if (k === 'n' || k === 'N') notes.classList.toggle('on');
+  else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+  else if (/^[1-7]$/.test(k) && sections[idx].dataset.id === 'demo') openShot(+k - 1);
+});
+stage.addEventListener('click', e => { if (lb.classList.contains('on')) { lb.classList.remove('on'); return; } if (e.clientX < innerWidth * .2) prev(); else next(); });
+
+const [hs, hb] = (location.hash || "#0").slice(1).split(".").map(Number);
+go(isNaN(hs) ? 0 : Math.min(hs, sections.length - 1), hb || 0);
+})();
+</script>
+</body>
+</html>
