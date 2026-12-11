@@ -9,7 +9,7 @@ import { CopyButton } from "./copy-button";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Contact the Playmur team" };
 
-/** Public contact card, opened from the QR code at demos. No login, no data collected. */
+/** Public contact card, linked from the homepage footer and the team orb. No login, no data collected. */
 export default function ContactPage() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-md px-4 py-8 sm:py-12">
@@ -33,15 +33,6 @@ export default function ContactPage() {
           </a>
         </section>
       </div>
-
-      <section aria-labelledby="share-title" className="mt-6 flex items-center gap-4 rounded-2xl border border-dashed border-line p-4">
-        {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG, no optimisation needed */}
-        <img src="/contact-qr.svg" alt="QR code that opens this page" width={88} height={88} className="size-[88px] shrink-0 rounded-lg" />
-        <div className="min-w-0">
-          <h2 id="share-title" className="text-sm font-semibold">Pass it on</h2>
-          <p className="tag">A friend can scan this to open the same card.</p>
-        </div>
-      </section>
     </main>
   );
 }

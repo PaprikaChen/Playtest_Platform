@@ -54,10 +54,11 @@ function ContactPanel() {
         </span>
         <span className="min-w-0"><span className="block text-sm font-semibold">See how it&apos;s built</span><span className="block text-xs text-muted">our code and design notes on GitHub</span></span>
       </a>
-      <a href="/contact" target="_blank" className={`${row} gap-3.5`}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG */}
-        <img src="/contact-qr.svg" alt="" width={72} height={72} className="size-[72px] shrink-0 rounded-md" />
-        <span className="min-w-0"><span className="block text-sm font-semibold">Scan to get in touch</span><span className="block text-xs text-muted">emails, LinkedIn and more for Amilia and Paprika</span></span>
+      <a href="/contact" target="_blank" className={row}>
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-strong" aria-hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5a6.5 6.5 0 0 1 3 5.5" /></svg>
+        </span>
+        <span className="min-w-0"><span className="block text-sm font-semibold">Get in touch</span><span className="block text-xs text-muted">emails, LinkedIn and more for Amilia and Paprika</span></span>
       </a>
     </div>
   );

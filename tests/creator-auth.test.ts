@@ -21,9 +21,8 @@ describe("creator password gate", () => {
     expect(pub("/api/auth/login", "POST")).toBe(true);
   });
 
-  it("lets anyone open the contact card and its QR code (scanned at demos, no login)", () => {
+  it("lets anyone open the contact card (no login)", () => {
     expect(pub("/contact")).toBe(true);
-    expect(pub("/contact-qr.svg")).toBe(true);
     expect(pub("/contact/anything")).toBe(false);
   });
 
