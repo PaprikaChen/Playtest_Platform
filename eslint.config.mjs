@@ -25,6 +25,7 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "docs/demo-day/vendor/**", // third-party minified three.js for the demo deck
     ],
   },
 ];

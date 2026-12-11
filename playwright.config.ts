@@ -7,6 +7,8 @@ const speech = path.resolve(__dirname, "e2e/fixtures/speech.wav");
 
 export default defineConfig({
   testDir: "e2e",
+  // Compiles every route before the first test (issue #63: next dev manifest race). Runs after webServer is up.
+  globalSetup: "./e2e/global-setup.ts",
   timeout: 180_000,
   workers: 1,
   reporter: [["list"]],

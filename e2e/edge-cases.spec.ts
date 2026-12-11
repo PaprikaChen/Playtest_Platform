@@ -44,6 +44,10 @@ test("comments-only session: typed note becomes a recall card without video; rev
   await tester.getByRole("checkbox", { name: "Microphone" }).uncheck();
   await tester.getByLabel("Your name or nickname").fill("Riley");
   await tester.getByLabel(/I agree to the recording/).check();
+  // A network failure on Start shows an error and lets the tester try again, instead of a stuck button.
+  await tester.route("**/api/sessions", (r) => r.abort("failed"), { times: 1 });
+  await tester.getByRole("button", { name: "Start playtest" }).click();
+  await expect(tester.getByRole("alert").filter({ hasText: /Couldn.t reach the server/ })).toBeVisible();
   await tester.getByRole("button", { name: "Start playtest" }).click();
   await expect(tester.getByText("Comments only", { exact: true })).toBeVisible({ timeout: 60_000 });
   await expect(tester.getByText(/Upload/)).toHaveCount(0); // no upload status without capture
@@ -56,6 +60,10 @@ test("comments-only session: typed note becomes a recall card without video; rev
   await expect(tester.getByText(/Reminders are based only/)).toBeVisible({ timeout: 60_000 });
   await expect(tester.getByText("you typed").first()).toBeVisible();
   await expect(tester.locator('img[alt^="Frame at"]')).toHaveCount(0); // no video, so no thumbnails
+  // Same for Submit: a failed request says so and the button works again.
+  await tester.route("**/answers", (r) => (r.request().postDataJSON()?.submit ? r.abort("failed") : r.continue()), { times: 1 });
+  await tester.getByRole("button", { name: "Submit feedback" }).click();
+  await expect(tester.getByRole("alert").filter({ hasText: /Couldn.t reach the server/ })).toBeVisible();
   await tester.getByRole("button", { name: "Submit feedback" }).click();
   await expect(tester.getByRole("heading", { name: /Thanks for playtesting/ })).toBeVisible();
   // Re-opening the survey link after submit must not allow a second submission.
@@ -240,6 +248,11 @@ test("game switcher lists games and switches between them", async ({ page }) => 
   await expect(list.getByRole("option", { name: `Switch A ${id}` })).toBeVisible();
   await list.getByRole("option", { name: `Switch A ${id}` }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Switch A ${id}` })).toBeVisible();
+  // "+ New game" opens the dashboard's form, not the public homepage.
+  await page.getByRole("button", { name: /Game/ }).first().click();
+  await page.getByRole("link", { name: "+ New game" }).click();
+  await expect(page).toHaveURL(/\/projects#new-game$/);
+  await expect(page.getByRole("heading", { name: "New game" })).toBeVisible();
 });
 
 test("game files: nested folder, Unicode names, pre-compressed .br", async ({ page }) => {

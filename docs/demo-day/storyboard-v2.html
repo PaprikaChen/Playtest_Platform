@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playmur Storyboard v2</title>
+<style>
+/* VOICE work doc for two presenters, the night before demo day
+   IDEA a film storyboard: one row per island, frame on the left, what happens and what to say on the right
+   PICTURE the rendered keyframes themselves
+   COLOUR golden-hour ink #3d1c26 on white, lantern gold for timings, product blue for transitions
+   TYPE Avenir Next / PingFang SC
+   LAYOUT title and run-time bar up top, then one row per stop; stacks on phones */
+:root{--ink:#3d1c26;--soft:#7a6168;--line:#eadfe1;--gold:#c98a00;--blue:#3575d4;--bg:#fff;--tint:#fbf5f2;
+  --f:"Avenir Next","PingFang SC","Helvetica Neue",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f4e9ea;--soft:#c2aeb3;--line:#3b2f33;--bg:#1b1517;--tint:#251d20;--blue:#7fa9ff;--gold:#ffc24b}}
+:root[data-theme="dark"]{--ink:#f4e9ea;--soft:#c2aeb3;--line:#3b2f33;--bg:#1b1517;--tint:#251d20;--blue:#7fa9ff;--gold:#ffc24b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f);padding:40px max(5vw,16px) 80px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:200;font-size:52px;letter-spacing:-.02em;line-height:1.05;margin:0}
+.lead{font-size:18px;color:var(--soft);max-width:52em;margin:.6em 0 0}
+.run{display:flex;margin:28px 0 8px;border-radius:8px;overflow:hidden;height:34px;font-size:13px}
+.run span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden;min-width:0;padding:0 4px}
+.legend{font-size:13px;color:var(--soft)}
+.stop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;padding:34px 0;border-top:1px solid var(--line)}
+.stop img{width:100%;display:block;border-radius:10px}
+.stop h2{font-weight:500;font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.meta{font-size:14px;color:var(--gold);font-weight:600;margin-bottom:12px}
+.k{font-size:14px;color:var(--soft);font-weight:600;margin:14px 0 2px}
+.stop p{margin:0}
+.tr{color:var(--blue)}
+.notes{margin-top:14px;background:var(--tint);border-radius:10px;padding:14px 16px;font-size:15.5px;line-height:1.55}
+.notes b{font-weight:600}
+.sample{font-size:13px;color:var(--soft);margin-top:8px}
+h3{font-weight:500;font-size:26px;margin:48px 0 12px}
+.tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.tracks div{background:var(--tint);border-radius:10px;padding:16px 18px}
+.tracks b{display:block;font-size:20px;font-weight:500;margin-bottom:6px}
+ul{margin:6px 0 0;padding-left:1.2em}
+@media (max-width:760px){.stop,.tracks{grid-template-columns:minmax(0,1fr)}h1{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Playmur 演示 storyboard v2</h1>
+<p class="lead">一片黄昏里的游戏群岛，每个岛讲一件事。镜头沿着一条蓝色时间线丝带从一个岛飞到下一个岛（2.6–3 s，缓入缓出），到站后慢慢漂移。屏幕上的字很少，内容都在下面的 speaker notes 里。总长约 7.5 分钟，其中现场 demo 2 分钟。</p>
+<div class="run" aria-label="run time by stop">
+  <span style="flex:30;background:#b98aa0">1 Hub</span><span style="flex:40;background:#a47a96">2 雪峰</span><span style="flex:50;background:#8f6f99">3–4 方块岛</span><span style="flex:30;background:#7a6aa0">5 竞技场</span><span style="flex:120;background:#3575d4">6 Lantern Hop：现场 demo</span><span style="flex:30;background:#c98a5a">7 农场</span><span style="flex:45;background:#b98a4a">8 目标</span><span style="flex:70;background:#b0765e">9 工坊</span><span style="flex:30;background:#9a8fa8">10 雾岛</span><span style="flex:15;background:#6d5a64">11</span>
+</div>
+<div class="legend">按时长比例画的，约 460 秒。时间紧就先砍 10 雾岛（路线图并进 8 的“Not yet”两行），再把 9 工坊压到 40 秒。</div>
+
+<section class="stop"><img src="storyboard/v2/k1.jpg" alt="Hub island with the Playmur title in the sky">
+<div><h2>1. Hub：Playmur 是什么、给谁用</h2><div class="meta">30 秒 · 展位循环也停在这里</div>
+<div class="k">画面</div><p>主岛在右边，大树、灯笼、小瀑布；远处雾里能看到其他游戏的岛（雪峰、竞技场），说明这是一个平台，不是一个游戏。</p>
+<div class="k">意外的瞬间</div><p>没人讲的时候，镜头每 20 秒自己绕群岛飞一圈再回来（booth loop）。只有一个人看展位、在跟别人说话时，就让它这样一直循环。</p><div class="k">屏幕上的小字</div><p>左下角：初版的口号 “Hear what players murmur.”，下面一行 “Paprika Chen and Amilia Liu, CS146S demo day”。</p>
+<div class="notes"><b>Open with (to a passer-by):</b> Ever forgotten what you meant to say in a playtest survey?<br><b>Say:</b> We're Paprika and Amilia. Playmur is a playtesting tool for game developers. You upload a web build, write a few questions and send one link. Testers play in their browser while we record their screen and mic on one timeline. Afterwards, you see what they did and hear what they said, at the moment they said it.</div></div></section>
+
+<section class="stop"><img src="storyboard/v2/k2.jpg" alt="Snowy peak with fading tester quotes">
+<div><h2>2. 雪峰：玩家会忘</h2><div class="meta">40 秒 · 平台跳跃游戏的岛</div>
+<div class="k">转场进来</div><p class="tr">从 Hub 往右上推，镜头沿丝带爬升到雪峰侧面（推）。</p>
+<div class="k">意外的瞬间</div><p>玩家说过的话挂在山的台阶上，越早说的越淡，最早那句正在淡进雾里。左下角的数字一直在涨：“minutes since they said it”。</p>
+<div class="notes"><b>Say:</b> When you playtest, the best feedback comes out while people play: "wait, where do I jump?" But the survey comes ten minutes later. By then most of those moments are gone, and the answer is "it was fine". That gap is the problem we picked.</div>
+<div class="sample">台阶上的四句话和 12.4 分钟是示例，不是真实数据。</div></div></section>
+
+<section class="stop"><img src="storyboard/v2/k3.jpg" alt="Block island surrounded by scattered video files, a sticky note, a survey and a spreadsheet">
+<div><h2>3. 方块岛：现在开发者手里有什么</h2><div class="meta">25 秒 · 沙盒方块游戏的岛</div>
+<div class="k">转场进来</div><p class="tr">从雪峰往后拉，绕到方块岛（拉 + 绕）。</p>
+<div class="k">画面</div><p>岛周围乱飘着真实的东西：47 分钟的录屏、session_04_final2.mp4、便签“ask Sam what he meant”、问卷“it was fine”、一张评分表。这些东西本来就是卡片，所以只有它们是卡片。</p>
+<div class="notes"><b>Say:</b> Here's what a developer usually ends up with: an hour of video per tester, a few notes, and survey answers that don't point at anything. Finding the one moment that matters means scrubbing through all of it. Tools like PlaytestCloud and Antidote already record screen and voice; what they don't do is bring what the tester said back to them at the survey, with answers you can trace to the original moment.</div></div></section>
+
+<section class="stop"><img src="storyboard/v2/k4.jpg" alt="The same block island, the clutter replaced by one timeline with four pins">
+<div><h2>4. 方块岛：一条时间线</h2><div class="meta">25 秒 · 同一个镜头</div>
+<div class="k">意外的瞬间</div><p>镜头不动，所有卡片“吸”到画面底部，排成一条时间线：每句话一个金色的点，带时间。这是整场唯一一次镜头静止、东西自己动。</p><div class="k">屏幕上的三条规则（初版 “Trust by design”）</div><p>Their words are never rewritten；AI wording is always labeled；AI never blocks the survey</p>
+<div class="notes"><b>Say:</b> Playmur puts screen, voice and typed comments on one timeline, to the second. Every time a tester says something, it becomes a pin you can replay: five seconds before, five seconds after. Testers can type or just talk while they play. After playing, they see their own words again as recall cards next to each question, and they can use the AI's rewording or write their own. Nothing is filled in for them.<br><b>Three rules:</b> the tester's words are never rewritten, because the model can only point at comment IDs, never write quotes; AI wording is always labeled, only the tester can insert it, and the developer sees it marked; and if transcription or matching fails, the survey still works.</div></div></section>
+
+<section class="stop"><img src="storyboard/v2/k5.jpg" alt="Round arena with a crowd of glowing tester dots around a lantern">
+<div><h2>5. 竞技场：一个链接，很多测试者</h2><div class="meta">30 秒 · 割草类生存游戏的岛</div>
+<div class="k">转场进来</div><p class="tr">从方块岛飞向竞技场，镜头抬高俯看（绕）。</p>
+<div class="k">意外的瞬间</div><p>一开始只有中间一盏灯笼（那个链接），然后几十个亮点从竞技场边缘涌进来围着它转。</p>
+<div class="notes"><b>Say:</b> Setup is three steps: upload the ZIP, write your questions, share the link. Five testers or fifty, each plays in their own tab. No install, no account for the tester.</div></div></section>
+
+<section class="stop"><img src="storyboard/v2/k6.jpg" alt="Lantern Hop platforms with the player hopping">
+<div><h2>6. Lantern Hop：现场 demo</h2><div class="meta">2 分钟 · 切到真的产品</div>
+<div class="k">转场进来</div><p class="tr">镜头一路推到小方块角色身上，推到满屏的淡金色，然后切到浏览器里真的 Lantern Hop（推穿）。</p>
+<div class="k">流程</div><p>屏幕上是初版的 4 步：Play a minute → Say what you think → Click Finish → Find your own words。请一位来访者照着做，然后切到开发者那边。</p><div class="k">开发者那边要点到的</div><p>视频、时间线和答案并排；每个 pin 的 10 秒回放；答案下面的 “Includes AI wording” 标签；Insights 页的话题汇总。</p>
+<div class="notes"><b>Say:</b> Want to try? Play for a minute and just say what you think. … Now here are the questions. See this card? That's what you said at 0:42, with a ten-second replay. You can insert your own quote, use the AI's wording, or ignore it. … And here's what the developer sees: the video, the pins, and your answers side by side. This answer says "Includes AI wording", so they know which part the AI helped with. The AI can only point at comment IDs, so it can't put words in your mouth.</div>
+<div class="sample">没有人愿意上手时，用提前录好的那场（备用）。</div></div></section>
+
+<section class="stop"><img src="storyboard/v2/k7.jpg" alt="Farm island with two tester quotes in the sky">
+<div><h2>7. 农场：测试者怎么说</h2><div class="meta">30 秒 · 种田游戏的岛</div>
+<div class="k">转场进来</div><p class="tr">demo 结束切回 3D，从 Lantern Hop 往后拉到农场。</p>
+<div class="k">画面</div><p>只有两句真实的话，大字写在天上，下面写是谁说的。</p>
+<div class="notes"><b>Say:</b> We ran it with real testers. One of them saw their own recall card and said "I forgot I said that", which is exactly the gap from the snowy peak. A game design student told us they need lots of playtests and this is the tool they were waiting for. Another tester said, "So I don't have to type much on my own."</div><div class="sample">第三句 “So I don't have to type much on my own” 在初版里没有写是谁说的，上屏前要补名字（或者只在口头讲）。初版的 “Tester 3” 占位也还空着。</div></div></section>
+
+<section class="stop"><img src="storyboard/v2/k8.jpg" alt="Farm island with four goals from the proposal, all done">
+<div><h2>8. 目标：十月 proposal 里说要做的</h2><div class="meta">45 秒 · 课程第 4 项的第一问</div>
+<div class="k">转场进来</div><p class="tr">镜头从农场的正面绕到侧上方，田垄排成一行行，像清单（绕）。</p>
+<div class="k">意外的瞬间</div><p>每说一条“Done”，对应的一垄作物从小芽长高、变金。</p>
+<div class="notes"><b>Say:</b> In October we set these targets. The full loop, from upload to developer review, works, and an end-to-end test runs it in real Chrome. Speech lines up with the video within one second; we test that in English and in Mandarin. Every quote traces back to the tester, because the model only returns IDs. And real game developers ran their own playtests on the live site, with testers they brought themselves. One of those sessions caught a replay bug that our automated tests had missed.<br>
+<b>If a TA asks about the AI evaluation or the with-and-without comparison:</b> we compared answers informally, but not in a structured study yet, and a longer answer alone isn't proof. A labeled eval and a proper study are the first two next levels.</div>
+<div class="sample">出处：1 秒对齐是 tests/transcribe.test.ts（英文和中文）；端到端是 npm run e2e；ID 限制是 sanitizeMatches；真人试玩是 #15 和 ai-log 015；开发者自己跑 playtest 是你们在线上平台做的。proposal 里另外两项（标注数据评估、有无提醒对比）屏幕上不讲，只在被问到时用上面那句。</div></div></section>
+
+<section class="stop"><img src="storyboard/v2/k9.jpg" alt="Workshop island with a conveyor belt through five gates and three figures">
+<div><h2>9. 工坊：我们怎么用 AI 做的</h2><div class="meta">70 秒 · 课程要求的 AI 和反思部分</div>
+<div class="k">转场进来</div><p class="tr">从农场飞到工坊，镜头平移跟着传送带上的方块走（平移）。</p>
+<div class="k">意外的瞬间</div><p>方块一个个过五道门（Issue → Failing test → Code → Check → AI log），被某道门拦下的方块变成金色，掉进旁边那堆。</p>
+<div class="notes"><b>Tools:</b> Claude Code on Opus 5.5 wrote most of the code; Claude Haiku 5.5 matches tester words to questions; Whisper runs locally for transcripts; Playwright drives real Chrome with a fake screen and mic, on GitHub CI.<br>
+<b>Setup:</b> a CLAUDE.md handbook with the eight invariants and the gotchas we learned the hard way; decision records for big choices; a shift-handoff file so the next person, or the next agent, picks up where the last one stopped; an issue template with acceptance criteria; a pre-push hook that runs lint, types and tests; and a Stop hook that won't let a session end until every commit is written up in the AI log.<br>
+<b>Reflection:</b> 35 AI tasks logged; 24 accepted as is, 11 only after fixes, and 13 human corrections in total. Problems were caught by browser tests 19 times, code review 12, unit tests 7, humans 5, real playtests 4 and the type checker 3. Where AI was least effective: a replay bug passed seven green E2E runs and only a real playtest caught it, and early wording that sounded machine-made.<br><b>How we adapted:</b> design review before any code (the agent once started building before we agreed on the design); check the real file, not just the function's return value; after the replay bug, real human playtests became part of the loop; a flaky test is treated as a bug until proven otherwise (twice it was a real race); and when a real API key quietly changed what E2E tested, we pinned E2E to the mock.</div></div></section>
+
+<section class="stop"><img src="storyboard/v2/k10.jpg" alt="Five faint islands in the fog, each labeled with a next step">
+<div><h2>10. 雾岛：下一关</h2><div class="meta">30 秒 · 路线图</div>
+<div class="k">转场进来</div><p class="tr">从工坊往前推进雾里，五个半透明的岛慢慢显出来。</p>
+<div class="k">意外的瞬间</div><p>每说到一个，那个岛上的灯笼亮起来，岛从半透明变实。</p>
+<div class="notes"><b>Say:</b> Next levels: a proper study, with and without recall cards; a labeled set to evaluate the AI matching before picking a model; hosting games on an isolated origin; real accounts on Supabase; and Godot exports.</div></div></section>
+
+<section class="stop"><img src="storyboard/v2/k11.jpg" alt="The whole archipelago from high above with the ribbon threading every island">
+<div><h2>11. 结尾：整个群岛</h2><div class="meta">15 秒 · 然后回到 1 循环</div>
+<div class="k">转场进来</div><p class="tr">一路拉高拉远，看到丝带把所有岛串在一起（对应参考视频结尾的胶片）。停 5 秒后慢慢飞回 Hub。</p>
+<div class="notes"><b>Say:</b> That's Playmur. The code and our report are on GitHub. Come play a round.</div></div></section>
+
+<h3>三种讲法</h3>
+<div class="tracks">
+<div><b>30 秒（有人路过）</b>只用 1 → 4。一句：“Playtesting for game developers: testers play, you get what they said at the moment they said it.” 然后邀请他玩。</div>
+<div><b>2 分钟（有人停下）</b>1 → 2 → 4 → 6（只玩 1 分钟）→ 11。关键一句：the AI can only point at comment IDs, so it can't put words in your mouth.</div>
+<div><b>5–8 分钟（TA 打分）</b>全部 11 站。课程四项：背景和需求（1–5），demo（6），AI 工具和环境（9），反思：目标和指标（8）、AI 最有效和最无效之处以及怎么调整（9）、路线图（10）。</div>
+</div>
+
+<h3>还没做的</h3>
+<ul>
+<li>动画版已做：<b>deck.html</b>（用 Chrome 直接打开）。空格 / → 下一步，← 上一步，1–9、0、E 跳站，B 展位循环，N 在同一屏看 notes，P 在单独窗口看 notes（投影时用），D 打开真的 Playmur，F 全屏，H 帮助。</li>
+
+<li>测试者照片或名字要不要上屏，需要先问过本人；第三句原话要补说话的人。</li>
+</ul>
+</div>
+</body>
+</html>

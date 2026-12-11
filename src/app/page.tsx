@@ -24,7 +24,6 @@ export const metadata: Metadata = {
 export default async function Home({ searchParams }: { searchParams: Promise<{ join?: string }> }) {
   const [{ join }, creator, h] = await Promise.all([searchParams, isCreatorRequest(), headers()]);
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "playmur.app";
-  const email = process.env.CONTACT_EMAIL?.trim();
   const start = `${DASHBOARD_PATH}#new-game`;
 
   return (
@@ -125,7 +124,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ j
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4">
           <span className="mr-auto flex items-center gap-2.5"><Murmur pose="sleep" className="w-9 shrink-0" />Playmur is a Stanford student project, in alpha.</span>
           <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-foreground">GitHub</a>
-          {email && <a href={`mailto:${email}`} className="hover:text-foreground">Contact the team</a>}
+          <Link href="/contact" className="hover:text-foreground">Contact the team</Link>
         </div>
       </footer>
     </div>
