@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS sessions (
   recording_bytes INTEGER,
   duration_ms INTEGER,
   consent_at INTEGER NOT NULL,
+  last_activity_at INTEGER,
   ended_at INTEGER,
   submitted_at INTEGER,
   completed_at INTEGER,
@@ -169,6 +170,7 @@ export function migrate(conn: DatabaseSync) {
   const cols = (table: string) => (conn.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name);
   if (!cols("sessions").includes("language")) conn.exec("ALTER TABLE sessions ADD COLUMN language TEXT");
   if (!cols("sessions").includes("other_groups_json")) conn.exec("ALTER TABLE sessions ADD COLUMN other_groups_json TEXT");
+  if (!cols("sessions").includes("last_activity_at")) conn.exec("ALTER TABLE sessions ADD COLUMN last_activity_at INTEGER");
   for (const c of ["transcript_started_at", "transcript_ms", "prompts_started_at", "prompts_ms"]) {
     if (!cols("sessions").includes(c)) conn.exec(`ALTER TABLE sessions ADD COLUMN ${c} INTEGER`);
   }
