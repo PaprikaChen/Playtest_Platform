@@ -5,7 +5,7 @@ issue: null
 agent: claude-code
 model: claude-opus-5-5
 type: docs
-commits: [51c4de5, 35ececc, 5e4d6f3, de4a501, 475fe45]
+commits: [51c4de5, 35ececc, 5e4d6f3, de4a501, 475fe45, 3b96c6a]
 outcome: accepted-with-fixes
 human_corrections: 15
 caught_by: [browser-test, human]
