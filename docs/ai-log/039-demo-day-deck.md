@@ -33,6 +33,7 @@ act out each page's content, bigger islands, bubbles with specific vignettes; th
 - Talk script and layout fixes: `talk-script.md` gives spoken lines per page around one tester's moment; page 5's
   Murmur floats bottom-left with a wand casting sparkles so the developer stays visible; page 3's lines sit mid-left. The script then gained a Garden Puzzle demo table, angles per
   audience (indie developer, studio, tester) and an appendix listing every feature and the particle orb's two roles.
+  Page 14 states the long-term goal (every kind of game) and names Godot and Unity as game engines.
   For reading on a phone, `build-talk-script.py` renders it to `talk-script.html` and a phone-sized `talk-script.pdf`.
 - Figures on the accomplishments page counted from the repo: 127 unit + 22 E2E tests, 19 merged PRs.
 
