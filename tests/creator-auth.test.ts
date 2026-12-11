@@ -19,6 +19,12 @@ describe("creator password gate", () => {
     expect(pub("/api/auth/login", "POST")).toBe(true);
   });
 
+  it("lets anyone open the contact card and its QR code (scanned at demos, no login)", () => {
+    expect(pub("/contact")).toBe(true);
+    expect(pub("/contact-qr.svg")).toBe(true);
+    expect(pub("/contact/anything")).toBe(false);
+  });
+
   it("keeps creator pages and APIs behind the password, new routes included", () => {
     for (const p of ["/", "/projects/p1", "/sessions/ses_1", "/api/projects", "/api/projects/p1/builds", "/api/projects/p1/insights", "/api/projects/p1/insights/decision", "/api/invites/i1", "/api/sessions/ses_1/export", "/api/something-new"]) {
       expect(pub(p), p).toBe(false);

@@ -1,11 +1,10 @@
 import Link from "next/link";
+import { REPO_URL } from "@/lib/contact";
 import { creatorPassword } from "@/lib/creator-auth";
 import { listProjects } from "@/lib/repo";
 import { ParticleOrb } from "./particle-orb";
 import { ProjectSwitcher } from "./project-switcher";
 import { Logo } from "./ui";
-
-const REPO_URL = "https://github.com/PaprikaChen/Playtest_Platform";
 
 /** Creator app shell: logo, game switcher, alpha notice, and the floating "say hi" mascot. */
 export function Shell({ children, projectId }: { children: React.ReactNode; projectId?: string }) {
@@ -54,6 +53,11 @@ function ContactPanel() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.8V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z" /></svg>
         </span>
         <span className="min-w-0"><span className="block text-sm font-semibold">See how it&apos;s built</span><span className="block text-xs text-muted">our code and design notes on GitHub</span></span>
+      </a>
+      <a href="/contact" target="_blank" className={`${row} gap-3.5`}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG */}
+        <img src="/contact-qr.svg" alt="" width={72} height={72} className="size-[72px] shrink-0 rounded-md" />
+        <span className="min-w-0"><span className="block text-sm font-semibold">Scan to get in touch</span><span className="block text-xs text-muted">emails, LinkedIn and more for Amilia and Paprika</span></span>
       </a>
     </div>
   );
