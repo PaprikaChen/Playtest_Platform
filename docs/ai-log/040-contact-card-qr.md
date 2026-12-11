@@ -1,0 +1,45 @@
+---
+id: 040
+date: 2026-12-10
+issue: null
+agent: claude-code
+model: claude-opus-5-5
+type: feature
+commits: [0c2cc4f]
+outcome: accepted
+human_corrections: 2
+caught_by: [browser-test]
+---
+## Requirement
+Right before demo day: a small QR code that opens a nice-looking contact list (both founders' emails and LinkedIn,
+Amilia's phone and WeChat, the code repo), shown from the team orb and the deck. Low risk.
+
+## Prompt (translated from Chinese, faithful summary)
+"How long would a QR code take, and is it risky before the demo?" Then: make the QR a "contact us" card with our two
+emails, two LinkedIns, my phone and WeChat, plus the repo; make it look good. Later: point every repo link at
+Paprika's GitHub; check the deck too; how do we set the Railway variables; commit and write the AI log.
+
+## What the AI did
+- `/contact` page (`src/app/contact/`, data in `src/lib/contact.ts`), made public in `isPublicPath` (test first).
+- Phone and WeChat are read from `CONTACT_PHONE` / `CONTACT_WECHAT` at request time, so the number is not committed to
+  the public repo (the AI raised this before building); documented in `.env.example` and `docs/deploy-railway.md`.
+- Static QR `public/contact-qr.svg` generated once with `qrcode@1.5.4` in the scratchpad (no new dependency).
+- QR row in the "Say hi to the team" orb panel; QR on the deck's last slide (`deck.html`, `deck-single.html`).
+- All repo links switched to `github.com/PaprikaChen/Playtest_Platform`.
+
+## Validation
+- `SKIP_ASR=1 npm test`: 125 passed, 5 skipped (new `tests/contact.test.ts`, extended `creator-auth.test.ts`).
+- `tsc` clean; eslint clean on the changed files.
+- In-app browser: `/contact` at 375 px, no horizontal scroll; Chrome `BarcodeDetector` decoded the QR to the Railway
+  `/contact` URL; orb panel and deck slide 15 checked by screenshot. A repo link that broke mid-word was fixed.
+- `npm run e2e`: 20/22 passed. On rerun the invalid-ZIP test passed; the main playtest test failed again. The trace
+  shows the Next dev indicator blocking "Show notes", caused by an uncommitted `devIndicators: top-right` change
+  already on the branch (not part of this task).
+
+## Not verified
+- The live Railway page: needs merge to `main`, and the two variables set in Railway.
+- `npm run lint` on the whole repo fails because of the deck JS in `docs/demo-day/`, which was already there.
+
+## Human correction / what we learned
+Repo URL changed twice (amilialiu25, then PaprikaChen). Lesson: keep personal contact details in deploy variables,
+not in a public repo, even for a demo page.
