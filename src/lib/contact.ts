@@ -1,10 +1,8 @@
 /**
- * Team contact card (/contact, the QR code on the deck and in the creator mascot).
+ * Team contact card (/contact, linked from the homepage footer and the creator mascot).
  * Emails and LinkedIn are public already. The phone number and WeChat ID are read from the environment at request time
  * so they never land in this public repo: set CONTACT_PHONE / CONTACT_WECHAT on the deploy.
  */
-export const CONTACT_URL = "https://playtestplatform-production.up.railway.app/contact";
-
 export type TeamMember = {
   name: string;
   email: string;
