@@ -55,11 +55,18 @@ export async function createBuild(projectId: string, label: string, originalName
       if (!target) throw new HttpError(422, `Unsafe path in ZIP: ${e.path}`);
       // Declared sizes can lie; enforce the real limit while inflating, not after.
       const buf = await readEntryCapped(e.file, ZIP_LIMITS.maxUncompressedBytes - written).catch((err) => {
-        throw err instanceof ZipLimitError ? new HttpError(422, err.message) : err;
+        throw err instanceof ZipLimitError ? new HttpError(422, err.message) : new HttpError(422, `This ZIP is damaged and can't be unpacked (${e.path}). Re-export the build and try again.`);
       });
       written += buf.byteLength;
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, buf);
+      try {
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, buf);
+      } catch (err) {
+        // A file and a folder with the same name (e.g. "a" and "a/b.txt"); disk errors stay 500s.
+        const code = (err as NodeJS.ErrnoException).code;
+        if (code === "EEXIST" || code === "ENOTDIR" || code === "EISDIR") throw new HttpError(422, `This ZIP has a file and a folder with the same name: ${e.path}`);
+        throw err;
+      }
     }
   } catch (err) {
     fs.rmSync(root, { recursive: true, force: true });
@@ -94,6 +101,7 @@ const toQ = (r: QRow): Questionnaire => {
 export function saveQuestionnaire(projectId: string, title: string, questions: Partial<Question>[]): Questionnaire {
   requireProject(projectId);
   const clean: Question[] = questions
+    .filter((q): q is Partial<Question> => typeof q === "object" && q !== null) // a null item is skipped, not a 500
     .map((q) => ({
       id: q.id && /^q_[a-z0-9]+$/.test(q.id) ? q.id : newId("q"),
       type: q.type === "rating" ? ("rating" as const) : ("text" as const),

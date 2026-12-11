@@ -10,10 +10,11 @@ export const POST = route(async (req: Request, { params }: Ctx) => {
   if (s.status === "recording") throw new HttpError(409, "Finish the play session first.");
   if (s.submitted_at) throw new HttpError(409, "Questionnaire already submitted.");
   const body = await readJson(req);
-  const answers = Array.isArray(body.answers) ? body.answers : [];
+  // Non-object items are skipped and non-string text is treated as empty, instead of a 500 or "[object Object]".
+  const answers = (Array.isArray(body.answers) ? body.answers : []).filter((a: unknown): a is Record<string, unknown> => typeof a === "object" && a !== null);
   tx(() => {
     for (const a of answers) {
-      saveAnswer(id, String(a.questionId), String(a.text ?? ""), a.rating == null ? null : Number(a.rating),
+      saveAnswer(id, String(a.questionId), typeof a.text === "string" ? a.text : "", a.rating == null ? null : Number(a.rating),
         Array.isArray(a.promptIds) ? a.promptIds.map(String) : []);
     }
   });
