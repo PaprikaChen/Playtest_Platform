@@ -5,7 +5,7 @@ const SHOTS = path.resolve(__dirname, "../docs/screenshots");
 
 // Issue #65: the mascot is a bit bigger on desktop (88 px, was 76) so it has more presence; phones keep 60 px.
 test("mascot is 88 px on desktop and 60 px on phones, and never covers the page header", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/projects"); // the mascot lives in the creator shell; the homepage has none since #71
   const orb = page.getByRole("button", { name: /^Say hi to the team/ });
   await expect(orb).toBeVisible();
   await expect.poll(async () => (await orb.boundingBox())?.width).toBe(88);
