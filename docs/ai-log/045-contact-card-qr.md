@@ -5,7 +5,7 @@ issue: null
 agent: claude-code
 model: claude-opus-5-5
 type: feature
-commits: [806a1fe]
+commits: [806a1fe, 4627c88, df8a1b2]
 outcome: accepted
 human_corrections: 2
 caught_by: [browser-test]
@@ -26,6 +26,9 @@ Paprika's GitHub; check the deck too; how do we set the Railway variables; commi
 - Static QR `public/contact-qr.svg` generated once with `qrcode@1.5.4` in the scratchpad (no new dependency).
 - QR row in the "Say hi to the team" orb panel; QR on the deck's last slide (`deck.html`, `deck-single.html`).
 - All repo links switched to `github.com/PaprikaChen/Playtest_Platform`.
+- Before the PR: merged main (conflicts in `shell.tsx` and the creator-auth test; now uses main's `REPO_URL` from
+  `lib/site.ts`); the public homepage footer's "Contact the team" opens `/contact`; eslint ignores the deck's vendored
+  three.js, which failed `npm run lint`.
 
 ## Validation
 - `SKIP_ASR=1 npm test`: 125 passed, 5 skipped (new `tests/contact.test.ts`, extended `creator-auth.test.ts`).
@@ -36,9 +39,10 @@ Paprika's GitHub; check the deck too; how do we set the Railway variables; commi
   shows the Next dev indicator blocking "Show notes", caused by an uncommitted `devIndicators: top-right` change
   already on the branch (not part of this task).
 
+- After the merge: `tsc` clean, vitest 131 passed / 5 skipped, `npm run lint` 0 errors.
+
 ## Not verified
-- The live Railway page: needs merge to `main`, and the two variables set in Railway.
-- `npm run lint` on the whole repo fails because of the deck JS in `docs/demo-day/`, which was already there.
+- The live Railway page: needs merge to `main`, and the two variables set in Railway. E2E not rerun after the merge.
 
 ## Human correction / what we learned
 Repo URL changed twice (amilialiu25, then PaprikaChen). Lesson: keep personal contact details in deploy variables,
