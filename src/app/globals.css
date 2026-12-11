@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Scan only src/ for class names (issue #63). By default Tailwind v4 scans the whole repo and registers every
+ * non-ignored folder as a build dependency, so each E2E screenshot written to docs/ rebuilt all routes mid-test and
+ * a request could read a half-written manifest ("Unexpected end of JSON input"). */
+@import "tailwindcss" source("..");
 
 /*
  * Visual system (UI pass 2): cool, clear, blue.
