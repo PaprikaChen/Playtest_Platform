@@ -7,7 +7,7 @@ model: claude-opus-5-5
 type: docs
 commits: [51c4de5, 35ececc, 5e4d6f3, de4a501, 475fe45]
 outcome: accepted-with-fixes
-human_corrections: 14
+human_corrections: 15
 caught_by: [browser-test, human]
 ---
 ## Requirement
@@ -33,6 +33,7 @@ act out each page's content, bigger islands, bubbles with specific vignettes; th
 - Talk script and layout fixes: `talk-script.md` gives spoken lines per page around one tester's moment; page 5's
   Murmur floats bottom-left with a wand casting sparkles so the developer stays visible; page 3's lines sit mid-left. The script then gained a Garden Puzzle demo table, angles per
   audience (indie developer, studio, tester) and an appendix listing every feature and the particle orb's two roles.
+  For reading on a phone, `build-talk-script.py` renders it to `talk-script.html` and a phone-sized `talk-script.pdf`.
 - Figures on the accomplishments page counted from the repo: 127 unit + 22 E2E tests, 19 merged PRs.
 
 ## Validation
@@ -44,4 +45,4 @@ act out each page's content, bigger islands, bubbles with specific vignettes; th
 Seven direction changes on the deck, then five on the mascot (sticker style instead of a generic model, rounded
 horns, droopy eyes, D-shaped ears twice, a bigger charm). Deck changes: font, a clearer problem page, scenes that show the content instead of decoration, bubbles that
 keep the background, a recall bubble with context instead of a bare timestamp, legible secondary text, and stronger
-storytelling on results. Later: Murmur covered the developer on page 5, and page 3's text sat too high. Lesson: a picture needs the audience's context, so draw the situation, not the data label.
+storytelling on results. Later: the human could not open HTML on a phone, so a PDF was added. Murmur covered the developer on page 5, and page 3's text sat too high. Lesson: a picture needs the audience's context, so draw the situation, not the data label.
