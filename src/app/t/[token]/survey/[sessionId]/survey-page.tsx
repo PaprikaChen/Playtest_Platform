@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Murmur } from "@/components/murmur";
 import { Survey, type SurveyInitial } from "../../survey";
 
 export function SurveyPage({ alreadySubmitted, ...props }: { token: string; sessionId: string; projectName: string; audioOnly: boolean; alreadySubmitted: boolean; initial?: SurveyInitial }) {
@@ -8,7 +9,8 @@ export function SurveyPage({ alreadySubmitted, ...props }: { token: string; sess
     return (
       <main className="min-h-screen grid place-items-center p-6">
         <div className="card max-w-md text-center space-y-2">
-          <h1 className="text-xl font-semibold">Thanks for playtesting! 🎉</h1>
+          <Murmur pose="cheer" className="mx-auto w-28" />
+          <h1 className="font-display text-xl">Thanks for playtesting!</h1>
           <p className="text-sm text-muted">Your feedback was sent to the developer of {props.projectName}. You can close this tab.</p>
         </div>
       </main>
